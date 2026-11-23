@@ -12,7 +12,7 @@ module API
       # - the requesting provider's assignment (status `reassigned`, contract_assigned_at and
       #   contract_unassigned_at);
       # - the nested institution;
-      # - the teacher's significant changes (users.significantly_updated_at, as in V1).
+      # - the teacher's significant changes (teachers.significantly_updated_at, as in V1).
       # Declarations and outcomes are deliberately left out: payment runs, clawbacks and voids
       # must not mark applications as updated. When surveys exist (api-v2/009), their
       # updated_at must be added to EFFECTIVE_UPDATED_AT_SQL.
@@ -29,7 +29,7 @@ module API
         EFFECTIVE_UPDATED_AT_SQL = <<~SQL.squish.freeze
           GREATEST(
             applications.updated_at,
-            users.significantly_updated_at,
+            teachers.significantly_updated_at,
             application_lead_providers.updated_at,
             institutions.updated_at
           )
@@ -48,7 +48,7 @@ module API
           @rows = lead_provider
             .application_lead_providers
             .where(id: lead_provider.application_lead_providers.preferred_per_application)
-            .joins(application: [:user, { course_cohort: :course }])
+            .joins(application: [:teacher, { course_cohort: :course }])
             .joins("LEFT OUTER JOIN institutions ON institutions.id = applications.institution_id")
             .select(
               "application_lead_providers.*",
@@ -91,7 +91,7 @@ module API
             .select("application_lead_providers.*")
             .preload(
               application: [
-                :user,
+                :teacher,
                 { course_cohort: { course: :milestones } },
                 { institution: :institutionable },
               ],
@@ -141,11 +141,11 @@ module API
         end
 
         def filter_by_teacher_trn(trns)
-          rows.merge!(User.where(trn: trns)) if trns
+          rows.merge!(Teacher.where(trn: trns)) if trns
         end
 
         def filter_by_teacher_ecf_id(ecf_ids)
-          rows.merge!(User.where(ecf_id: ecf_ids)) if ecf_ids
+          rows.merge!(Teacher.where(ecf_id: ecf_ids)) if ecf_ids
         end
 
         def filter_by_email(emails)

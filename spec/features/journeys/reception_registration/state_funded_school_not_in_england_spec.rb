@@ -27,7 +27,7 @@ RSpec.feature "Registration wizard paths", :with_default_lead_provider, :with_de
       expect(application.course).to eq(Course.reception)
       expect(application.lead_provider).to eq(lead_provider)
       expect(application.institution).to be_nil
-      expect(application.user.email).to eq(user_email)
+      expect(application.teacher.email).to eq(teacher_email)
 
       expect(application).to have_attributes(
         funded_place: nil,
