@@ -88,7 +88,7 @@ RSpec.describe "API V2 applications endpoints", type: :request do
     end
 
     it "uses the TRN as teacher identifier, keeping leading zeroes" do
-      application.user.update!(trn: "0012345")
+      application.teacher.update!(trn: "0012345")
       list
 
       expect(item["relationships"]["teacher"]).to eq(
@@ -98,10 +98,10 @@ RSpec.describe "API V2 applications endpoints", type: :request do
     end
 
     it "falls back to the teacher ecf_id when there is no TRN" do
-      application.user.update!(trn: nil)
+      application.teacher.update!(trn: nil)
       list
 
-      expect(item["relationships"]["teacher"]["data"]["id"]).to eq(application.user.ecf_id)
+      expect(item["relationships"]["teacher"]["data"]["id"]).to eq(application.teacher.ecf_id)
     end
 
     it "links the contract in the context of the application" do
@@ -162,24 +162,24 @@ RSpec.describe "API V2 applications endpoints", type: :request do
       end
 
       it "includes each shared teacher once" do
-        create(:application, lead_provider: current_lead_provider, user: application.user, course: create(:course))
+        create(:application, lead_provider: current_lead_provider, teacher: application.teacher, course: create(:course))
         list(params: { include: "teacher,surveys" })
 
-        expect(json["included"].map { |i| [i["type"], i["id"]] }).to eq([["teacher", API::V2::TeacherSerializer.identifier(application.user)]])
+        expect(json["included"].map { |i| [i["type"], i["id"]] }).to eq([["teacher", API::V2::TeacherSerializer.identifier(application.teacher)]])
       end
 
       it "does not include teachers of other providers' applications" do
         create(:application, lead_provider: create(:lead_provider))
         list(params: { include: "teacher" })
 
-        expect(json["included"].map { |i| i["attributes"]["ecf_id"] }).to eq([application.user.ecf_id])
+        expect(json["included"].map { |i| i["attributes"]["ecf_id"] }).to eq([application.teacher.ecf_id])
       end
 
       it "returns the teacher ecf_id and trn" do
-        application.user.update!(trn: "0012345")
+        application.teacher.update!(trn: "0012345")
         list(params: { include: "teacher" })
 
-        expect(json["included"].first["attributes"]).to eq("ecf_id" => application.user.ecf_id, "trn" => "0012345")
+        expect(json["included"].first["attributes"]).to eq("ecf_id" => application.teacher.ecf_id, "trn" => "0012345")
       end
 
       it "returns an empty included array when nothing is linked" do
@@ -324,7 +324,7 @@ RSpec.describe "API V2 applications endpoints", type: :request do
         "term" => ->(_app) { "autumn" },
         "academic_year" => ->(_app) { "2025" },
         "funding_eligible" => ->(_app) { "true" },
-        "teacher_ecf_id" => ->(app) { app.user.ecf_id },
+        "teacher_ecf_id" => ->(app) { app.teacher.ecf_id },
         "email" => ->(app) { app.email },
       }.each do |name, value|
         it "filters by #{name}" do
@@ -335,7 +335,7 @@ RSpec.describe "API V2 applications endpoints", type: :request do
       end
 
       it "filters by teacher_trn" do
-        application.user.update!(trn: "0099999")
+        application.teacher.update!(trn: "0099999")
         list(params: { filter: { teacher_trn: "0099999" } })
 
         expect(ids).to eq([application.ecf_id])
@@ -379,7 +379,7 @@ RSpec.describe "API V2 applications endpoints", type: :request do
       end
 
       it "only returns the provider-visible applications of the filtered email" do
-        create(:application, lead_provider: create(:lead_provider), user: application.user, course: create(:course))
+        create(:application, lead_provider: create(:lead_provider), teacher: application.teacher, course: create(:course))
         list(params: { filter: { email: application.email } })
 
         expect(ids).to eq([application.ecf_id])
@@ -449,11 +449,11 @@ RSpec.describe "API V2 applications endpoints", type: :request do
     end
 
     describe "query counts" do
-      let(:user) { create(:user) }
+      let(:teacher) { create(:teacher) }
 
       def add_applications(count)
         count.times do
-          create(:application, lead_provider: current_lead_provider, user:, course: create(:course))
+          create(:application, lead_provider: current_lead_provider, teacher:, course: create(:course))
         end
       end
 
@@ -497,14 +497,14 @@ RSpec.describe "API V2 applications endpoints", type: :request do
 
       def add_rejected_applications(count)
         count.times do
-          application = create(:application, lead_provider: current_lead_provider, user:, course: create(:course))
+          application = create(:application, lead_provider: current_lead_provider, teacher:, course: create(:course))
           Applications::Reject.new(application:, reason: "rejected-by-provider").call
         end
       end
 
       def add_reassigned_applications(count)
         count.times do
-          create(:application, lead_provider: current_lead_provider, user:, course: create(:course))
+          create(:application, lead_provider: current_lead_provider, teacher:, course: create(:course))
             .change_provider!(to: create(:lead_provider))
         end
       end
@@ -519,7 +519,7 @@ RSpec.describe "API V2 applications endpoints", type: :request do
     end
 
     context "with outcomes" do
-      let(:declaration_args) { { application:, lead_provider: current_lead_provider, user: application.user } }
+      let(:declaration_args) { { application:, lead_provider: current_lead_provider, teacher: application.teacher } }
       let!(:completed) { create(:declaration, :completed, :payable, **declaration_args) }
       let!(:outcome) { create(:outcome, declaration: completed, state: "passed", completion_date: Date.new(2025, 6, 1)) }
 
@@ -548,7 +548,7 @@ RSpec.describe "API V2 applications endpoints", type: :request do
       it "does not expose an outcome of a previous provider's declaration" do
         previous = create(:lead_provider)
         previous_app = create(:application, lead_provider: previous)
-        previous_declaration = create(:declaration, :completed, :payable, application: previous_app, lead_provider: previous, user: previous_app.user)
+        previous_declaration = create(:declaration, :completed, :payable, application: previous_app, lead_provider: previous, teacher: previous_app.teacher)
         create(:outcome, declaration: previous_declaration)
         previous_app.change_provider!(to: current_lead_provider)
         list(params: { include: "outcome" })

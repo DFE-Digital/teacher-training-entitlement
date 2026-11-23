@@ -81,7 +81,7 @@ module API
       end
 
       def teacher
-        application.user
+        application.teacher
       end
 
       def teacher_id
