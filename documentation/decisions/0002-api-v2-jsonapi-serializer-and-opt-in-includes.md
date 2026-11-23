@@ -85,7 +85,7 @@ teacher changes, not just its own row. The effective `updated_at` is
 | `applications.updated_at`               | the application itself (course cohort, funding, status, institution id) |
 | `application_lead_providers.updated_at` | the provider's assignment: `reassigned` status, `contract_*_at`         |
 | `institutions.updated_at`               | nested `institution` (touched when the school/provider/authority changes) |
-| `users.significantly_updated_at`        | the teacher (TRN, email); same "significant change" rule as V1          |
+| `teachers.significantly_updated_at`     | the teacher (TRN, email); same "significant change" rule as V1          |
 
 Not included:
 
