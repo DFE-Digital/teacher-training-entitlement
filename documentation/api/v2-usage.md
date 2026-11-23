@@ -174,7 +174,7 @@ same representation.
   (as V1). If the provider is currently assigned, its current assignment is
   used; otherwise its latest previous one, and `status` is `reassigned`.
 - **`email`**: the application's work/notification email
-  (`Application#email`, currently the user's email). `filter[email]` matches
+  (`Application#email`, currently the teacher's email). `filter[email]` matches
   the same value.
 - **`contract_assigned_at` / `contract_unassigned_at`**: the requesting
   provider's assignment timestamps; `contract_unassigned_at` is set for
