@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Questionnaires::WorkSetting, type: :model do
   describe "validations" do
     it { is_expected.to validate_presence_of(:work_setting) }
-    it { is_expected.to validate_inclusion_of(:work_setting).in_array(Institution::ALL_SETTINGS) }
+    it { is_expected.to validate_inclusion_of(:work_setting).in_array(Institution::INSTITUTION_TYPES) }
   end
 
   describe "previous_step" do
@@ -21,7 +21,7 @@ RSpec.describe Questionnaires::WorkSetting, type: :model do
     end
 
     context "with a state-funded institution" do
-      let(:work_setting) { Institution::STATE_FUNDED_INSTITUTION }
+      let(:work_setting) { Institution::STATE_FUNDED }
 
       it { is_expected.to eq :choose_school }
     end
@@ -42,7 +42,7 @@ RSpec.describe Questionnaires::WorkSetting, type: :model do
       let(:store) do
         { "teacher_catchment" => "another" }
       end
-      let(:work_setting) { Institution::STATE_FUNDED_INSTITUTION }
+      let(:work_setting) { Institution::STATE_FUNDED }
 
       it { is_expected.to eq :choose_school }
     end

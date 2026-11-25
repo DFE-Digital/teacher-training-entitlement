@@ -25,7 +25,7 @@ RSpec.describe RegistrationWizardController do
     end
 
     context "when working in a school" do
-      let(:registration_store) { { "work_setting" => Institution::STATE_FUNDED_INSTITUTION } }
+      let(:registration_store) { { "work_setting" => Institution::STATE_FUNDED } }
 
       it { is_expected.to redirect_to registration_wizard_show_path("choose-school") }
     end
@@ -118,7 +118,7 @@ RSpec.describe RegistrationWizardController do
     end
 
     context "when updating the work setting step" do
-      let(:wizard_params) { { work_setting: Institution::STATE_FUNDED_INSTITUTION } }
+      let(:wizard_params) { { work_setting: Institution::STATE_FUNDED } }
       let(:make_request) { patch :update, params: { step: "work-setting", registration_wizard: wizard_params } }
 
       before do
