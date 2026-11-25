@@ -12,16 +12,10 @@ class Application < ApplicationRecord
   belongs_to :course_cohort
   belongs_to :institution, optional: true
 
-  has_one :course, through: :course_cohort
-  has_one :cohort, through: :course_cohort
   has_many :milestones, through: :course_cohort
 
-  # Convenience methods to access the institutionable through institution
-  # Rails delegated_type provides #school, #private_childcare_provider, #local_authority on Institution
-  delegate :school, :private_childcare_provider, :local_authority, to: :institution, allow_nil: true
   # Work/notification email for the application; for now the user's email.
   delegate :email, to: :user
-
   has_many :participant_id_changes, through: :user
   has_many :application_events
   has_many :state_changes
@@ -29,6 +23,8 @@ class Application < ApplicationRecord
   has_many :declarations
   has_many :application_lead_providers
 
+  has_one :course, through: :course_cohort
+  has_one :cohort, through: :course_cohort
   has_one :deferred_event, -> { where(event: DEFERRED).order(created_at: :desc) }, class_name: "StateChange"
   has_one :rejected_event, -> { where(event: REJECTED).order(created_at: :desc) }, class_name: "StateChange"
   has_one :withdrawn_event, -> { where(event: WITHDRAWN).order(created_at: :desc) }, class_name: "StateChange"
