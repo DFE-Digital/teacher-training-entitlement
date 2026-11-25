@@ -20,7 +20,7 @@ RSpec.describe Questionnaires::IneligibleForFunding, type: :model do
     end
 
     context "when user selected a private institution" do
-      let(:store) { { "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE, "work_setting" => Institution::PRIVATE_INSTITUTION } }
+      let(:store) { { "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE, "work_setting" => Institution::PRIVATE_CHILDCARE_PROVIDER } }
 
       it { is_expected.to eq(:work_setting) }
     end
