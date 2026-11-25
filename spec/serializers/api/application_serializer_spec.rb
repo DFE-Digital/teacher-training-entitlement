@@ -152,7 +152,7 @@ RSpec.describe API::ApplicationSerializer, type: :serializer do
     describe "institution serialization" do
       it "serializes the `institution_reference_number`" do
         expect(attributes["institution_reference_number"]).to eq(institution.institution_reference_number)
-        expect(attributes["institution_type"]).to eq(institution.institutionable_type.downcase)
+        expect(attributes["institution_type"]).to eq(institution.institution_type)
       end
 
       it "serializes the `ukprn`" do

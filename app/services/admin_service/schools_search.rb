@@ -19,6 +19,6 @@ class AdminService::SchoolsSearch
 private
 
   def default_scope
-    School.joins(:institution).order("institutions.name ASC")
+    Institution.order(name: :asc)
   end
 end

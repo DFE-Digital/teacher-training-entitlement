@@ -359,9 +359,7 @@ module ValidTestDataGenerators
     end
 
     def institutions_ineligible
-      @ineligible_institutions ||= random_institutions(
-        Institution.schools.where(institutionable_id: School.not_in_england),
-      )
+      @ineligible_institutions ||= random_institutions(Institution.not_in_england)
       @ineligible_institutions.sample
     end
 
