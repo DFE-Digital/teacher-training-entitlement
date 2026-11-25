@@ -65,19 +65,8 @@ namespace :declarations do
 
       applications = 3.times.map do |index|
         unique_id = "#{run_id}-#{course.identifier.parameterize}-#{index + 1}"
-        school = School.create!(
-          establishment_status_code: "1",
-          establishment_status_name: "Open",
-          establishment_type_code: "1",
-          establishment_type_name: "Community school",
-          la_code: "201",
-          la_name: "City of London",
-          phase_name: School::PRIMARY_PHASE,
-          ukprn: unique_id.hash.abs.to_s.first(8),
-        )
-
         institution = Institution.create!(
-          institutionable: school,
+          institution_type: Institution::STATE_FUNDED,
           institution_reference_number: unique_id.hash.abs.to_s.first(6),
           name: "Declaration Test School #{unique_id}",
           postcode: "SW1A 1AA",

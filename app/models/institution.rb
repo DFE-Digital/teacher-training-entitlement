@@ -11,17 +11,29 @@ class Institution < ApplicationRecord
   # Ordered list of institution_type slugs. This is the selector evaluation order:
   # the first selector that matches a row assigns its slug. A GIAS row matching
   # no selector defaults to STATE_FUNDED.
-  INSTITUTION_TYPES = [
-    STATE_FUNDED = "state_funded".freeze,
-    FURTHER_EDUCATION = "further_education".freeze,
-    YOUNG_OFFENDER_INSTITUTION = "young_offender_institution".freeze,
-    HOSPITAL = "hospital".freeze,
-    MOD_OVERSEAS = "mod_overseas".freeze,
-    VIRTUAL_SCHOOL = "virtual_school".freeze,
-    LOCAL_AUTHORITY = "local_authority".freeze,
-    PRIVATE_CHILDCARE_PROVIDER = "private_childcare_provider".freeze,
-    OTHER = "other".freeze,
-  ].freeze
+  STATE_FUNDED = "state_funded".freeze
+  FURTHER_EDUCATION = "further_education".freeze
+  YOUNG_OFFENDER_INSTITUTION = "young_offender_institution".freeze
+  HOSPITAL = "hospital".freeze
+  MOD_OVERSEAS = "mod_overseas".freeze
+  VIRTUAL_SCHOOL = "virtual_school".freeze
+  LOCAL_AUTHORITY = "local_authority".freeze
+  PRIVATE_CHILDCARE_PROVIDER = "private_childcare_provider".freeze
+  OTHER = "other".freeze
+
+  enum :institution_type, {
+    STATE_FUNDED => STATE_FUNDED,
+    FURTHER_EDUCATION => FURTHER_EDUCATION,
+    YOUNG_OFFENDER_INSTITUTION => YOUNG_OFFENDER_INSTITUTION,
+    HOSPITAL => HOSPITAL,
+    MOD_OVERSEAS => MOD_OVERSEAS,
+    VIRTUAL_SCHOOL => VIRTUAL_SCHOOL,
+    LOCAL_AUTHORITY => LOCAL_AUTHORITY,
+    PRIVATE_CHILDCARE_PROVIDER => PRIVATE_CHILDCARE_PROVIDER,
+    OTHER => OTHER,
+  }, prefix: true
+
+  INSTITUTION_TYPES = institution_types.keys.freeze
 
   # Maps institution_type to the legacy API v1 institution_type value.
   # Any slug not listed here is emitted unchanged.
@@ -43,6 +55,7 @@ class Institution < ApplicationRecord
                   against: %i[name postcode postcode_without_spaces],
                   using: { tsearch: { prefix: true, dictionary: "english", tsvector_column: "search_vector" } }
 
+  scope :not_in_england, -> { where.not(alpha3_country_code: UK_COUNTRY_CODE) }
   scope :open, -> { where(open: true) }
 
   delegate :identifier, :eligible_establishment?, to: :institutionable
@@ -84,7 +97,7 @@ class Institution < ApplicationRecord
   end
 
   def ukprn
-    return institution_reference_number if local_authority?
+    return institution_reference_number if institution_type_local_authority?
 
     school&.ukprn
   end

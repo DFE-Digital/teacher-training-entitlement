@@ -32,7 +32,6 @@
         row.with_cell(text: "ID")
         row.with_cell(text: "URN (unique reference number)")
         row.with_cell(text: "UKPRN (UK provider reference number)")
-        row.with_cell(text: "Local authority")
         row.with_cell(text: "Address")
       end
     end
@@ -44,7 +43,6 @@
           row.with_cell(text: institution.id)
           row.with_cell(text: institution.urn)
           row.with_cell(text: institution.ukprn)
-          row.with_cell(text: institution.school? ? institution.institutionable.la_name : nil)
           row.with_cell(text: institution.address_string)
         end
       end
