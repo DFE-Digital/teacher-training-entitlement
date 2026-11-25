@@ -50,11 +50,7 @@ module Questionnaires
     end
 
     def possible_institutions
-      @possible_institutions ||= Institution
-        .where(institutionable_type: %w[School LocalAuthority])
-        .open_school_or_non_school
-        .search(institution_name)
-        .limit(10)
+      @possible_institutions ||= Institution.open.search(institution_name).limit(10)
     end
 
   private

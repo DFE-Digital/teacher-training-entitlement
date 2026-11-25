@@ -56,10 +56,7 @@ class Institution < ApplicationRecord
                   against: %i[name postcode postcode_without_spaces],
                   using: { tsearch: { prefix: true, dictionary: "english", tsvector_column: "search_vector" } }
 
-  scope :open_school_or_non_school, lambda {
-    open_school_institution_ids = School.open.joins(:institution).select("institutions.id")
-    where.not(institutionable_type: "School").or(where(id: open_school_institution_ids))
-  }
+  scope :open, -> { where(open: true) }
 
   delegate :identifier, :eligible_establishment?, to: :institutionable
 
