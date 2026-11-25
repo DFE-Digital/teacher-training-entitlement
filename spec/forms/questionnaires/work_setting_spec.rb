@@ -27,7 +27,7 @@ RSpec.describe Questionnaires::WorkSetting, type: :model do
     end
 
     context "with a private institution" do
-      let(:work_setting) { Institution::PRIVATE_INSTITUTION }
+      let(:work_setting) { Institution::PRIVATE_CHILDCARE_PROVIDER }
 
       it { is_expected.to eq :ineligible_for_funding }
     end
