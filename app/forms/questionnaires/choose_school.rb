@@ -61,7 +61,6 @@ module Questionnaires
 
     def eligible_for_funding?
       selected_institution.in_england? &&
-        selected_institution.eligible_establishment? &&
         !funding_eligibility.previously_funded? &&
         funding_eligibility.funded?
     end
