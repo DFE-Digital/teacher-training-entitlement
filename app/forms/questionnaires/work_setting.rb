@@ -2,7 +2,7 @@ module Questionnaires
   class WorkSetting < Base
     attr_accessor :work_setting
 
-    validates :work_setting, presence: true, inclusion: { in: Institution::ALL_SETTINGS }
+    validates :work_setting, presence: true, inclusion: { in: Institution::INSTITUTION_TYPES }
 
     def self.permitted_params
       %i[work_setting]
@@ -44,7 +44,7 @@ module Questionnaires
 
     def options
       [
-        build_option_struct(value: Institution::STATE_FUNDED_INSTITUTION, link_errors: true),
+        build_option_struct(value: Institution::STATE_FUNDED, link_errors: true),
         build_option_struct(value: Institution::PRIVATE_INSTITUTION),
         build_option_struct(value: Institution::OTHER, divider: true),
       ]
@@ -53,7 +53,7 @@ module Questionnaires
   private
 
     def state_funded_instition?
-      work_setting == Institution::STATE_FUNDED_INSTITUTION
+      work_setting == Institution::STATE_FUNDED
     end
 
     def private_institution?

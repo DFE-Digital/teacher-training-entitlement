@@ -14,7 +14,7 @@ RSpec.describe Questionnaires::IneligibleForFunding, type: :model do
     end
 
     context "when user selected a state-funded institution" do
-      let(:store) { { "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE, "work_setting" => Institution::STATE_FUNDED_INSTITUTION } }
+      let(:store) { { "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE, "work_setting" => Institution::STATE_FUNDED } }
 
       it { is_expected.to eq(:choose_school) }
     end

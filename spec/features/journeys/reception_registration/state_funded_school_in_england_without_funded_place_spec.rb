@@ -57,7 +57,7 @@ RSpec.feature "Registration wizard paths", :with_default_lead_provider, type: :f
         "lead_provider_id" => lead_provider.id.to_s,
         "submitted" => true,
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
-        "work_setting" => Institution::STATE_FUNDED_INSTITUTION,
+        "work_setting" => Institution::STATE_FUNDED,
       )
     end
   end

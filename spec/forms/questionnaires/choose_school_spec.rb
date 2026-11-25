@@ -65,7 +65,7 @@ RSpec.describe Questionnaires::ChooseSchool, type: :model do
     let(:store) do
       {
         "course_cohort_ecf_id" => course_cohort.ecf_id,
-        "work_setting" => Institution::STATE_FUNDED_INSTITUTION,
+        "work_setting" => Institution::STATE_FUNDED,
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
       }
     end
