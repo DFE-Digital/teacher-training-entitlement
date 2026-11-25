@@ -81,7 +81,7 @@ RSpec.describe HandleSubmissionForStore do
           "institution_id" => school.institution.id,
           "lead_provider_id" => lead_provider.id,
           "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
-          "work_setting" => Institution::STATE_FUNDED_INSTITUTION,
+          "work_setting" => Institution::STATE_FUNDED,
         }
       end
 

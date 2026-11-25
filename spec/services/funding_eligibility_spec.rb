@@ -42,7 +42,7 @@ RSpec.describe FundingEligibility do
     end
 
     context "when work setting is a state funded institution" do
-      let(:work_setting) { Institution::STATE_FUNDED_INSTITUTION }
+      let(:work_setting) { Institution::STATE_FUNDED }
 
       context "when institution is an eligible establishment" do
         before do
@@ -77,7 +77,7 @@ RSpec.describe FundingEligibility do
   describe "#funded?" do
     subject { funding_eligibility.funded? }
 
-    let(:work_setting) { Institution::STATE_FUNDED_INSTITUTION }
+    let(:work_setting) { Institution::STATE_FUNDED }
 
     before do
       allow(institution).to receive(:eligible_establishment?).and_return(true)
