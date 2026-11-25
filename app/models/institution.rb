@@ -1,10 +1,6 @@
 class Institution < ApplicationRecord
   include PgSearch::Model
 
-  PRIVATE_INSTITUTION = "private_institution".freeze
-  STATE_FUNDED = "state_funded_institution".freeze
-  OTHER = "other".freeze
-
   REDACTED_DATA_STRING = "REDACTED".freeze
   TYPES = %w[School PrivateChildcareProvider LocalAuthority].freeze
   UK_COUNTRY_CODE = "GBR".freeze
@@ -12,27 +8,19 @@ class Institution < ApplicationRecord
   ENGLAND_SUBDIVISION_CODE = "ENG".freeze
   WALES_SUBDIVISION_CODE = "WLS".freeze
 
-  STATE_FUNDED = "state_funded".freeze
-  FURTHER_EDUCATION = "further_education".freeze
-  YOUNG_OFFENDER_INSTITUTION = "young_offender_institution".freeze
-  HOSPITAL = "hospital".freeze
-  MOD_OVERSEAS = "mod_overseas".freeze
-  VIRTUAL_SCHOOL = "virtual_school".freeze
-  LOCAL_AUTHORITY = "local_authority".freeze
-  PRIVATE_CHILDCARE_PROVIDER = "private_childcare_provider".freeze
-
   # Ordered list of institution_type slugs. This is the selector evaluation order:
   # the first selector that matches a row assigns its slug. A GIAS row matching
   # no selector defaults to STATE_FUNDED.
   INSTITUTION_TYPES = [
-    STATE_FUNDED,
-    FURTHER_EDUCATION,
-    YOUNG_OFFENDER_INSTITUTION,
-    HOSPITAL,
-    MOD_OVERSEAS,
-    VIRTUAL_SCHOOL,
-    LOCAL_AUTHORITY,
-    PRIVATE_CHILDCARE_PROVIDER,
+    STATE_FUNDED = "state_funded".freeze,
+    FURTHER_EDUCATION = "further_education".freeze,
+    YOUNG_OFFENDER_INSTITUTION = "young_offender_institution".freeze,
+    HOSPITAL = "hospital".freeze,
+    MOD_OVERSEAS = "mod_overseas".freeze,
+    VIRTUAL_SCHOOL = "virtual_school".freeze,
+    LOCAL_AUTHORITY = "local_authority".freeze,
+    PRIVATE_CHILDCARE_PROVIDER = "private_childcare_provider".freeze,
+    OTHER = "other".freeze,
   ].freeze
 
   # Maps institution_type to the legacy API v1 institution_type value.

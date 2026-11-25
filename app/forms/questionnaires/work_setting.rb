@@ -45,7 +45,7 @@ module Questionnaires
     def options
       [
         build_option_struct(value: Institution::STATE_FUNDED, link_errors: true),
-        build_option_struct(value: Institution::PRIVATE_INSTITUTION),
+        build_option_struct(value: Institution::PRIVATE_CHILDCARE_PROVIDER),
         build_option_struct(value: Institution::OTHER, divider: true),
       ]
     end
@@ -57,7 +57,7 @@ module Questionnaires
     end
 
     def private_institution?
-      work_setting == Institution::PRIVATE_INSTITUTION
+      work_setting == Institution::PRIVATE_CHILDCARE_PROVIDER
     end
 
     def other?
