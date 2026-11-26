@@ -322,6 +322,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.index ["lead_provider_id"], name: "index_delivery_partnerships_on_lead_provider_id"
   end
 
+  create_table "email_update_subscriptions", force: :cascade do |t|
+    t.string "email", null: false
+    t.text "full_name"
+    t.enum "status", null: false, enum_type: "email_updates_statuses"
+    t.string "unsubscribe_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email", "status"], name: "index_email_update_subscriptions_on_email_and_status", unique: true
+    t.index ["unsubscribe_key"], name: "index_email_update_subscriptions_on_unsubscribe_key", unique: true
+  end
+
   create_table "financial_change_logs", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.json "data_changes", null: false
