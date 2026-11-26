@@ -37,7 +37,7 @@ module Teachers
     def move_applications(from_teacher:, to_teacher:)
       from_teacher.applications.each do |application|
         logger.info("Moving application ID=#{application.id} from teacher ID=#{from_teacher.id} to teacher ID=#{to_teacher.id}")
-        application.update!(teacher: to_teacher)
+        application.update!(teacher: to_teacher, email: to_teacher.email)
       end
     end
 

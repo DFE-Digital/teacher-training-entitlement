@@ -52,6 +52,19 @@ RSpec.describe Teachers::FindOrCreateFromTeacherAuth do
         make_request
         expect(teacher.reload).to have_attributes(email:, full_name: verified_name.join(" "))
       end
+
+      it "updates the email on the teacher's applications" do
+        application = create(:application, teacher:)
+
+        expect { make_request }.to change { application.reload.email }.to(email)
+      end
+
+      it "attributes the application email change to the teacher", :versioning do
+        application = create(:application, teacher:)
+        make_request
+
+        expect(application.versions.last.whodunnit).to eq("Public User #{teacher.id}")
+      end
     end
   end
 
