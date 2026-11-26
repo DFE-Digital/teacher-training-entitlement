@@ -139,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.string "email"
     t.index ["course_cohort_id"], name: "index_applications_on_course_cohort_id"
     t.index ["ecf_id"], name: "index_applications_on_ecf_id", unique: true
+    t.index ["email"], name: "index_applications_on_email"
     t.index ["institution_id"], name: "index_applications_on_institution_id"
     t.index ["status"], name: "index_applications_on_status"
     t.index ["teacher_id", "course_cohort_id"], name: "index_applications_on_teacher_id_and_course_cohort_id", unique: true
