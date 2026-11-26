@@ -14,6 +14,7 @@ class AdminService::TeachersSearch
       teachers = Teacher.arel_table
 
       chain = chain.where(teachers[:email].matches("%#{q}%"))
+      chain = chain.or(default_scope.where(Application.arel_table[:email].matches("%#{q}%")))
       chain = chain.or(default_scope.where(teachers[:full_name].matches("%#{q}%")))
       chain = chain.or(default_scope.where(teachers[:preferred_name].matches("%#{q}%")))
       chain = chain.or(default_scope.where(ecf_id: q))

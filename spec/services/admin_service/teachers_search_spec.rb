@@ -18,6 +18,15 @@ RSpec.describe AdminService::TeachersSearch do
       end
     end
 
+    context "when application#email match" do
+      let!(:application) { create(:application, teacher:, email: "application-only@example.com") }
+      let(:q) { "application-only" }
+
+      it "returns the hit" do
+        expect(subject.call).to include(teacher)
+      end
+    end
+
     context "when teacher#full_name match" do
       let(:q) { teacher.full_name }
 
