@@ -469,6 +469,17 @@ RSpec.describe "API V2 applications endpoints", type: :request do
           expect(large).to eq(small)
         end
 
+        it "does not grow with the number of rejected rows (include: #{include_param.inspect})" do
+          params = include_param ? { include: include_param } : {}
+          add_rejected_applications(2)
+          list(params:)
+          small = count_queries { list(params:) }
+          add_rejected_applications(4)
+          large = count_queries { list(params:) }
+
+          expect(large).to eq(small)
+        end
+
         it "does not grow with the number of rows on a cursor page with reassigned applications (include: #{include_param.inspect})" do
           params = include_param ? { include: include_param } : {}
           add_applications(1)
@@ -481,6 +492,13 @@ RSpec.describe "API V2 applications endpoints", type: :request do
           large = count_queries { list(params:) }
 
           expect([large, JSON.parse(response.body)["data"].size]).to eq([small, 6])
+        end
+      end
+
+      def add_rejected_applications(count)
+        count.times do
+          application = create(:application, lead_provider: current_lead_provider, user:, course: create(:course))
+          Applications::Reject.new(application:, reason: "rejected-by-provider").call
         end
       end
 

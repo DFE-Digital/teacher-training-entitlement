@@ -66,6 +66,20 @@ RSpec.describe API::V2::ApplicationPresenter do
     expect(presenter.status_reason).to be_nil
   end
 
+  it "uses the rejection reason as status reason" do
+    Applications::Reject.new(application:, reason: "rejected-by-provider").call
+
+    expect(described_class.new(application.current_application_lead_provider.reload).status_reason).to eq("rejected-by-provider")
+  end
+
+  it "hides the rejection reason from a previous provider" do
+    Applications::Reject.new(application:, reason: "rejected-by-provider").call
+    previous = application.application_lead_providers.find_by(lead_provider: application.lead_provider)
+    previous.update!(current: false)
+
+    expect(described_class.new(previous.reload).status_reason).to be_nil
+  end
+
   it "has no surveys" do
     expect([presenter.surveys, presenter.survey_ids]).to eq([[], []])
   end
