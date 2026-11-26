@@ -186,6 +186,7 @@ erDiagram
     date training_starts_at
     jsonb registration_data
     boolean uplift_eligible
+    string email
   }
   Application }o--|| Teacher : belongs_to
   Application }o--|| CourseCohort : belongs_to

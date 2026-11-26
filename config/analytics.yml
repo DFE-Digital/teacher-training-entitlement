@@ -206,6 +206,7 @@ shared:
     - training_starts_at
     - registration_data
     - uplift_eligible
+    - email
   :teachers:
     - id
     - created_at
