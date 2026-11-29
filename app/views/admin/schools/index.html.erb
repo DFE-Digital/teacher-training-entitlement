@@ -13,11 +13,11 @@
 <div class="admin-search-box">
   <%= form_with method: :get do |f| %>
     <%= f.govuk_text_field(
-          :q,
-          value: params[:q],
-          hint: { text: "Search by entering the workplace name or its Unique Reference Number (URN)" },
-          label: { text: "Find a workplace", tag: "h2", size: "m" },
-          )
+      :q,
+      value: params[:q],
+      hint: { text: "Search by entering the workplace name or its Unique Reference Number (URN)" },
+      label: { text: "Find a workplace", tag: "h2", size: "m" },
+    )
     %>
 
     <%= f.govuk_submit "Search" %>
@@ -25,29 +25,29 @@
 </div>
 
 <%=
-  govuk_table do |table|
-    table.with_head do |header|
-      header.with_row do |row|
-        row.with_cell(text: "Workplace name")
-        row.with_cell(text: "ID")
-        row.with_cell(text: "URN (unique reference number)")
-        row.with_cell(text: "UKPRN (UK provider reference number)")
-        row.with_cell(text: "Address")
-      end
+govuk_table do |table|
+  table.with_head do |header|
+    header.with_row do |row|
+      row.with_cell(text: "Workplace name")
+      row.with_cell(text: "Type")
+      row.with_cell(text: "ID")
+      row.with_cell(text: "URN (unique reference number)")
+      row.with_cell(text: "Address")
     end
+  end
 
-    table.with_body do |body|
-      @institutions.each do |institution|
-        body.with_row do |row|
-          row.with_cell(text: institution.name)
-          row.with_cell(text: institution.id)
-          row.with_cell(text: institution.urn)
-          row.with_cell(text: institution.ukprn)
-          row.with_cell(text: institution.address_string)
-        end
+  table.with_body do |body|
+    @institutions.each do |institution|
+      body.with_row do |row|
+        row.with_cell(text: institution.name)
+        row.with_cell(text: institution.institution_type)
+        row.with_cell(text: institution.id)
+        row.with_cell(text: institution.urn)
+        row.with_cell(text: institution.address_string)
       end
     end
   end
+end
 %>
 
 <%= govuk_pagination(pagy: @pagy) %>
