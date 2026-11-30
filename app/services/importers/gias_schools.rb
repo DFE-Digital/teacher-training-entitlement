@@ -28,7 +28,7 @@ class Importers::GiasSchools
       end
     end
 
-    Importers::LocalAuthorities.new(names: la_names.to_a).call
+    import_local_authorities(names: la_names.to_a)
   rescue CSV::MalformedCSVError => e
     raise e, e.message + ", line: #{csv_file.gets}"
   ensure
@@ -40,6 +40,25 @@ private
 
   def refresh_all?
     @refresh_all
+  end
+
+  def import_local_authorities(names:)
+    to_create = if refresh_all?
+                  names
+                else
+                  existing = Institution.institution_type_local_authority.where(name: names)
+                  names - existing.pluck(:name)
+                end
+
+    to_create.each do |name|
+      Institution.institution_type_local_authority.create!(
+        name:,
+        open: true,
+        institution_reference_number: "LA#{SecureRandom.uuid}",
+        institutionable_type: "School",
+        institutionable_id: 1,
+      )
+    end
   end
 
   def gias_converter
@@ -71,6 +90,8 @@ private
       institution_reference_number: row["URN"],
       institution_type: Importers::Classify.new(row:).call,
       open: OPEN_STATUS_CODES.include?(row["EstablishmentStatus (code)"].to_s),
+      institutionable_type: "School",
+      institutionable_id: 1,
     }
   end
 
