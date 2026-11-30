@@ -1,0 +1,6 @@
+<%= form.govuk_radio_buttons_fieldset(:step_answer, legend: nil) do %>
+  <% step.answers.each do |answer| %>
+    <% answer = answer.with_indifferent_access %>
+    <%= form.govuk_radio_button(:step_answer, answer["value"], label: { text: answer["name"] }, hint: { text: answer["hint"] }) %>
+  <% end %>
+<% end %>
