@@ -28,8 +28,6 @@ Rails.application.routes.draw do
     end
   end
 
-  root "registration_wizard#show", step: "start"
-
   get "/registration/:step", to: "registration_wizard#show", as: "registration_wizard_show"
   get "/registration/:step/change", to: "registration_wizard#show", as: "registration_wizard_show_change", changing_answer: "1"
   patch "/registration/:step", to: "registration_wizard#update", as: "registration_wizard_update"
@@ -91,5 +89,17 @@ Rails.application.routes.draw do
       patch ":step_slug", to: "registrations#update"
       put ":step_slug", to: "registrations#update"
     end
+  end
+
+  if Rails.env.review?
+    root to: redirect(
+      [
+        "/registrations",
+        Registrations::Journeys::CourseSelectionWizard::JOURNEY_SLUG,
+        "start",
+      ].join("/"),
+    )
+  else
+    root "registration_wizard#show", step: :start
   end
 end
