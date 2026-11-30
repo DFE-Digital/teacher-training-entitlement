@@ -31,10 +31,3 @@ if (document.querySelector('[data-picker="nursery"]')) {
     lookupPath: 'institutions',
   })
 }
-
-if (document.querySelector('[data-picker="private-childcare-provider"]')) {
-  institutionPicker.enhanceSelectElement({
-    selectElement: document.querySelector('[data-picker="private-childcare-provider"]'),
-    lookupPath: 'private_childcare_providers'
-  })
-}

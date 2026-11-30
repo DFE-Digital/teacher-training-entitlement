@@ -1,18 +1,18 @@
-return if School.exists?
+return if Institution.where.not(institution_type: [Institution::PRIVATE_CHILDCARE_PROVIDER, Institution::LOCAL_AUTHORITY]).exists?
 
 CSV.foreach(Rails.root.join("db/seeds/data/schools.csv"), headers: true).each_slice(1000) do |batch|
-  school_records = batch.map { |row| row.to_h.slice(*School.column_names) }
-  result = School.insert_all(school_records, returning: %w[id])
-  school_ids = result.map { |row| row["id"] }
+  institution_records = batch.map do |row|
+    institution_type = Importers::Classify.new(
+      row: { "EstablishmentTypeCode" => row["establishment_type_code"], "EstablishmentName" => row["name"] },
+    ).call
 
-  institution_records = batch.each_with_index.map do |row, index|
     country_code_attributes = Importers::CountryCodeAttributes.country_code_attributes_for(
-      School.new(school_records[index]),
+      institution_type:,
+      establishment_type_code: row["establishment_type_code"],
+      la_code: row["la_code"],
     )
 
     {
-      institutionable_type: "School",
-      institutionable_id: school_ids[index],
       name: row["name"],
       address_1: row["address_1"],
       address_2: row["address_2"],
@@ -23,6 +23,10 @@ CSV.foreach(Rails.root.join("db/seeds/data/schools.csv"), headers: true).each_sl
       postcode_without_spaces: row["postcode_without_spaces"],
       region: row["region"],
       institution_reference_number: row["urn"],
+      institution_type:,
+      ukprn: row["ukprn"],
+      last_changed_date: row["last_changed_date"],
+      open: %w[1 3 4].include?(row["establishment_status_code"]),
       created_at: Time.current,
       updated_at: Time.current,
     }.merge(country_code_attributes)

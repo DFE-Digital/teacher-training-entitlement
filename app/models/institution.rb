@@ -2,7 +2,6 @@ class Institution < ApplicationRecord
   include PgSearch::Model
 
   REDACTED_DATA_STRING = "REDACTED".freeze
-  TYPES = %w[School PrivateChildcareProvider LocalAuthority].freeze
   UK_COUNTRY_CODE = "GBR".freeze
   CROWN_DEPENDENCY_COUNTRY_CODES = %w[JEY GGY IMN].freeze
   ENGLAND_SUBDIVISION_CODE = "ENG".freeze
@@ -43,8 +42,6 @@ class Institution < ApplicationRecord
     PRIVATE_CHILDCARE_PROVIDER => "privatechildcareprovider",
   }.tap { |mapping| mapping.default_proc = ->(_hash, slug) { slug } }.freeze
 
-  delegated_type :institutionable, types: TYPES, dependent: :destroy
-
   NAME_SYNONYMS = { "saint" => "st", "st" => "saint" }.freeze
   SEARCH_LIMIT = 100
 
@@ -55,10 +52,11 @@ class Institution < ApplicationRecord
                   against: %i[name postcode postcode_without_spaces],
                   using: { tsearch: { prefix: true, dictionary: "english", tsvector_column: "search_vector" } }
 
-  scope :not_in_england, -> { where.not(alpha3_country_code: UK_COUNTRY_CODE) }
+  scope :not_in_england, lambda {
+    where("institutions.alpha3_country_code IS DISTINCT FROM ? OR institutions.subdivision_code IS DISTINCT FROM ?",
+          UK_COUNTRY_CODE, ENGLAND_SUBDIVISION_CODE)
+  }
   scope :open, -> { where(open: true) }
-
-  delegate :identifier, :eligible_establishment?, to: :institutionable
 
   def self.search(search_term)
     return none if search_term.blank?
@@ -99,7 +97,11 @@ class Institution < ApplicationRecord
   def ukprn
     return institution_reference_number if institution_type_local_authority?
 
-    school&.ukprn
+    self[:ukprn]
+  end
+
+  def eligible_establishment?
+    institution_type_state_funded?
   end
 
   def name

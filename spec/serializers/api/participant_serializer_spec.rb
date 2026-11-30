@@ -83,7 +83,7 @@ RSpec.describe API::ParticipantSerializer, type: :serializer do
             application_id: application.ecf_id,
             eligible_for_funding: application.eligible_for_funding,
             status: application.status,
-            institution_urn: application.institution.urn,
+            school_urn: application.institution.urn,
             withdrawal: nil,
             deferral: nil,
             created_at: accepted_event.created_at.rfc3339,
@@ -108,7 +108,7 @@ RSpec.describe API::ParticipantSerializer, type: :serializer do
               application_id: application.ecf_id,
               eligible_for_funding: application.eligible_for_funding,
               status: application.status,
-              institution_urn: application.institution.urn,
+              school_urn: application.institution.urn,
               withdrawal: {
                 reason: withdrawal.reason,
                 date: withdrawal.created_at.rfc3339,
@@ -144,7 +144,7 @@ RSpec.describe API::ParticipantSerializer, type: :serializer do
               application_id: application.ecf_id,
               eligible_for_funding: application.eligible_for_funding,
               status: application.status,
-              institution_urn: application.institution.urn,
+              school_urn: application.institution.urn,
               withdrawal: nil,
               deferral: {
                 reason: deferral.reason,

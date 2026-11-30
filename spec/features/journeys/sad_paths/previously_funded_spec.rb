@@ -5,7 +5,7 @@ RSpec.feature "Previously funded participant", type: :feature do
   include ApplicationHelper
 
   let(:user) { create(:user, :with_one_login_id) }
-  let(:school) { create(:school, :with_address) }
+  let(:school) { create(:institution, :with_address) }
   let(:course_cohort) { create(:course_cohort) }
   let(:lead_provider) { course_cohort.course_cohort_providers.first.lead_provider }
 
@@ -17,7 +17,7 @@ RSpec.feature "Previously funded participant", type: :feature do
            :completed,
            :eligible_for_funding,
            user:,
-           school:,
+           institution: school,
            course_cohort: previous_course_cohort,
            lead_provider: previous_course_cohort.course_cohort_providers.first.lead_provider,
            funded_place: true)
@@ -32,7 +32,7 @@ RSpec.feature "Previously funded participant", type: :feature do
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
         "work_setting" => "a_school",
         "works_in_school" => "yes",
-        "institution_id" => school.institution.id.to_s,
+        "institution_id" => school.id.to_s,
       },
     )
   end

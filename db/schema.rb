@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_143309) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -337,8 +337,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_143309) do
     t.string "county"
     t.datetime "created_at", null: false
     t.string "institution_reference_number"
-    t.bigint "institutionable_id", null: false
-    t.string "institutionable_type", null: false
     t.string "name"
     t.string "postcode"
     t.string "postcode_without_spaces"
@@ -350,6 +348,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_143309) do
     t.string "subdivision_code", limit: 3
     t.string "institution_type"
     t.boolean "open"
+    t.string "ukprn"
+    t.date "last_changed_date"
     t.index ["institution_reference_number"], name: "index_institutions_on_institution_reference_number"
     t.index ["institution_type"], name: "index_institutions_on_institution_type"
     t.index ["search_vector"], name: "index_institutions_on_search_vector", using: :gin

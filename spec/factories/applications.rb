@@ -46,28 +46,15 @@ FactoryBot.define do
     end
 
     trait :with_school do
-      transient do
-        school { nil }
-        school_record { school || create(:school) }
-      end
-
-      institution { school_record.institution }
+      institution { create(:institution, :for_school) }
     end
 
     trait :with_private_childcare_provider do
-      transient do
-        provider_record { create(:private_childcare_provider) }
-      end
-
-      institution { provider_record.institution }
+      institution { create(:institution, :for_private_childcare_provider) }
     end
 
     trait :with_public_childcare_provider do
-      transient do
-        school_record { create(:school) }
-      end
-
-      institution { school_record.institution }
+      institution { create(:institution, :for_private_childcare_provider) }
     end
 
     trait :eligible_for_funding do

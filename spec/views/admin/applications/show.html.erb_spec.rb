@@ -108,7 +108,7 @@ RSpec.describe "admin/applications/show.html.erb", type: :view do
     subject(:summary_card) { Capybara.string(render).find(".govuk-summary-card", text: "Workplace") }
 
     context "with a work setting" do
-      let(:application_attributes) { { registration_data: { "work_setting" => "state_funded_institution" } } }
+      let(:application_attributes) { { registration_data: { "work_setting" => "state_funded" } } }
 
       it { is_expected.to have_summary_item "Setting", "State-funded nursery, pre-school, school or academy trust" }
     end

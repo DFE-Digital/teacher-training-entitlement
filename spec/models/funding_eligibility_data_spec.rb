@@ -5,7 +5,7 @@ RSpec.describe FundingEligibilityData do
     subject { described_class.new.rise_school?(school) }
 
     context "with a school on the RISE list" do
-      let(:school) { create(:school, urn: "112543") }
+      let(:school) { create(:institution, institution_reference_number: "112543") }
 
       it { is_expected.to be true }
     end
@@ -17,7 +17,7 @@ RSpec.describe FundingEligibilityData do
     end
 
     context "with a school not on the RISE list" do
-      let(:school) { create(:school, urn: "123456") }
+      let(:school) { create(:institution, institution_reference_number: "123456") }
 
       it { is_expected.to be false }
     end
