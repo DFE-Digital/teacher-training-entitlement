@@ -10,14 +10,13 @@ RSpec.feature "Registration wizard paths", :with_default_lead_provider, type: :f
 
   scenario "state-funded school in England without funded place" do
     lead_provider = LeadProvider.first
-    school = create(
-      :school,
+    institution = create(
+      :institution,
       :ineligible_establishment_type,
       name: "open independent school",
       address_1: "street 2",
       town: "manchester",
     )
-    institution = school.institution
     course_cohort = CourseCohort.registerable.first
 
     start_registration

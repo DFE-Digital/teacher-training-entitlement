@@ -60,30 +60,15 @@ module Importers
     def persist_csv_row(csv_row, row_number)
       wrapped_csv_row = csv_row_parser.new(csv_row:)
 
-      new_record = false
-      updated_record = false
-
-      institution = Institution.find_by(institution_reference_number: wrapped_csv_row.column(:provider_urn))
-      private_childcare_provider = institution&.institutionable
-
-      if private_childcare_provider.nil?
-        private_childcare_provider = PrivateChildcareProvider.new
-        new_record = true
-      end
-
-      private_childcare_provider.assign_attributes(
-        early_years_individual_registers: wrapped_csv_row.early_years_individual_registers,
-        local_authority: wrapped_csv_row.column(:local_authority),
-        provider_compulsory_childcare_register_flag: wrapped_csv_row.provider_compulsory_childcare_register_flag,
-        provider_early_years_register_flag: wrapped_csv_row.provider_early_years_register_flag,
+      institution = Institution.institution_type_private_childcare_provider.find_or_initialize_by(
+        institution_reference_number: wrapped_csv_row.column(:provider_urn),
       )
+      new_record = institution.new_record?
 
-      updated_record = private_childcare_provider.changed? unless new_record
+      institution.assign_attributes(institution_attributes(wrapped_csv_row))
+      updated_record = !new_record && institution.changed?
 
-      ActiveRecord::Base.transaction do
-        private_childcare_provider.save!
-        update_institution!(private_childcare_provider, wrapped_csv_row)
-      end
+      institution.save!
 
       @imported_records += 1 if new_record
       @updated_records += 1 if updated_record
@@ -96,8 +81,8 @@ module Importers
       @import_errors[row_number_for_errors] << e.message
     end
 
-    def update_institution!(provider, wrapped_csv_row)
-      institution_attrs = {
+    def institution_attributes(wrapped_csv_row)
+      {
         name: translate_unicode_characters(wrapped_csv_row.column(:provider_name)),
         address_1: wrapped_csv_row.column(:address_1),
         address_2: wrapped_csv_row.column(:address_2),
@@ -106,14 +91,8 @@ module Importers
         postcode: strip_whitespace(wrapped_csv_row.column(:postcode)),
         postcode_without_spaces: strip_whitespace(wrapped_csv_row.postcode_without_spaces),
         region: wrapped_csv_row.column(:region),
-        institution_reference_number: wrapped_csv_row.column(:provider_urn),
-      }.merge(country_code_attributes_for(provider))
-
-      if provider.institution
-        provider.institution.update!(institution_attrs)
-      else
-        provider.create_institution!(institution_attrs)
-      end
+        open: true,
+      }.merge(country_code_attributes_for(institution_type: Institution::PRIVATE_CHILDCARE_PROVIDER))
     end
 
     def translate_unicode_characters(string)
@@ -161,37 +140,6 @@ module Importers
       def postcode_without_spaces
         column(:postcode)&.gsub(" ", "")
       end
-
-      def early_years_individual_registers
-        raw_data = column(:early_years_individual_registers)
-
-        case raw_data
-        when "ALL"
-          %w[CCR VCR EYR]
-        when "CCR only"
-          %w[CCR]
-        when "CCR-VCR"
-          %w[CCR VCR]
-        when "EYR only"
-          %w[EYR]
-        when "EYR-CCR"
-          %w[CCR EYR]
-        when "EYR-VCR"
-          %w[VCR EYR]
-        when "VCR only"
-          %w[VCR]
-        else
-          raise "Unknown Individual Register combinations value: #{raw_data}"
-        end
-      end
-
-      def provider_early_years_register_flag
-        column(:provider_early_years_register_flag) == "Y"
-      end
-
-      def provider_compulsory_childcare_register_flag
-        column(:provider_compulsory_childcare_register_flag) == "Y"
-      end
     end
 
     class ChildminderAgencyWrappedCSVRow
@@ -221,39 +169,6 @@ module Importers
 
       def postcode_without_spaces
         column(:postcode)&.gsub(" ", "")
-      end
-
-      def early_years_individual_registers
-        raw_data = column(:individual_register_combinations)
-
-        case raw_data
-        when "EYR, CCR, VCR"
-          %w[CCR VCR EYR]
-        when "CCR-VCR"
-          %w[CCR VCR]
-        when "EYR-CCR"
-          %w[CCR EYR]
-        when "EYR-VCR"
-          %w[VCR EYR]
-        when "EYR only"
-          %w[EYR]
-        when "CCR only"
-          %w[CCR]
-        when "VCR only"
-          %w[VCR]
-        when "ALL"
-          %w[CCR VCR EYR]
-        else
-          raise "Unknown Individual Register combinations value: #{raw_data}"
-        end
-      end
-
-      def provider_compulsory_childcare_register_flag
-        nil
-      end
-
-      def provider_early_years_register_flag
-        nil
       end
     end
   end

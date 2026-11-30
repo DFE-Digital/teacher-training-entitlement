@@ -15,39 +15,12 @@ shared:
     - updated_at
     - ecf_id
     - course_group
-  :schools:
-    - id
-    - close_date
-    - ukprn
-    - last_changed_date
-    - created_at
-    - updated_at
-    - high_pupil_premium
-    - eyl_funding_eligible
-    - la_code
-    - la_name
-    - establishment_status_code
-    - establishment_status_name
-    - establishment_type_code
-    - establishment_type_name
-    - phase_type
-    - phase_name
-    - number_of_pupils
   :registration_interests:
     - id
     - email
     - notified
     - created_at
     - updated_at
-  :private_childcare_providers:
-    - id
-    - local_authority
-    - early_years_individual_registers
-    - provider_early_years_register_flag
-    - provider_compulsory_childcare_register_flag
-    - created_at
-    - updated_at
-    - disabled_at
   :outcomes:
     - id
     - state
@@ -64,17 +37,12 @@ shared:
     - ecf_id
     - from_participant_id
     - to_participant_id
-  :local_authorities:
-    - id
-    - high_pupil_premium
-    - created_at
-    - updated_at
   :institutions:
     - id
-    - institutionable_type
-    - institutionable_id
     - institution_type
     - open
+    - ukprn
+    - last_changed_date
     - name
     - address_1
     - address_2

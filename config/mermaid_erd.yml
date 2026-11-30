@@ -5,8 +5,6 @@ only:
   - CourseCohort
   - CourseCohortProvider
   - Institution
-  - School
-  - PrivateChildcareProvider
   - LeadProvider
   - DeliveryPartnership
   - DeliveryPartner

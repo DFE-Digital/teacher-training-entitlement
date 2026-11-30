@@ -35,7 +35,7 @@ RSpec.feature "Ineligible setting", :with_default_lead_provider, type: :feature 
   end
 
   context "when school has ineligible establishment type" do
-    let(:school) { create(:school, :ineligible_establishment_type) }
+    let(:school) { create(:institution, :ineligible_establishment_type) }
 
     before do
       page.set_rack_session(
@@ -47,7 +47,7 @@ RSpec.feature "Ineligible setting", :with_default_lead_provider, type: :feature 
           "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
           "work_setting" => "a_school",
           "works_in_school" => "yes",
-          "institution_id" => school.institution.id.to_s,
+          "institution_id" => school.id.to_s,
         },
       )
     end
