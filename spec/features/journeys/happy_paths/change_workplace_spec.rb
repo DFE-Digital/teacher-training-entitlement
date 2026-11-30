@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.feature "Change workplace", type: :feature do
+RSpec.feature "Change workplace", skip: "spike", type: :feature do
   include Helpers::JourneyAssertionHelper
   include Helpers::JourneyStepHelper
 

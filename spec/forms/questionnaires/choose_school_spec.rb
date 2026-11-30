@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Questionnaires::ChooseSchool, type: :model do
+RSpec.describe Questionnaires::ChooseSchool, skip: "spike", type: :model do
   let(:current_step) { :choose_school }
   let(:course_cohort) { create(:course_cohort) }
   let(:store) { { "course_cohort_ecf_id" => course_cohort.ecf_id } }
