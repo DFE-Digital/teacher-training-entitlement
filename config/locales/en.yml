@@ -878,6 +878,9 @@ en:
         cannot_register_yet: You cannot register yet
         check_answers: Check your answers and confirm
         institution_location: What is the first part of your workplace postcode?
+        institution_name: Name of workplace
+        institution_location: Town, city or postcode
+        select_workplace: Select your workplace
         find_childcare_provider: What is the first part of your workplace postcode?
         possible_funding: You may qualify for DfE scholarship funding
         school_not_in_england: School or college must be in England, Guernsey, Jersey
@@ -907,6 +910,7 @@ en:
       form:
         course_cohort_id: Choose a cohort
       registration_wizard:
+        search_result: Select your workplace
         can_share_choices: Sharing your NPD information
         employment_type: How are you employed?
         work_setting: Tell us where you work
@@ -954,9 +958,6 @@ en:
           <br/>
           If you work for a trust, use the details of one of its schools.
         choose_school_search: Start typing to search by name, URN or postcode
-        institution_location_html: Enter <strong>just the first part of your workplace
-          postcode</strong>, for example SW19. If you work for a trust, use the postcode
-          of one of its schools.
         course_start_date_hint: You can also select this option if you've already started
         lead_provider_id: These are the training providers who provide <b>%{course_name}</b>.
           Providers may have different entry requirements.
