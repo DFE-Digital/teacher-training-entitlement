@@ -1,5 +1,5 @@
 class LocalAuthority < ApplicationRecord
-  has_one :institution, as: :institutionable, touch: true
+  has_one :institution, as: :institutionable
 
   delegate :name, :address, :address_string, :display_name, :name_with_address,
            :town, :county, :postcode, :ukprn, to: :institution
