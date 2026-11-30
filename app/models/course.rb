@@ -5,6 +5,8 @@ class Course < ApplicationRecord
     TTE_EARLY_YEARS = "tte-early-years".freeze,
   ].freeze
   # IDENTIFIERS = %w[npd-excellence-in-reception-teaching].freeze
+  SEND_INCLUSIVE_TEACHERS = "npd-send-eip".freeze
+  SEND_INCLUSIVE_LEADERS = "npd-send-eipl".freeze
 
   TTE_RECEPTION = "tte-reception".freeze # used to keep backward compatibility with API v1 on schedule endpoint
 
@@ -53,6 +55,14 @@ class Course < ApplicationRecord
     return TTE_RECEPTION if identifier == TTE_EARLY_YEARS
 
     identifier
+  end
+
+  def funding_eligibility_service_class
+    if identifier.in?([TTE_RECEPTION, TTE_EARLY_YEARS])
+      Registrations::ExcellenceInReception::FundingEligibility
+    elsif identifier.in?([SEND_INCLUSIVE_TEACHERS, SEND_INCLUSIVE_LEADERS])
+      Registrations::SendInclusivePractice::FundingEligibility
+    end
   end
 
 private
