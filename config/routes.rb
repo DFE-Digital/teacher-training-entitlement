@@ -99,6 +99,6 @@ Rails.application.routes.draw do
       ].join("/"),
     )
   else
-    root "registration_wizard#show", step: :start
+    root "registration_wizard#show", step: "start"
   end
 end
