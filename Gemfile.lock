@@ -718,11 +718,7 @@ GEM
       activesupport
       faraday (~> 2.0)
       faraday-follow_redirects
-<<<<<<< HEAD
-    webmock (3.35.0)
-=======
     webmock (3.38.0)
->>>>>>> refs/remotes/origin/dependabot-pr-1034
       addressable (>= 2.8.0)
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)
