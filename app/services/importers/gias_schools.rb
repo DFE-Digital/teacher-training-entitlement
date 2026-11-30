@@ -4,6 +4,7 @@ class Importers::GiasSchools
   include Importers::CountryCodeAttributes
 
   OPEN_STATUS_CODES = %w[1 3 4].freeze
+  NON_GIAS_INSTITUTION_TYPES = [Institution::PRIVATE_CHILDCARE_PROVIDER, Institution::LOCAL_AUTHORITY].freeze
 
   class FileNotAvailableError < StandardError; end
 
@@ -16,11 +17,10 @@ class Importers::GiasSchools
 
     CSV.foreach(csv_file, headers: true, converters: [gias_converter]) do |row|
       la_names << row["LA (name)"]
-      institution = Institution.find_by(institution_reference_number: row["URN"])
+      institution = gias_institutions.find_by(institution_reference_number: row["URN"])
 
       if institution.blank?
         Institution.create!(attributes_from_row(row))
-        true
       elsif refresh_all? || institution.last_changed_date.nil?
         institution.update!(attributes_from_row(row))
       elsif row["LastChangedDate"].present? && (institution.last_changed_date < row["LastChangedDate"])
@@ -42,22 +42,25 @@ private
     @refresh_all
   end
 
-  def import_local_authorities(names:)
-    to_create = if refresh_all?
-                  names
-                else
-                  existing = Institution.institution_type_local_authority.where(name: names)
-                  names - existing.pluck(:name)
-                end
+  def gias_institutions
+    Institution.where.not(institution_type: NON_GIAS_INSTITUTION_TYPES).or(Institution.where(institution_type: nil))
+  end
 
-    to_create.each do |name|
-      Institution.institution_type_local_authority.create!(
-        name:,
-        open: true,
-        institution_reference_number: "LA#{SecureRandom.uuid}",
-        institutionable_type: "School",
-        institutionable_id: 1,
-      )
+  def import_local_authorities(names:)
+    existing = Institution.institution_type_local_authority.where(name: names).index_by(&:name)
+
+    names.each do |name|
+      attributes = { open: true, **country_code_attributes_for(institution_type: Institution::LOCAL_AUTHORITY) }
+
+      if existing[name].blank?
+        Institution.institution_type_local_authority.create!(
+          name:,
+          institution_reference_number: "LA#{SecureRandom.uuid}",
+          **attributes,
+        )
+      elsif refresh_all?
+        existing[name].update!(attributes)
+      end
     end
   end
 
@@ -77,6 +80,8 @@ private
   end
 
   def attributes_from_row(row)
+    institution_type = Importers::Classify.new(row:).call
+
     {
       name: row["EstablishmentName"],
       address_1: row["Street"],
@@ -88,11 +93,17 @@ private
       postcode_without_spaces: row["Postcode"]&.gsub(" ", ""),
       region: row["RSCRegion (name)"],
       institution_reference_number: row["URN"],
-      institution_type: Importers::Classify.new(row:).call,
+      institution_type:,
+      ukprn: row["UKPRN"],
+      last_changed_date: row["LastChangedDate"],
       open: OPEN_STATUS_CODES.include?(row["EstablishmentStatus (code)"].to_s),
-      institutionable_type: "School",
-      institutionable_id: 1,
-    }
+    }.merge(
+      country_code_attributes_for(
+        institution_type:,
+        establishment_type_code: row["TypeOfEstablishment (code)"],
+        la_code: row["LA (code)"],
+      ),
+    )
   end
 
   def url_for_schools

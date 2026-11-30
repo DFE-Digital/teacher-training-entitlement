@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe AdminService::SchoolsSearch do
   subject { described_class.new(q:) }
 
-  let!(:school) { create(:school) }
+  let!(:school) { create(:institution) }
 
   describe "#call" do
     context "when partial name match" do

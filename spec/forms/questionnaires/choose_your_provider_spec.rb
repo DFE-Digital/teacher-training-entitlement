@@ -9,7 +9,7 @@ RSpec.describe Questionnaires::ChooseYourProvider, type: :model do
   describe "validations" do
     let(:current_step) { "choose_your_provider" }
     let(:request) { nil }
-    let(:school) { bulid_stubbed(:school) }
+    let(:school) { bulid_stubbed(:institution) }
     let(:store) { { "course_cohort_ecf_id" => course_cohort.ecf_id } }
     let(:wizard) do
       RegistrationWizard.new(

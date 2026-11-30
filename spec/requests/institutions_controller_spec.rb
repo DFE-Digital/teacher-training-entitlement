@@ -3,13 +3,13 @@ require "rails_helper"
 RSpec.describe InstitutionsController do
   describe "#index" do
     before do
-      create(:school, name: "heart", town: "London")
-      create(:school, name: "health", town: "London")
-      create(:school, :closed, name: "heat", town: "London")
-      create(:school, name: "heal", town: "Manchester", postcode: "EC1N 2TD", postcode_without_spaces: "EC1N2TD")
-      create(:school, name: "St Mary's", town: "Manchester")
+      create(:institution, name: "heart", town: "London")
+      create(:institution, name: "health", town: "London")
+      create(:institution, :closed, name: "heat", town: "London")
+      create(:institution, name: "heal", town: "Manchester", postcode: "EC1N 2TD", postcode_without_spaces: "EC1N2TD")
+      create(:institution, name: "St Mary's", town: "Manchester")
 
-      create(:local_authority, name: "heap", town: "London")
+      create(:institution, :for_local_authority, name: "heap", town: "London")
     end
 
     it "returns all possible matches" do

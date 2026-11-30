@@ -5,10 +5,23 @@ FactoryBot.define do
     alpha3_country_code { Institution::UK_COUNTRY_CODE }
     subdivision_code { Institution::ENGLAND_SUBDIVISION_CODE }
     institution_type { Institution::STATE_FUNDED }
+    open { true }
 
     trait :not_in_england do
       alpha3_country_code { nil }
       subdivision_code { nil }
+    end
+
+    trait :closed do
+      open { false }
+    end
+
+    trait :in_wales do
+      subdivision_code { Institution::WALES_SUBDIVISION_CODE }
+    end
+
+    trait :ineligible_establishment_type do
+      institution_type { Institution::OTHER }
     end
 
     trait :for_school do
@@ -35,8 +48,6 @@ FactoryBot.define do
       town { "town" }
       county { "county" }
       postcode { Faker::Address.postcode }
-      alpha3_country_code { Institution::UK_COUNTRY_CODE }
-      subdivision_code { Institution::WALES_SUBDIVISION_CODE }
     end
   end
 end

@@ -10,10 +10,10 @@ RSpec.feature "Listing and viewing schools", type: :feature do
   end
 
   context "when viewing all schools" do
-    let!(:first_school) { create(:school, :with_address, name: "AAAA First School", la_name: "Barnet") }
+    let!(:first_school) { create(:institution, :with_address, name: "AAAA First School") }
 
     before do
-      create_list(:school, schools_per_page, :with_address, la_name: "Barnet")
+      create_list(:institution, schools_per_page, :with_address)
       visit(admin_schools_path)
     end
 
@@ -37,11 +37,10 @@ RSpec.feature "Listing and viewing schools", type: :feature do
     scenario "viewing school details" do
       within first("tbody tr.govuk-table__row") do |_row|
         expect(find("td:nth-child(1)")).to have_text(first_school.name)
-        expect(find("td:nth-child(2)")).to have_text(first_school.institution.id)
-        expect(find("td:nth-child(3)")).to have_text(first_school.urn)
-        expect(find("td:nth-child(4)")).to have_text(first_school.ukprn)
-        expect(find("td:nth-child(5)")).to have_text(first_school.la_name)
-        expect(find("td:nth-child(6)").text).to match(first_school.postcode)
+        expect(find("td:nth-child(2)")).to have_text(first_school.institution_type)
+        expect(find("td:nth-child(3)")).to have_text(first_school.id)
+        expect(find("td:nth-child(4)")).to have_text(first_school.urn)
+        expect(find("td:nth-child(5)").text).to match(first_school.postcode)
       end
     end
   end
@@ -50,10 +49,10 @@ RSpec.feature "Listing and viewing schools", type: :feature do
     let(:school_name) { "School 1" }
     let(:school_urn)  { "123" }
 
-    let(:school) { create(:school, :with_address, name: school_name, urn: school_urn) }
+    let(:school) { create(:institution, :with_address, name: school_name, institution_reference_number: school_urn) }
 
     before do
-      create(:school, name: "School 2", urn: "124")
+      create(:institution, name: "School 2", institution_reference_number: "124")
       visit(admin_schools_path)
     end
 
