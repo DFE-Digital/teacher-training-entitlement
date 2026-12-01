@@ -30,6 +30,8 @@ class RegistrationsController < PublicPagesController
   def development_login
     return unless Rails.env.development? || Rails.env.review?
 
+    session.delete(:registrations)
+
     user = User.find_by!(email: params[:user_email])
     session["user_id"] = user.id
     sign_in user
