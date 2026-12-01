@@ -29,6 +29,10 @@ module Registrations
 
         def self.permitted_params = [:step_answer]
 
+        def requires_authentication?
+          requires_authentication
+        end
+
         def serializable_data
           return {} if answer_key.blank?
 

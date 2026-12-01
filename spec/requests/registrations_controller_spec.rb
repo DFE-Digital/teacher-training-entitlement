@@ -7,7 +7,7 @@ RSpec.describe "Registrations", type: :request do
     create(:course_cohort)
     allow_any_instance_of(ApplicationController)
       .to receive(:session)
-      .and_return({ "user_id" => user.id })
+      .and_return({ user_id: user.id })
   end
 
   describe "GET /registrations/course-selection/start" do
@@ -21,6 +21,26 @@ RSpec.describe "Registrations", type: :request do
 
   describe "PATCH /registrations/course-selection/start" do
     it "saves the start answer and moves to course selection" do
+      patch "/registrations/course-selection/start", params: { start: { step_answer: "true" } }
+
+      expect(response).to redirect_to("/registrations/course-selection/courses")
+    end
+  end
+
+  context "when signed out" do
+    before do
+      allow_any_instance_of(ApplicationController)
+        .to receive(:session)
+        .and_return({})
+    end
+
+    it "allows access to steps that do not require authentication" do
+      get "/registrations/course-selection/start"
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "allows submitting steps that do not require authentication" do
       patch "/registrations/course-selection/start", params: { start: { step_answer: "true" } }
 
       expect(response).to redirect_to("/registrations/course-selection/courses")
