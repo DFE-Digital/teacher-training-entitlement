@@ -13,11 +13,11 @@ module API
                       :teacher_trn, :teacher_ecf_id, :email, :updated_since
       allowed_sorts(*Applications::Query::SORT_FIELDS, default: "updated_at")
 
-      single_resource_actions :show, :accept, :reject
+      single_resource_actions :show, :accept, :reject, :defer, :resume
 
       before_action :requested_includes
-      before_action :resource_attributes, only: %i[accept reject]
-      before_action :ensure_current_provider, only: %i[accept reject]
+      before_action :resource_attributes, only: %i[accept reject defer resume]
+      before_action :ensure_current_provider, only: %i[accept reject defer resume]
       before_action :requested_sort, :page_size, only: :index
 
       def index
@@ -49,7 +49,35 @@ module API
         perform ::Applications::Reject.new(application: current_assignment.application, reason:)
       end
 
+      def defer
+        perform ::Applications::Defer.new(application: current_assignment.application, reason:)
+      end
+
+      def resume
+        course_cohorts = resumable_course_cohorts
+        return render_resume_error(I18n.t(:resume_invalid_term_or_year)) if course_cohorts.nil?
+        return render_resume_error(I18n.t(:resume_ambiguous_course_cohort)) if course_cohorts.size > 1
+
+        perform ::Applications::Resume.new(application: current_assignment.application, course_cohort: course_cohorts.first)
+      end
+
     private
+
+      def render_resume_error(detail)
+        render_errors(status: :unprocessable_content, title: I18n.t(:unprocessable_content), details: detail)
+      end
+
+      # nil when term or academic_year is missing or malformed.
+      def resumable_course_cohorts
+        term = resource_attributes[:term].to_s
+        year = resource_attributes[:academic_year].to_s
+        return unless CourseCohort::TERM_IDENTIFIERS.key?(term.to_sym) && year.match?(/\A\d{4}\z/)
+
+        current_lead_provider.course_cohorts
+          .where(course_id: current_assignment.application.course.id, term_identifier: term, academic_year: year.to_i)
+          .distinct
+          .to_a
+      end
 
       # Providers that were never assigned get a 404; former providers get a 403.
       def ensure_current_provider
