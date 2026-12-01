@@ -31,7 +31,7 @@ module Registrations
                      }]
 
       configure_step :check_answers,
-                     title: "Check answers",
+                     title: "Check your answers",
                      requires_authentication: false,
                      redirect_path: "/applications",
                      back_link_url: lambda { |wizard|
