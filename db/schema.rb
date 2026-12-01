@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_100300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -265,7 +265,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
     t.bigint "superseded_by_id"
     t.string "type"
     t.datetime "updated_at", null: false
-    t.decimal "value"
+    t.decimal "value", default: "0.0", null: false
+    t.decimal "contract_value", default: "0.0", null: false
+    t.decimal "uplift_value", default: "0.0", null: false
     t.index ["application_id", "milestone_id", "type"], name: "index_declarations_on_application_id_and_milestone_id", unique: true, where: "(state = ANY (ARRAY['eligible'::declaration_states, 'payable'::declaration_states, 'paid'::declaration_states, 'submitted'::declaration_states]))"
     t.index ["application_id"], name: "index_declarations_on_application_id"
     t.index ["clawback_declaration_id"], name: "index_declarations_on_clawback_declaration_id"

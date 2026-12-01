@@ -54,6 +54,38 @@ RSpec.describe Declaration, type: :model do
     it { is_expected.to validate_presence_of(:declaration_date) }
     it { is_expected.to validate_uniqueness_of(:ecf_id).case_insensitive.with_message("ECF ID must be unique") }
 
+    describe "value matches its parts" do
+      before { declaration.assign_attributes(contract_value:, uplift_value:, value:) }
+
+      let(:contract_value) { 400 }
+      let(:uplift_value) { 40 }
+      let(:value) { 440 }
+
+      context "when the value is the contract value plus the uplift value" do
+        it { is_expected.to be_valid }
+      end
+
+      context "when the value is not the contract value plus the uplift value" do
+        let(:value) { 400 }
+
+        it { is_expected.to have_error(:value, :does_not_match_parts, "The value must be the contract value plus the uplift value") }
+      end
+
+      context "when all the amounts are 0, like for a not funded declaration" do
+        let(:contract_value) { 0 }
+        let(:uplift_value) { 0 }
+        let(:value) { 0 }
+
+        it { is_expected.to be_valid }
+      end
+    end
+
+    describe "amounts are never nil" do
+      it { is_expected.to validate_presence_of(:value) }
+      it { is_expected.to validate_presence_of(:contract_value) }
+      it { is_expected.to validate_presence_of(:uplift_value) }
+    end
+
     describe "milestone uniqueness" do
       let(:existing_declaration) { create(:declaration, :submitted, application:, delivery_partner: nil) }
 
@@ -439,6 +471,18 @@ RSpec.describe Declaration, type: :model do
         it { expect { declaration.mark_voided }.to change(declaration, :state).from("ineligible").to("voided") }
       end
 
+      context "when the declaration has a value" do
+        let(:state) { :eligible }
+
+        before { declaration.assign_attributes(contract_value: 400, uplift_value: 40, value: 440) }
+
+        it "sets the value and its parts to 0" do
+          declaration.mark_voided
+
+          expect(declaration).to have_attributes(contract_value: 0, uplift_value: 0, value: 0)
+        end
+      end
+
       context "when not submitted/eligible/payable/ineligible" do
         let(:state) { :paid }
 
@@ -474,6 +518,16 @@ RSpec.describe Declaration, type: :model do
     it { expect(paid_declaration.clawback_declaration.state).to eq("awaiting_clawback") }
     it { expect(paid_declaration.state).to eq("paid") }
     it { expect(paid_declaration.clawback_declaration.paid_declaration).to eq(paid_declaration) }
+
+    context "when the paid declaration has a value" do
+      subject(:paid_declaration) do
+        create(:declaration, :paid, application:, delivery_partner: nil, contract_value: 400, uplift_value: 40, value: 440)
+      end
+
+      it "claws back the value and its parts" do
+        expect(paid_declaration.clawback_declaration).to have_attributes(contract_value: -400, uplift_value: -40, value: -440)
+      end
+    end
   end
 
   describe "#uplift_paid?" do
