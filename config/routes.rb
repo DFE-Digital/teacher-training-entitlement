@@ -90,7 +90,7 @@ Rails.application.routes.draw do
     end
   end
 
-  if Rails.env.review?
+  if Rails.env.review? || Rails.env.development?
     root to: redirect(
       [
         "/registrations",

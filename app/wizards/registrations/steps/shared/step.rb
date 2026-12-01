@@ -15,6 +15,7 @@ module Registrations
         attribute :required_answer_message, :string
         attribute :multiple_answers, :boolean
         attribute :display_on_check_answers, :boolean
+        attribute :requires_authentication, :boolean, default: true
         attribute :texts
         attribute :services
         attribute :answers
