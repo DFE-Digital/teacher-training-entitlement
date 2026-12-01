@@ -13,6 +13,10 @@ module Questionnaires
       ]
     end
 
+    def requirements_met?
+      true
+    end
+
     def next_step
       :search_result
     end
