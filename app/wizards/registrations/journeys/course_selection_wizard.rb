@@ -19,16 +19,27 @@ module Registrations
                      partial_path: "registrations/course_selection/start"
 
       configure_step :courses,
-                     title: "Which course would you like to apply for?",
+                     title: "Select a course",
                      answer_key: :course_journey_slug,
                      answer_display_name: "Course",
                      requires_answer: true,
                      required_answer_message: "Select a course",
                      redirect_path: "/registrations/:course_journey_slug",
-                     answers: lambda { |_wizard|
-                       Course.displayable.map do |course|
-                         { "name" => course.name, "value" => course.identifier }
-                       end
+                     answer_groups: lambda { |_wizard|
+                       [
+                         {
+                           heading: "SEND and inclusion",
+                           answers: Course.send_course_groups.displayable.map do |course|
+                             { "name" => course.name, "value" => course.identifier }
+                           end,
+                         },
+                         {
+                           heading: "Early years (up to age 5)",
+                           answers: Course.reception_course_groups.displayable.map do |course|
+                             { "name" => course.name, "value" => course.identifier }
+                           end,
+                         },
+                       ]
                      }
 
       def journey_slug

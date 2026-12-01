@@ -25,6 +25,8 @@ class Course < ApplicationRecord
   has_many :uplift_institutions, through: :course_uplift_institutions, source: :institution
 
   scope :displayable, -> { where(display: true).order(:position) }
+  scope :send_course_groups, -> { where(course_group: :send) }
+  scope :reception_course_groups, -> { where(course_group: :reception) }
 
   before_validation :set_defaults, on: :create
 

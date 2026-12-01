@@ -18,6 +18,7 @@ module Registrations
         attribute :texts
         attribute :services
         attribute :answers
+        attribute :answer_groups
         attribute :redirect_path, :string
         attribute :back_link_url, :string
         attribute :back_link_step, :string
