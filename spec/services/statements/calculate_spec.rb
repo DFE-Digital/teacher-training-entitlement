@@ -162,10 +162,10 @@ RSpec.describe Statements::Calculate do
 
   describe "#total_clawbacks" do
     it "sums clawback declaration values" do
-      create(:clawback_declaration, statement:, value: 100)
-      create(:clawback_declaration, statement:, value: 60)
+      create(:clawback_declaration, statement:, value: -100)
+      create(:clawback_declaration, statement:, value: -60)
 
-      expect(subject.total_clawbacks).to eq(160.0)
+      expect(subject.total_clawbacks).to eq(-160.0)
     end
 
     it "returns zero when no clawbacks" do
