@@ -49,7 +49,7 @@ class Institution < ApplicationRecord
   validates :alpha3_country_code, :subdivision_code, length: { is: 3 }, allow_nil: true
 
   pg_search_scope :base_search,
-                  against: %i[name postcode postcode_without_spaces],
+                  against: %i[name town postcode postcode_without_spaces],
                   using: { tsearch: { prefix: true, dictionary: "english", tsvector_column: "search_vector" } }
 
   scope :not_in_england, lambda {
@@ -63,7 +63,9 @@ class Institution < ApplicationRecord
 
     text_matches = base_search(search_term)
     urn_matches = where("institution_reference_number ILIKE ?", "#{sanitize_sql_like(search_term)}%")
-    scope = where(id: text_matches.select(:id)).or(where(id: urn_matches.select(:id))).limit(SEARCH_LIMIT)
+    scope = where(id: text_matches.select(:id))
+              .or(where(id: urn_matches.select(:id)))
+              .limit(SEARCH_LIMIT)
 
     NAME_SYNONYMS.each do |key, value|
       next unless search_term.downcase.match?(/\b#{key}\b/i)
