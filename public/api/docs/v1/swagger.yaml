@@ -111,7 +111,7 @@ paths:
                         participant_id: 7a8fef46-3c43-42c0-b3d5-1ba5904ba562
                         teacher_reference_number: '1234567'
                         institution_reference_number: '106286'
-                        institution_type: School
+                        institution_type: state_funded
                         ukprn: '10079319'
                         status: accepted
                         reason_for_rejection: rejected-by-provider
@@ -194,7 +194,7 @@ paths:
                         participant_id: 7a8fef46-3c43-42c0-b3d5-1ba5904ba562
                         teacher_reference_number: '1234567'
                         institution_reference_number: '106286'
-                        institution_type: School
+                        institution_type: state_funded
                         ukprn: '10079319'
                         status: rejected
                         reason_for_rejection: rejected-by-provider
@@ -259,7 +259,7 @@ paths:
                         participant_id: 7a8fef46-3c43-42c0-b3d5-1ba5904ba562
                         teacher_reference_number: '1234567'
                         institution_reference_number: '106286'
-                        institution_type: School
+                        institution_type: state_funded
                         ukprn: '10079319'
                         status: accepted
                         reason_for_rejection: rejected-by-provider
@@ -342,7 +342,7 @@ paths:
                         participant_id: 7a8fef46-3c43-42c0-b3d5-1ba5904ba562
                         teacher_reference_number: '1234567'
                         institution_reference_number: '106286'
-                        institution_type: School
+                        institution_type: state_funded
                         ukprn: '10079319'
                         status: deferred
                         reason_for_rejection: rejected-by-provider
@@ -425,7 +425,7 @@ paths:
                         participant_id: 7a8fef46-3c43-42c0-b3d5-1ba5904ba562
                         teacher_reference_number: '1234567'
                         institution_reference_number: '106286'
-                        institution_type: School
+                        institution_type: state_funded
                         ukprn: '10079319'
                         status: started
                         reason_for_rejection: rejected-by-provider
@@ -508,7 +508,7 @@ paths:
                         participant_id: 7a8fef46-3c43-42c0-b3d5-1ba5904ba562
                         teacher_reference_number: '1234567'
                         institution_reference_number: '106286'
-                        institution_type: School
+                        institution_type: state_funded
                         ukprn: '10079319'
                         status: withdrawn
                         reason_for_rejection: rejected-by-provider
@@ -591,7 +591,7 @@ paths:
                         participant_id: 7a8fef46-3c43-42c0-b3d5-1ba5904ba562
                         teacher_reference_number: '1234567'
                         institution_reference_number: '106286'
-                        institution_type: School
+                        institution_type: state_funded
                         ukprn: '10079319'
                         status: accepted
                         reason_for_rejection: rejected-by-provider
@@ -674,7 +674,7 @@ paths:
                         participant_id: 7a8fef46-3c43-42c0-b3d5-1ba5904ba562
                         teacher_reference_number: '1234567'
                         institution_reference_number: '106286'
-                        institution_type: School
+                        institution_type: state_funded
                         ukprn: '10079319'
                         status: pending
                         reason_for_rejection: rejected-by-provider
@@ -1592,11 +1592,17 @@ components:
             institution_type:
               description: The type of institution where this participant is employed
               type: string
-              example: School
+              example: state_funded
               enum:
-              - school
-              - privatechildcareprovider
-              - localauthority
+              - state_funded
+              - further_education
+              - young_offender_institution
+              - hospital
+              - mod_overseas
+              - virtual_school
+              - local_authority
+              - private_childcare_provider
+              - other
             ukprn:
               description: The UK Provider Reference Number (UK Provider Reference
                 Number) of the institution where this participant is employed
