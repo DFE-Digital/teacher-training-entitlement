@@ -79,6 +79,24 @@ RSpec.describe Declarations::Create, type: :model do
           it { expect(declaration.delivery_partner.ecf_id).to eq(delivery_partner_id) }
           it { expect(declaration.secondary_delivery_partner.ecf_id).to eq(secondary_delivery_partner_id) }
           it { expect(declaration.statement).to eq(statement) }
+
+          it "records the value without uplift" do
+            # teacher funding 100 * started milestone 60%
+            expect(declaration).to have_attributes(contract_value: 60, uplift_value: 0, value: 60)
+          end
+        end
+
+        context "when the application is funding uplift eligible" do
+          let(:course_cohort_provider) { create(:course_cohort_provider, teacher_funding: 1000) }
+          let(:application) do
+            create(:contract_year, :generic, course: course_cohort.course, lead_provider:, uplift_percentage: 0.1)
+            create(:application, :accepted, :with_funded_place, course_cohort:, lead_provider:, uplift_eligible: true)
+          end
+
+          it "records the value with the uplift" do
+            # teacher funding 1000 * started milestone 60% = 600, plus 10% uplift = 60
+            expect(declaration).to have_attributes(contract_value: 600, uplift_value: 60, value: 660)
+          end
         end
 
         it "sets the application to started" do
@@ -89,7 +107,7 @@ RSpec.describe Declarations::Create, type: :model do
         context "when the application is not DfE funded" do
           let(:application) { create(:application, :accepted, :without_funded_place, course_cohort:, lead_provider:) }
 
-          it { expect(declaration.value).to be_nil }
+          it { expect(declaration).to have_attributes(contract_value: 0, uplift_value: 0, value: 0) }
         end
       end
 

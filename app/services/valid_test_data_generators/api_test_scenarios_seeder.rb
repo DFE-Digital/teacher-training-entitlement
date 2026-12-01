@@ -399,11 +399,6 @@ module ValidTestDataGenerators
       application.application_events.create!(event:, lead_provider: application.lead_provider)
     end
 
-    def declaration_value(milestone, course_cohort:)
-      contract = course_cohort.contract(lead_provider:)
-      contract.teacher_funding * milestone.payment_percentage
-    end
-
     def create_started_declaration(application:, statement:, declaration_date: nil)
       create_declaration(application:, statement:, declaration_type: :started, declaration_date:)
     end
@@ -419,7 +414,6 @@ module ValidTestDataGenerators
     def create_declaration(application:, statement:, declaration_type:, declaration_date: nil)
       milestone = milestone_for(application:, declaration_type:)
       date = declaration_date || declaration_date_for(application:, milestone:)
-      value = (declaration_value(milestone, course_cohort: application.course_cohort) if application.funded_place)
       declaration = application.declarations.build(
         declaration_type:,
         declaration_date: date,
@@ -428,7 +422,7 @@ module ValidTestDataGenerators
         milestone:,
         lead_provider: application.lead_provider,
         statement:,
-        value:,
+        **Declarations::Value.new(application:, milestone:).attributes,
       )
       declaration.save!(validate: false)
       declaration
