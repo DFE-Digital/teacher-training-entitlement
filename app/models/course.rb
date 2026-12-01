@@ -23,6 +23,8 @@ class Course < ApplicationRecord
   has_many :lead_providers, through: :lead_provider_profiles
 
   scope :displayable, -> { where(display: true).order(:position) }
+  scope :send_course_groups, -> { where(course_group: :send) }
+  scope :reception_course_groups, -> { where(course_group: :reception) }
 
   before_validation :set_defaults, on: :create
 

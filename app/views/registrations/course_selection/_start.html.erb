@@ -38,17 +38,16 @@
     </p>
 
     <% if Feature.registration_enabled? %>
-      <%= render GovukComponent::ContinueButtonComponent.new(
-        text: "Check eligibility",
-        href: one_login_redirect_path,
-        as_button: true,
-        classes: ["govuk-button--start"]
-      ) %>
-    <% end %>
 
-    <%= render "step_form", current_step: do |form| %>
-      <%= form.hidden_field :step_answer, value: 'true' %>
-      <p><%= form.button "I want to register as self-funded", type: "submit", class: "govuk-link-button" %></p>
+      <%= render "step_form", current_step: do |form| %>
+        <%= form.hidden_field :step_answer, value: 'false' %>
+        <%= form.govuk_submit "Check eligibility", class: "govuk-button--start" %>
+      <% end %>
+
+      <%= render "step_form", current_step: do |form| %>
+        <%= form.hidden_field :step_answer, value: 'true' %>
+        <p><%= form.button "I want to register as self-funded", type: "submit", class: "govuk-link-button" %></p>
+      <% end %>
     <% end %>
 
     <h2 class="govuk-heading-m">Already registered?</h2>
