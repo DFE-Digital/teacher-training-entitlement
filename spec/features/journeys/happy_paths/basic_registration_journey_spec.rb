@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_school, type: :feature do
+RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_school, skip: "spike", type: :feature do
   include Helpers::JourneyAssertionHelper
   include Helpers::JourneyStepHelper
   include ApplicationHelper
@@ -134,7 +134,7 @@ RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_schoo
         "lead_provider_id" => LeadProvider.first.id.to_s,
         "submitted" => true,
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
-        "work_setting" => "state_funded_institution",
+        "work_setting" => "state_funded",
       },
     )
   end

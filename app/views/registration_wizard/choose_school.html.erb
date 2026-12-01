@@ -1,10 +1,10 @@
-<%=
-  render(
-    'registration_wizard/shared/questions_page',
-    form: @form,
-    wizard: @wizard,
-  )
-%>
+<h1 class="govuk-label-wrapper">
+  <label for="registration-wizard-institution-name-field" class="govuk-label govuk-label--xl">Tell us where you work</label></h1>
+<%= form_with model: @form, url: registration_wizard_form_url(@form), scope: 'registration_wizard', method: :patch do |f| %>
+  <%= f.govuk_text_field(:institution_name) %>
+  <%= f.govuk_text_field(:institution_location) %>
+  <%= f.govuk_submit %>
+<% end %>
 
 <%= govuk_details(summary_text: "If you cannot find your workplace") do %>
   <p>You could:</p>

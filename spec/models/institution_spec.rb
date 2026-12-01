@@ -37,9 +37,39 @@ RSpec.describe Institution do
     end
   end
 
+  describe ".not_in_england" do
+    let!(:wales) { create(:institution, :in_wales) }
+    let!(:unknown_country) { create(:institution, :not_in_england) }
+    let!(:overseas) { create(:institution, alpha3_country_code: "ESP", subdivision_code: nil) }
+
+    before { create(:institution) }
+
+    it "returns institutions that are not in England, including those without a country" do
+      expect(described_class.not_in_england).to contain_exactly(wales, unknown_country, overseas)
+    end
+  end
+
+  describe "#eligible_establishment?" do
+    it { expect(build(:institution)).to be_eligible_establishment }
+    it { expect(build(:institution, :ineligible_establishment_type)).not_to be_eligible_establishment }
+    it { expect(build(:institution, :for_private_childcare_provider)).not_to be_eligible_establishment }
+  end
+
+  describe "#ukprn" do
+    it "returns the stored ukprn" do
+      expect(build(:institution, ukprn: "10079319").ukprn).to eq("10079319")
+    end
+
+    it "returns the reference number for a local authority" do
+      institution = build(:institution, :for_local_authority, institution_reference_number: "LA1", ukprn: nil)
+
+      expect(institution.ukprn).to eq("LA1")
+    end
+  end
+
   describe ".search" do
     context "when searching by name" do
-      before { create(:school, name: "a school") }
+      before { create(:institution, name: "a school") }
 
       it "returns institutions matching the name" do
         expect(described_class.search("a school").count).to be(1)
@@ -47,7 +77,7 @@ RSpec.describe Institution do
     end
 
     context "when searching with a blank term" do
-      before { create(:school, name: "a school") }
+      before { create(:institution, name: "a school") }
 
       it "returns no results" do
         expect(described_class.search("").count).to be(0)
@@ -57,7 +87,7 @@ RSpec.describe Institution do
     end
 
     context "when searching by postcode" do
-      before { create(:school, postcode: "AB12 3CD") }
+      before { create(:institution, postcode: "AB12 3CD") }
 
       it "returns institutions matching the postcode" do
         expect(described_class.search("AB12 3CD").count).to be(1)
@@ -65,7 +95,7 @@ RSpec.describe Institution do
     end
 
     context "when searching by postcode without spaces" do
-      before { create(:school, postcode_without_spaces: "AB123CD") }
+      before { create(:institution, postcode_without_spaces: "AB123CD") }
 
       it "returns institutions matching the postcode without spaces" do
         expect(described_class.search("AB123CD").count).to be(1)
@@ -73,7 +103,7 @@ RSpec.describe Institution do
     end
 
     context "when searching by URN" do
-      before { create(:school, urn: "123456") }
+      before { create(:institution, institution_reference_number: "123456") }
 
       it "returns institutions matching the URN" do
         expect(described_class.search("123456").count).to be(1)
@@ -81,7 +111,7 @@ RSpec.describe Institution do
     end
 
     context "when regarding apostrophes" do
-      before { create(:school, name: "andrew's", postcode: "NW5") }
+      before { create(:institution, name: "andrew's", postcode: "NW5") }
 
       it "can find with apostrophe" do
         expect(described_class.search("andrew's").count).to be(1)
@@ -101,7 +131,7 @@ RSpec.describe Institution do
     end
 
     context "when regarding hyphen" do
-      before { create(:school, name: "mary-anne") }
+      before { create(:institution, name: "mary-anne") }
 
       it "can find with hyphen" do
         expect(described_class.search("mary-anne").count).to be(1)
@@ -117,9 +147,9 @@ RSpec.describe Institution do
     end
 
     context "when synonym searching: st and saint" do
-      let(:st_school) { create(:school, name: "St Mary's Catholic Primary School") }
-      let(:saint_school) { create(:school, name: "Saint Mary's College") }
-      let(:school_containing_st) { create(:school, name: "Some Firsaint School") }
+      let(:st_school) { create(:institution, name: "St Mary's Catholic Primary School") }
+      let(:saint_school) { create(:institution, name: "Saint Mary's College") }
+      let(:school_containing_st) { create(:institution, name: "Some Firsaint School") }
 
       before do
         st_school
@@ -128,15 +158,15 @@ RSpec.describe Institution do
       end
 
       it "can find 'saint' when searching for 'st'" do
-        expect(described_class.search("st mary")).to include(st_school.institution, saint_school.institution)
+        expect(described_class.search("st mary")).to include(st_school, saint_school)
       end
 
       it "can find 'st' when searching for 'saint'" do
-        expect(described_class.search("saint mary")).to include(st_school.institution, saint_school.institution)
+        expect(described_class.search("saint mary")).to include(st_school, saint_school)
       end
 
       it "does not return matches where 'st' is not a whole word" do
-        expect(described_class.search("some first")).not_to include(school_containing_st.institution)
+        expect(described_class.search("some first")).not_to include(school_containing_st)
       end
     end
   end

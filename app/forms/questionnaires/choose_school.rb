@@ -1,25 +1,24 @@
 module Questionnaires
   class ChooseSchool < Base
-    attr_accessor :institution_name, :institution_id
+    attr_accessor :institution_name, :institution_location
 
-    validates :institution_id, numericality: { only_integer: true }, unless: -> { institution_id.blank? || institution_id == "other" }
     validates :institution_name, length: { maximum: 64 }
 
-    validate :validate_school_name_returns_results
-    validate :validate_institution_id_selected
+    validate :validate_institution_name
 
     def self.permitted_params
       %i[
         institution_name
-        institution_id
+        institution_location
       ]
     end
 
-    def next_step
-      return :choose_school if no_institution_selected?
-      return :ineligible_for_funding unless eligible_for_funding?
+    def requirements_met?
+      true
+    end
 
-      :possible_funding
+    def next_step
+      :search_result
     end
 
     def previous_step
@@ -28,17 +27,8 @@ module Questionnaires
 
     def questions
       [
-        QuestionTypes::AutoCompleteInstitution.new(
-          name: :institution_id,
-          locale_name: :choose_school,
-          picker: :school,
-          options: possible_institutions,
-          display_no_javascript_fallback_form: search_term_entered_in_no_js_fallback_form?,
-          search_question: QuestionTypes::TextField.new(
-            name: :institution_name,
-            locale_name: :choose_school_search,
-          ),
-          default_value: selected_institution_display_value,
+        QuestionTypes::TextField.new(
+          name: :institution_name,
         ),
       ]
     end
@@ -50,11 +40,12 @@ module Questionnaires
     end
 
     def possible_institutions
-      @possible_institutions ||= Institution
-        .where(institutionable_type: %w[School LocalAuthority])
-        .open_school_or_non_school
-        .search(institution_name)
-        .limit(10)
+      @possible_institutions ||= Institution.open.search(institution_name).limit(10)
+    end
+
+    def after_save
+      wizard.store["institution_name"] = institution_name
+      wizard.store["institution_location"] = institution_location
     end
 
   private
@@ -65,7 +56,6 @@ module Questionnaires
 
     def eligible_for_funding?
       selected_institution.in_england? &&
-        selected_institution.eligible_establishment? &&
         !funding_eligibility.previously_funded? &&
         funding_eligibility.funded?
     end
@@ -97,14 +87,8 @@ module Questionnaires
       end
     end
 
-    def validate_institution_id_selected
-      # Allow initial no-JS search (institution_name not yet in wizard store)
-      return if institution_name.present? && !search_term_entered_in_no_js_fallback_form?
-
-      # Allow "other" selection for additional searches
-      return if institution_id == "other"
-
-      errors.add(:institution_id, :blank) if institution_id.blank?
+    def validate_institution_name
+      errors.add(:institution_name, :blank) if institution_name.blank?
     end
   end
 end

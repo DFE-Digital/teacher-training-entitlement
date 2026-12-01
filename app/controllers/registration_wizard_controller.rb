@@ -2,11 +2,9 @@ class RegistrationWizardController < PublicPagesController
   include HtmlRequestsOnly
 
   before_action :registration_closed
-  before_action :redirect_to_start_if_signed_out, except: :development_login
   before_action :set_wizard
   before_action :redirect_to_closed_if_no_course_cohort, only: :show
   before_action :set_form
-  before_action :ensure_can_render_step, only: :show
   before_action :check_allowed_to_apply
 
   rescue_from FundingEligibility::MissingMandatoryInstitution, with: :redirect_to_institution_picker

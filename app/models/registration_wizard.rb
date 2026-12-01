@@ -25,6 +25,7 @@ class RegistrationWizard
     share_provider
     check_answers
     registration_submitted
+    search_result
   ].freeze
 
   VALID_BLANK_STEPS = %w[closed start course-start-date registration-submitted].freeze
