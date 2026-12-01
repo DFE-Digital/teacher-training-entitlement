@@ -32,7 +32,7 @@ module Registrations
       configure_step :check_answers,
                      title: "Check answers",
                      redirect_path: "/applications",
-                     back_link_url: ->(wizard) {
+                     back_link_url: lambda { |wizard|
                        "/registrations/course-selection/courses" if wizard.state_store["self_funded"] == "true"
                      }
 
