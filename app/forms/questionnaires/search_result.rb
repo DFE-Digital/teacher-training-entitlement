@@ -22,17 +22,20 @@ module Questionnaires
     end
 
     def options
-      results = Institution.open.search(institution_name).limit(10).map do |institution|
+      results = Institution.open
+                  .search(institution_name, location:)
+                  .limit(10).map do |institution|
         build_option_struct(value: institution.id, label: institution.name, hint: address(institution))
       end
       Array(results)
     end
 
     def institution_name
-      [
-        wizard.store["institution_name"],
-        wizard.store["institution_location"],
-      ].join(" ")
+      wizard.store["institution_name"]
+    end
+
+    def location
+      wizard.store["institution_location"]
     end
 
     def address(institution)

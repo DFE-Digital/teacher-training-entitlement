@@ -58,7 +58,7 @@ class Institution < ApplicationRecord
   }
   scope :open, -> { where(open: true) }
 
-  def self.search(search_term)
+  def self.search(search_term, location: nil)
     return none if search_term.blank?
 
     text_matches = base_search(search_term)
@@ -73,9 +73,22 @@ class Institution < ApplicationRecord
       synonym_term = search_term.downcase.gsub(key, value)
       synonym_matches = base_search(synonym_term)
       synonym_scope = where(id: synonym_matches.select(:id)).limit(SEARCH_LIMIT)
-      return scope.or(synonym_scope).limit(SEARCH_LIMIT)
+      return filter_by_location(scope.or(synonym_scope), location).limit(SEARCH_LIMIT)
     end
-    scope
+    filter_by_location(scope, location)
+  end
+
+  def self.filter_by_location(scope, location)
+    return scope if location.blank?
+
+    pattern = "%#{sanitize_sql_like(location.strip)}%"
+    compact = "%#{sanitize_sql_like(location.gsub(/\s+/, ''))}%"
+    scope.where(
+      "institutions.town ILIKE :p OR institutions.postcode ILIKE :p " \
+      "OR institutions.postcode_without_spaces ILIKE :c " \
+      "OR institutions.address_1 ILIKE :p OR institutions.address_2 ILIKE :p OR institutions.address_3 ILIKE :p",
+      p: pattern, c: compact,
+    )
   end
 
   def urn
