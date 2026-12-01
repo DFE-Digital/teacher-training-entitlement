@@ -69,7 +69,7 @@ module ParticipantOutcomes
                                      .billable_or_voidable
                                      .latest_first
                                      .first
-                                     &.participant_outcomes
+                                     &.outcomes
                                      &.latest
     end
 

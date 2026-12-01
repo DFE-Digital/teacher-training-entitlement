@@ -1,6 +1,6 @@
 class Webhooks::Trs::QualificationsController < WebhooksController
   def show
-    render json: to_json(participant_outcomes)
+    render json: to_json(outcomes)
   end
 
 private
@@ -9,10 +9,10 @@ private
     params[:trn]
   end
 
-  def participant_outcomes
+  def outcomes
     user = User.find_by!(trn:)
     user
-      .participant_outcomes
+      .outcomes
       .passed_state
       .order(completion_date: :desc)
   end

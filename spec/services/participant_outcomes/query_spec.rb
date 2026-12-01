@@ -3,25 +3,25 @@ require "rails_helper"
 RSpec.describe ParticipantOutcomes::Query do
   describe "#participant_outcomes" do
     it "returns all outcomes" do
-      outcome1 = create(:participant_outcome)
-      outcome2 = create(:participant_outcome)
+      outcome1 = create(:outcome)
+      outcome2 = create(:outcome)
 
       query = described_class.new
       expect(query.participant_outcomes).to contain_exactly(outcome1, outcome2)
     end
 
     it "orders outcomes by created_at in ascending order" do
-      outcome1 = create(:participant_outcome)
-      outcome2 = travel_to(1.hour.ago) { create(:participant_outcome) }
-      outcome3 = travel_to(1.minute.ago) { create(:participant_outcome) }
+      outcome1 = create(:outcome)
+      outcome2 = travel_to(1.hour.ago) { create(:outcome) }
+      outcome3 = travel_to(1.minute.ago) { create(:outcome) }
 
       query = described_class.new
       expect(query.participant_outcomes).to eq([outcome2, outcome3, outcome1])
     end
 
     context "when outcome has multiple associated records" do
-      let!(:outcome1) { create(:participant_outcome) }
-      let!(:outcome2) { create(:participant_outcome) }
+      let!(:outcome1) { create(:outcome) }
+      let!(:outcome2) { create(:outcome) }
 
       it "does not return duplicate outcomes" do
         query = described_class.new
@@ -32,8 +32,8 @@ RSpec.describe ParticipantOutcomes::Query do
     describe "filtering" do
       describe "lead provider" do
         it "filters by lead provider" do
-          outcome = create(:participant_outcome)
-          create(:participant_outcome, declaration: create(:declaration, lead_provider: create(:lead_provider)))
+          outcome = create(:outcome)
+          create(:outcome, declaration: create(:declaration, lead_provider: create(:lead_provider)))
 
           query = described_class.new(lead_provider: outcome.lead_provider)
           expect(query.participant_outcomes).to contain_exactly(outcome)
@@ -56,8 +56,8 @@ RSpec.describe ParticipantOutcomes::Query do
 
       describe "created since" do
         it "filters by created since" do
-          travel_to(2.days.ago) { create(:participant_outcome) }
-          outcome = create(:participant_outcome)
+          travel_to(2.days.ago) { create(:outcome) }
+          outcome = create(:outcome)
 
           query = described_class.new(created_since: 1.day.ago)
 
@@ -78,17 +78,17 @@ RSpec.describe ParticipantOutcomes::Query do
 
       context "when filtering by participant_ids" do
         it "filters by participant_ids" do
-          create(:participant_outcome, declaration: create(:declaration, user: create(:user)))
-          outcome = create(:participant_outcome, declaration: create(:declaration, user: create(:user)))
+          create(:outcome, declaration: create(:declaration, user: create(:user)))
+          outcome = create(:outcome, declaration: create(:declaration, user: create(:user)))
           query = described_class.new(participant_ids: outcome.user.ecf_id)
 
           expect(query.participant_outcomes).to contain_exactly(outcome)
         end
 
         it "filters by multiple participant_ids" do
-          outcome2 = create(:participant_outcome, declaration: create(:declaration, user: create(:user)))
-          outcome1 = create(:participant_outcome, declaration: create(:declaration, user: create(:user)))
-          create(:participant_outcome, declaration: create(:declaration, user: create(:user)))
+          outcome2 = create(:outcome, declaration: create(:declaration, user: create(:user)))
+          outcome1 = create(:outcome, declaration: create(:declaration, user: create(:user)))
+          create(:outcome, declaration: create(:declaration, user: create(:user)))
           query = described_class.new(participant_ids: [outcome1.user.ecf_id, outcome2.user.ecf_id].join(","))
 
           expect(query.participant_outcomes).to contain_exactly(outcome1, outcome2)
@@ -115,8 +115,8 @@ RSpec.describe ParticipantOutcomes::Query do
       describe "application_id" do
         it "filters by application_id" do
           application = create(:application)
-          outcome = create(:participant_outcome, declaration: create(:declaration, application:))
-          create(:participant_outcome)
+          outcome = create(:outcome, declaration: create(:declaration, application:))
+          create(:outcome)
 
           query = described_class.new(application_id: application.ecf_id)
           expect(query.participant_outcomes).to contain_exactly(outcome)

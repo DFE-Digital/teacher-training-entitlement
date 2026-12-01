@@ -24,8 +24,8 @@ RSpec.describe Declarations::Query do
       let!(:declaration2) { create(:declaration) }
 
       before do
-        create(:participant_outcome, declaration: declaration1)
-        create(:participant_outcome, declaration: declaration1)
+        create(:outcome, declaration: declaration1)
+        create(:outcome, declaration: declaration1)
       end
 
       it "does not return duplicate declarations" do

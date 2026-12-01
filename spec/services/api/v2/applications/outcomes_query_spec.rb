@@ -10,14 +10,14 @@ RSpec.describe API::V2::Applications::OutcomesQuery do
   end
 
   it "returns the latest outcome per application" do
-    create(:participant_outcome, declaration:, created_at: 2.days.ago)
-    latest = create(:participant_outcome, declaration:, created_at: 1.day.ago)
+    create(:outcome, declaration:, created_at: 2.days.ago)
+    latest = create(:outcome, declaration:, created_at: 1.day.ago)
 
     expect(result[application.id]).to eq(latest)
   end
 
   it "ignores outcomes of voided declarations" do
-    create(:participant_outcome, declaration:)
+    create(:outcome, declaration:)
     declaration.update_columns(state: "voided")
 
     expect(result).to be_empty
@@ -26,14 +26,14 @@ RSpec.describe API::V2::Applications::OutcomesQuery do
   it "ignores outcomes of other providers' declarations" do
     other = create(:lead_provider)
     other_declaration = create(:declaration, :completed, :payable, application:, lead_provider: other, user: application.user)
-    create(:participant_outcome, declaration: other_declaration)
+    create(:outcome, declaration: other_declaration)
 
     expect(result).to be_empty
   end
 
   it "ignores non-completed declarations" do
     started = create(:declaration, :started, :payable, application:, lead_provider:, user: application.user)
-    create(:participant_outcome, declaration: started)
+    create(:outcome, declaration: started)
 
     expect(result).to be_empty
   end

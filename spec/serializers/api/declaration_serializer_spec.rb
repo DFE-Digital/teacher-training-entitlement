@@ -70,9 +70,9 @@ RSpec.describe API::DeclarationSerializer, type: :serializer do
         end
 
         context "when there are participant outcomes" do
-          let!(:voided_outcome) { create(:participant_outcome, :voided, declaration:) }
-          let!(:passed_outcome) { create(:participant_outcome, :passed, declaration:) }
-          let!(:failed_outcome) { create(:participant_outcome, :failed, declaration:) }
+          let!(:voided_outcome) { create(:outcome, :voided, declaration:) }
+          let!(:passed_outcome) { create(:outcome, :passed, declaration:) }
+          let!(:failed_outcome) { create(:outcome, :failed, declaration:) }
 
           context "when the latest outcome is voided" do
             before { voided_outcome.update!(created_at: 1.day.from_now) }

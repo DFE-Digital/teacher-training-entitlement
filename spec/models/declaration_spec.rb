@@ -13,7 +13,7 @@ RSpec.describe Declaration, type: :model do
     it { is_expected.to belong_to(:milestone).without_validating_presence }
     it { is_expected.to belong_to(:statement).without_validating_presence }
     it { is_expected.to belong_to(:superseded_by).optional }
-    it { is_expected.to have_many(:participant_outcomes).dependent(:destroy) }
+    it { is_expected.to have_many(:outcomes).dependent(:destroy) }
     it { is_expected.to belong_to(:delivery_partner).without_validating_presence }
     it { is_expected.to belong_to(:secondary_delivery_partner).without_validating_presence }
     it { is_expected.to belong_to(:clawback_declaration).without_validating_presence }

@@ -45,7 +45,7 @@ class Outcome < ApplicationRecord
   end
 
   def latest_for_declaration?
-    self == declaration.participant_outcomes.max_by(&:created_at)
+    self == declaration.outcomes.max_by(&:created_at)
   end
 
 private

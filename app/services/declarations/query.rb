@@ -90,7 +90,7 @@ module Declarations
         .distinct
         .includes(
           :lead_provider,
-          :participant_outcomes,
+          :outcomes,
           :clawback_declaration,
           :paid_declaration,
           :statement,

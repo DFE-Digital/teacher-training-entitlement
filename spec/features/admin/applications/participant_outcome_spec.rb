@@ -11,7 +11,7 @@ RSpec.feature "Viewing participant outcomes", type: :feature do
     application = create(:application)
     started_declaration   = create(:declaration, :started, application:)
     completed_declaration = create(:declaration, :completed, application:)
-    outcome               = create(:participant_outcome, :passed, declaration: completed_declaration)
+    outcome               = create(:outcome, :passed, declaration: completed_declaration)
 
     visit(admin_application_path(application))
 
