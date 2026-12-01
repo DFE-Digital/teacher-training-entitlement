@@ -3,11 +3,7 @@ module API
     # Shapes one provider assignment of an application for ApplicationSerializer.
     class ApplicationPresenter
       DEFAULT_FUNDING_CHOICE = "dfe".freeze
-      INSTITUTION_CATEGORIES = {
-        "School" => "school",
-        "PrivateChildcareProvider" => "private_childcare_provider",
-        "LocalAuthority" => "local_authority",
-      }.freeze
+      INSTITUTION_CATEGORIES = { Institution::STATE_FUNDED => "school" }.freeze
 
       attr_reader :application, :assignment, :outcome
 
@@ -60,7 +56,7 @@ module API
         institution = application.institution
 
         {
-          category: INSTITUTION_CATEGORIES[institution&.institutionable_type],
+          category: INSTITUTION_CATEGORIES.fetch(institution&.institution_type, institution&.institution_type),
           reference_number: institution&.institution_reference_number,
           ukprn: institution&.ukprn,
           country_code: institution&.alpha3_country_code,
