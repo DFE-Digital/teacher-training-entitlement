@@ -18,6 +18,7 @@ module Registrations
 
         configure_step :placeholder,
                        title: "Placeholder for funding eligibility",
+                       requires_authentication: false,
                        texts: [{
                          text: ["This is a placeholder for the eligibility check"],
                          text_class: "govuk-heading-m",

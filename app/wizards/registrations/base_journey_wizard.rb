@@ -47,6 +47,12 @@ module Registrations
       course&.identifier
     end
 
+    def step_requires_authentication?
+      return true unless current_step.respond_to?(:requires_authentication?)
+
+      current_step.requires_authentication?
+    end
+
     def prepare_for_entry!
       preserved_state = state_store.read.slice(*state_keys_to_preserve_on_entry)
 
