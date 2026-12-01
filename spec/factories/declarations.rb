@@ -29,8 +29,13 @@ FactoryBot.define do
     value do
       if application&.funded_place && milestone&.payment_percentage
         (contract&.teacher_funding || 100) * milestone.payment_percentage
+      else
+        0
       end
     end
+    # By default all the value is contract value, with no uplift.
+    contract_value { value }
+    uplift_value { 0 }
     statement do
       if application && lead_provider && LeadProvider.exists?(lead_provider.id)
         Statement.current(lead_provider:, course_group: application.course.course_group).first ||
