@@ -24,7 +24,7 @@ class Course < ApplicationRecord
 
   scope :displayable, -> { where(display: true).order(:position) }
   scope :send_course_groups, -> { where(course_group: :send) }
-  scope :reception_course_groups, -> { where(course_group: :reception) }
+  scope :reception_course_groups, -> { where(course_group: :npd) }
 
   before_validation :set_defaults, on: :create
 
