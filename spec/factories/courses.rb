@@ -13,7 +13,7 @@ FactoryBot.define do
       sequence(:name) { |n| "NPD excellence in reception teaching #{n}" }
       # identifier { "npd-excellence-in-reception-teaching" }
       identifier { "tte-early-years" }
-      course_group { "reception" }
+      course_group { "npd" }
       short_code { "NPDEIRT" }
     end
 
