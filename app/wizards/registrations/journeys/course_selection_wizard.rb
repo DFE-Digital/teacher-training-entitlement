@@ -15,11 +15,13 @@ module Registrations
 
       configure_step :start,
                      title: "Start",
+                     requires_authentication: false,
                      answer_key: :self_funded,
                      partial_path: "registrations/course_selection/start"
 
       configure_step :courses,
                      title: "Select a course",
+                     requires_authentication: false,
                      answer_key: :course_journey_slug,
                      answer_display_name: "Course",
                      requires_answer: true,

@@ -42,8 +42,7 @@ class RegistrationsController < PublicPagesController
 private
 
   def redirect_to_start_if_signed_out
-    return if current_user.present?
-    return if current_step.step_id.to_s.in?(%w[start closed])
+    return if current_user.present? || wizard.step_requires_authentication?
 
     redirect_to root_path
   end
