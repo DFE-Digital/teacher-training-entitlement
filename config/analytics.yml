@@ -48,7 +48,7 @@ shared:
     - created_at
     - updated_at
     - disabled_at
-  :participant_outcomes:
+  :outcomes:
     - id
     - state
     - completion_date
