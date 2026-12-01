@@ -4,38 +4,41 @@ FactoryBot.define do
     sequence(:institution_reference_number) { |n| sprintf("IRN%08d", n) }
     alpha3_country_code { Institution::UK_COUNTRY_CODE }
     subdivision_code { Institution::ENGLAND_SUBDIVISION_CODE }
-
-    after(:build) do |institution|
-      institution.institutionable ||= build(:school, institution: institution)
-    end
+    institution_type { Institution::STATE_FUNDED }
+    open { true }
 
     trait :not_in_england do
-      alpha3_country_code { Institution::UK_COUNTRY_CODE }
+      alpha3_country_code { nil }
+      subdivision_code { nil }
+    end
+
+    trait :closed do
+      open { false }
+    end
+
+    trait :in_wales do
       subdivision_code { Institution::WALES_SUBDIVISION_CODE }
     end
 
+    trait :ineligible_establishment_type do
+      institution_type { Institution::OTHER }
+    end
+
     trait :for_school do
-      after(:build) do |institution|
-        institution.institutionable ||= build(:school, institution: institution)
-      end
+      institution_type { Institution::STATE_FUNDED }
     end
 
     trait :ineligible_school do
-      after(:build) do |institution|
-        institution.institutionable ||= build(:school, :ineligible, institution: institution)
-      end
+      alpha3_country_code { nil }
+      subdivision_code { nil }
     end
 
     trait :for_private_childcare_provider do
-      after(:build) do |institution|
-        institution.institutionable ||= build(:private_childcare_provider, institution: institution)
-      end
+      institution_type { Institution::PRIVATE_CHILDCARE_PROVIDER }
     end
 
     trait :for_local_authority do
-      after(:build) do |institution|
-        institution.institutionable ||= build(:local_authority, institution: institution)
-      end
+      institution_type { Institution::LOCAL_AUTHORITY }
     end
 
     trait :with_address do

@@ -1,7 +1,5 @@
 ---
 shared:
-  :private_childcare_providers:
-    - registered_person_name
   :registration_interests:
     - email
   :users:

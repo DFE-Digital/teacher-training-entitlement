@@ -7,14 +7,14 @@ RSpec.feature "Change workplace", type: :feature do
   include_context "Stub Teacher Auth Responses"
 
   let(:user) { create(:user) }
-  let(:school) { create(:school, :with_address) }
+  let(:school) { create(:institution, :with_address) }
 
   before do
     page.set_rack_session(
       "user_id" => user.id,
       "registration_store" => {
         "works_in_school" => "yes",
-        "institution_id" => school.institution.id.to_s,
+        "institution_id" => school.id.to_s,
         "course_start_date" => "yes",
         "teacher_catchment" => "england",
         "work_setting" => "a_school",

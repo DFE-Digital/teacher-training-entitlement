@@ -1,19 +1,46 @@
 class Institution < ApplicationRecord
   include PgSearch::Model
 
-  PRIVATE_INSTITUTION = "private_institution".freeze
-  STATE_FUNDED_INSTITUTION = "state_funded_institution".freeze
-  OTHER = "other".freeze
-  ALL_SETTINGS = [PRIVATE_INSTITUTION, STATE_FUNDED_INSTITUTION, OTHER].freeze
-
   REDACTED_DATA_STRING = "REDACTED".freeze
-  TYPES = %w[School PrivateChildcareProvider LocalAuthority].freeze
   UK_COUNTRY_CODE = "GBR".freeze
   CROWN_DEPENDENCY_COUNTRY_CODES = %w[JEY GGY IMN].freeze
   ENGLAND_SUBDIVISION_CODE = "ENG".freeze
   WALES_SUBDIVISION_CODE = "WLS".freeze
 
-  delegated_type :institutionable, types: TYPES, dependent: :destroy
+  # Ordered list of institution_type slugs. This is the selector evaluation order:
+  # the first selector that matches a row assigns its slug. A GIAS row matching
+  # no selector defaults to STATE_FUNDED.
+  STATE_FUNDED = "state_funded".freeze
+  FURTHER_EDUCATION = "further_education".freeze
+  YOUNG_OFFENDER_INSTITUTION = "young_offender_institution".freeze
+  HOSPITAL = "hospital".freeze
+  MOD_OVERSEAS = "mod_overseas".freeze
+  VIRTUAL_SCHOOL = "virtual_school".freeze
+  LOCAL_AUTHORITY = "local_authority".freeze
+  PRIVATE_CHILDCARE_PROVIDER = "private_childcare_provider".freeze
+  OTHER = "other".freeze
+
+  enum :institution_type, {
+    STATE_FUNDED => STATE_FUNDED,
+    FURTHER_EDUCATION => FURTHER_EDUCATION,
+    YOUNG_OFFENDER_INSTITUTION => YOUNG_OFFENDER_INSTITUTION,
+    HOSPITAL => HOSPITAL,
+    MOD_OVERSEAS => MOD_OVERSEAS,
+    VIRTUAL_SCHOOL => VIRTUAL_SCHOOL,
+    LOCAL_AUTHORITY => LOCAL_AUTHORITY,
+    PRIVATE_CHILDCARE_PROVIDER => PRIVATE_CHILDCARE_PROVIDER,
+    OTHER => OTHER,
+  }, prefix: true
+
+  INSTITUTION_TYPES = institution_types.keys.freeze
+
+  # Maps institution_type to the legacy API v1 institution_type value.
+  # Any slug not listed here is emitted unchanged.
+  API_INSTITUTION_TYPE_MAPPING = {
+    STATE_FUNDED => "school",
+    LOCAL_AUTHORITY => "localauthority",
+    PRIVATE_CHILDCARE_PROVIDER => "privatechildcareprovider",
+  }.tap { |mapping| mapping.default_proc = ->(_hash, slug) { slug } }.freeze
 
   NAME_SYNONYMS = { "saint" => "st", "st" => "saint" }.freeze
   SEARCH_LIMIT = 100
@@ -25,12 +52,11 @@ class Institution < ApplicationRecord
                   against: %i[name postcode postcode_without_spaces],
                   using: { tsearch: { prefix: true, dictionary: "english", tsvector_column: "search_vector" } }
 
-  scope :open_school_or_non_school, lambda {
-    open_school_institution_ids = School.open.joins(:institution).select("institutions.id")
-    where.not(institutionable_type: "School").or(where(id: open_school_institution_ids))
+  scope :not_in_england, lambda {
+    where("institutions.alpha3_country_code IS DISTINCT FROM ? OR institutions.subdivision_code IS DISTINCT FROM ?",
+          UK_COUNTRY_CODE, ENGLAND_SUBDIVISION_CODE)
   }
-
-  delegate :identifier, :eligible_establishment?, to: :institutionable
+  scope :open, -> { where(open: true) }
 
   def self.search(search_term)
     return none if search_term.blank?
@@ -69,9 +95,13 @@ class Institution < ApplicationRecord
   end
 
   def ukprn
-    return institution_reference_number if local_authority?
+    return institution_reference_number if institution_type_local_authority?
 
-    school&.ukprn
+    self[:ukprn]
+  end
+
+  def eligible_establishment?
+    institution_type_state_funded?
   end
 
   def name

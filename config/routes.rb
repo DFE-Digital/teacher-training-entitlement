@@ -11,7 +11,6 @@ Rails.application.routes.draw do
   get "/robots", to: "robots_txt#show", format: :text, as: "robots_txt"
 
   resources :institutions, only: [:index]
-  resources :private_childcare_providers, only: [:index]
 
   resources :email_updates do
     collection do

@@ -15,6 +15,10 @@ module Questionnaires
       ]
     end
 
+    def requirements_met?
+      true
+    end
+
     def next_step
       return :choose_school if no_institution_selected?
       return :ineligible_for_funding unless eligible_for_funding?
@@ -50,11 +54,7 @@ module Questionnaires
     end
 
     def possible_institutions
-      @possible_institutions ||= Institution
-        .where(institutionable_type: %w[School LocalAuthority])
-        .open_school_or_non_school
-        .search(institution_name)
-        .limit(10)
+      @possible_institutions ||= Institution.open.search(institution_name).limit(10)
     end
 
   private
@@ -65,7 +65,6 @@ module Questionnaires
 
     def eligible_for_funding?
       selected_institution.in_england? &&
-        selected_institution.eligible_establishment? &&
         !funding_eligibility.previously_funded? &&
         funding_eligibility.funded?
     end

@@ -3,6 +3,9 @@ require "csv"
 class Importers::GiasSchools
   include Importers::CountryCodeAttributes
 
+  OPEN_STATUS_CODES = %w[1 3 4].freeze
+  NON_GIAS_INSTITUTION_TYPES = [Institution::PRIVATE_CHILDCARE_PROVIDER, Institution::LOCAL_AUTHORITY].freeze
+
   class FileNotAvailableError < StandardError; end
 
   def initialize(refresh_all: false)
@@ -10,21 +13,22 @@ class Importers::GiasSchools
   end
 
   def call
-    CSV.foreach(csv_file, headers: true, converters: [gias_converter]) do |row|
-      school = School.joins(:institution).find_by(institutions: { institution_reference_number: row["URN"] })
+    la_names = Set.new
 
-      if school.nil?
-        school = School.create!(school_attributes_from_row(row))
-        update_institution!(school, row)
-        true
-      elsif refresh_all? || school.last_changed_date.nil?
-        school.update!(school_attributes_from_row(row))
-        update_institution!(school, row)
-      elsif row["LastChangedDate"].present? && (school.last_changed_date < row["LastChangedDate"])
-        school.update!(school_attributes_from_row(row))
-        update_institution!(school, row)
+    CSV.foreach(csv_file, headers: true, converters: [gias_converter]) do |row|
+      la_names << row["LA (name)"]
+      institution = gias_institutions.find_by(institution_reference_number: row["URN"])
+
+      if institution.blank?
+        Institution.create!(attributes_from_row(row))
+      elsif refresh_all? || institution.last_changed_date.nil?
+        institution.update!(attributes_from_row(row))
+      elsif row["LastChangedDate"].present? && (institution.last_changed_date < row["LastChangedDate"])
+        institution.update!(attributes_from_row(row))
       end
     end
+
+    import_local_authorities(names: la_names.to_a)
   rescue CSV::MalformedCSVError => e
     raise e, e.message + ", line: #{csv_file.gets}"
   ensure
@@ -36,6 +40,28 @@ private
 
   def refresh_all?
     @refresh_all
+  end
+
+  def gias_institutions
+    Institution.where.not(institution_type: NON_GIAS_INSTITUTION_TYPES).or(Institution.where(institution_type: nil))
+  end
+
+  def import_local_authorities(names:)
+    existing = Institution.institution_type_local_authority.where(name: names).index_by(&:name)
+
+    names.each do |name|
+      attributes = { open: true, **country_code_attributes_for(institution_type: Institution::LOCAL_AUTHORITY) }
+
+      if existing[name].blank?
+        Institution.institution_type_local_authority.create!(
+          name:,
+          institution_reference_number: "LA#{SecureRandom.uuid}",
+          **attributes,
+        )
+      elsif refresh_all?
+        existing[name].update!(attributes)
+      end
+    end
   end
 
   def gias_converter
@@ -53,29 +79,9 @@ private
     end
   end
 
-  def school_attributes_from_row(row)
-    {
-      la_code: row["LA (code)"],
-      la_name: row["LA (name)"],
+  def attributes_from_row(row)
+    institution_type = Importers::Classify.new(row:).call
 
-      establishment_status_code: row["EstablishmentStatus (code)"],
-      establishment_status_name: row["EstablishmentStatus (name)"],
-
-      establishment_type_code: row["TypeOfEstablishment (code)"],
-      establishment_type_name: row["TypeOfEstablishment (name)"],
-
-      phase_type: row["PhaseOfEducation (code)"],
-      phase_name: row["PhaseOfEducation (name)"],
-
-      close_date: row["CloseDate"],
-      ukprn: row["UKPRN"],
-      last_changed_date: row["LastChangedDate"],
-
-      number_of_pupils: row["NumberOfPupils"],
-    }
-  end
-
-  def institution_attributes_from_row(row)
     {
       name: row["EstablishmentName"],
       address_1: row["Street"],
@@ -87,17 +93,17 @@ private
       postcode_without_spaces: row["Postcode"]&.gsub(" ", ""),
       region: row["RSCRegion (name)"],
       institution_reference_number: row["URN"],
-    }
-  end
-
-  def update_institution!(school, row)
-    attributes = institution_attributes_from_row(row).merge(country_code_attributes_for(school))
-
-    if school.institution
-      school.institution.update!(attributes)
-    else
-      school.create_institution!(attributes)
-    end
+      institution_type:,
+      ukprn: row["UKPRN"],
+      last_changed_date: row["LastChangedDate"],
+      open: OPEN_STATUS_CODES.include?(row["EstablishmentStatus (code)"].to_s),
+    }.merge(
+      country_code_attributes_for(
+        institution_type:,
+        establishment_type_code: row["TypeOfEstablishment (code)"],
+        la_code: row["LA (code)"],
+      ),
+    )
   end
 
   def url_for_schools

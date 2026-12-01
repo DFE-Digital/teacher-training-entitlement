@@ -65,14 +65,14 @@ RSpec.describe Questionnaires::ChooseSchool, type: :model do
     let(:store) do
       {
         "course_cohort_ecf_id" => course_cohort.ecf_id,
-        "work_setting" => Institution::STATE_FUNDED_INSTITUTION,
+        "work_setting" => Institution::STATE_FUNDED,
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
       }
     end
 
     context "when possible_funding" do
-      let(:institution_id) { school.institution.id.to_s }
-      let(:school) { create(:school) }
+      let(:institution_id) { school.id.to_s }
+      let(:school) { create(:institution) }
 
       it { is_expected.to eq :possible_funding }
     end
@@ -84,15 +84,15 @@ RSpec.describe Questionnaires::ChooseSchool, type: :model do
     end
 
     context "when school not in england" do
-      let(:institution_id) { school.institution.id.to_s }
-      let(:school) { create(:school, :in_wales) }
+      let(:institution_id) { school.id.to_s }
+      let(:school) { create(:institution, :in_wales) }
 
       it { is_expected.to eq :ineligible_for_funding }
     end
 
     context "when school has ineligible establishment type" do
-      let(:institution_id) { school.institution.id.to_s }
-      let(:school) { create(:school, :ineligible_establishment_type) }
+      let(:institution_id) { school.id.to_s }
+      let(:school) { create(:institution, :ineligible_establishment_type) }
 
       it { is_expected.to eq :ineligible_for_funding }
     end

@@ -36,7 +36,7 @@ class FundingEligibility
       return PREVIOUSLY_FUNDED if previously_funded?
 
       case work_setting
-      when Institution::STATE_FUNDED_INSTITUTION then school_policy
+      when Institution::STATE_FUNDED then school_policy
       else INELIGIBLE_SETTING
       end
     end

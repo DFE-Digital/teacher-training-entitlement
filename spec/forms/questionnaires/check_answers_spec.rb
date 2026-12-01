@@ -5,12 +5,12 @@ RSpec.describe Questionnaires::CheckAnswers do
   let(:user) { create(:user, trn: user_record_trn) }
   let(:load_provider) { LeadProvider.all.sample }
   let(:course) { create(:course) }
-  let(:school) { create(:school) }
+  let(:school) { create(:institution) }
   let(:store_trn) { "1234567" }
   let(:store) do
     {
       lead_provider_id: load_provider.id,
-      institution_id: school.institution.id,
+      institution_id: school.id,
       course_identifier: course.identifier,
       trn: store_trn,
       confirmed_email: user.email,

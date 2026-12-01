@@ -19,91 +19,108 @@ RSpec.describe Importers::GiasSchools do
       .to_return(status: 200, body: File.open(file_fixture("gias_sample.csv"), "r:iso-8859-1:UTF-8").read, headers: {})
     end
 
-    it "creates schools that don't exist" do
-      expect { subject.call }.to change(School, :count).by(99)
+    def gias_institutions
+      Institution.where.not(institution_type: Institution::LOCAL_AUTHORITY)
+    end
+
+    it "creates institutions that don't exist" do
+      expect { subject.call }.to change(gias_institutions, :count).by(99)
     end
 
     it "does not create duplicates" do
       expect {
         described_class.new.call
         described_class.new.call
-      }.to change(School, :count).by(99)
+      }.to change(gias_institutions, :count).by(99)
     end
 
-    context "when another institution type has the same reference number" do
-      let!(:private_childcare_provider) { create(:private_childcare_provider, provider_urn: "100000") }
+    it "creates a local authority institution for each local authority name" do
+      rows = CSV.parse(File.open(file_fixture("gias_sample.csv"), "r:iso-8859-1:UTF-8").read, headers: true)
+      la_names = rows.map { |row| row["LA (name)"] }.uniq
 
-      it "creates the school without updating the other institution type" do
-        expect { subject.call }.to change(School, :count).by(99)
+      expect { subject.call }.to change(Institution.institution_type_local_authority, :count).by(la_names.size)
+      expect(Institution.institution_type_local_authority.pluck(:name)).to match_array(la_names)
+    end
+
+    it "does not recreate local authority institutions" do
+      described_class.new.call
+
+      expect { described_class.new.call }.not_to change(Institution.institution_type_local_authority, :count)
+    end
+
+    it "gives local authority institutions England geography" do
+      subject.call
+
+      expect(Institution.institution_type_local_authority.pluck(:alpha3_country_code, :subdivision_code).uniq).to eq([%w[GBR ENG]])
+    end
+
+    context "when a private childcare provider has the same reference number" do
+      let!(:private_childcare_provider) do
+        create(:institution, :for_private_childcare_provider, institution_reference_number: "100000", name: "A nursery")
+      end
+
+      it "creates the school without updating the private childcare provider" do
+        expect { subject.call }.to change(gias_institutions, :count).by(99)
 
         matching_institutions = Institution.where(institution_reference_number: "100000")
 
-        expect(matching_institutions.pluck(:institutionable_type)).to contain_exactly("PrivateChildcareProvider", "School")
-        expect(private_childcare_provider.reload).to be_persisted
+        expect(matching_institutions.pluck(:institution_type)).to contain_exactly(Institution::PRIVATE_CHILDCARE_PROVIDER, Institution::STATE_FUNDED)
+        expect(private_childcare_provider.reload.name).to eq("A nursery")
       end
     end
 
-    it "imports schools correctly" do
+    it "imports institutions correctly" do
       subject.call
 
       rows = CSV.parse(File.open(file_fixture("gias_sample.csv"), "r:iso-8859-1:UTF-8").read, headers: true)
 
-      school = Institution.find_by(institution_reference_number: rows[0]["URN"])&.institutionable
-
-      expect(school.establishment_type_code).to eql("2")
-
       rows.each do |row|
-        school = Institution.find_by(institution_reference_number: row["URN"])&.institutionable
+        institution = Institution.find_by(institution_reference_number: row["URN"])
 
-        # School attributes
-        expect(school.la_code).to eql(row["LA (code)"])
-        expect(school.la_name).to eql(row["LA (name)"])
-
-        expect(school.establishment_status_code).to eql(row["EstablishmentStatus (code)"])
-        expect(school.establishment_status_name).to eql(row["EstablishmentStatus (name)"])
-
-        expect(school.establishment_type_code).to eql(row["TypeOfEstablishment (code)"])
-        expect(school.establishment_type_name).to eql(row["TypeOfEstablishment (name)"])
-
-        expect(school.phase_type).to eql(row["PhaseOfEducation (code)"].to_i)
-        expect(school.phase_name).to eql(row["PhaseOfEducation (name)"])
-
-        expect(school.close_date ? school.close_date.strftime("%d-%m-%Y") : nil).to eql(row["CloseDate"])
-        expect(school.ukprn).to eql(row["UKPRN"])
-        expect(school.last_changed_date ? school.last_changed_date.strftime("%d-%m-%Y") : "").to eql(row["LastChangedDate"])
-
-        expect(school.number_of_pupils).to eql(row["NumberOfPupils"].nil? ? nil : row["NumberOfPupils"].to_i)
-
-        # Institution attributes (via delegation)
-        expect(school.name).to eql(row["EstablishmentName"])
-        expect(school.institution.address_1).to eql(row["Street"])
-        expect(school.institution.address_2).to eql(row["Locality"])
-        expect(school.institution.address_3).to eql(row["Address3"])
-        expect(school.institution.town).to eql(row["Town"])
-        expect(school.institution.county).to eql(row["County (name)"])
-        expect(school.institution.postcode).to eql(row["Postcode"])
-        expect(school.institution.postcode_without_spaces).to eql(row["Postcode"]&.gsub(" ", ""))
-        expect(school.institution.region).to eql(row["RSCRegion (name)"])
-        expect(school.institution.attributes.symbolize_keys).to include(Importers::CountryCodeAttributes.country_code_attributes_for(school))
+        expect(institution.name).to eql(row["EstablishmentName"])
+        expect(institution.address_1).to eql(row["Street"])
+        expect(institution.address_2).to eql(row["Locality"])
+        expect(institution.address_3).to eql(row["Address3"])
+        expect(institution.town).to eql(row["Town"])
+        expect(institution.county).to eql(row["County (name)"])
+        expect(institution.postcode).to eql(row["Postcode"])
+        expect(institution.postcode_without_spaces).to eql(row["Postcode"]&.gsub(" ", ""))
+        expect(institution.region).to eql(row["RSCRegion (name)"])
+        expect(institution.ukprn).to eql(row["UKPRN"])
+        expect(institution.last_changed_date ? institution.last_changed_date.strftime("%d-%m-%Y") : "").to eql(row["LastChangedDate"])
+        expect(institution.open).to eql(%w[1 3 4].include?(row["EstablishmentStatus (code)"]))
+        expect(institution.attributes.symbolize_keys).to include(
+          Importers::CountryCodeAttributes.country_code_attributes_for(
+            institution_type: institution.institution_type,
+            establishment_type_code: row["TypeOfEstablishment (code)"],
+            la_code: row["LA (code)"],
+          ),
+        )
       end
+    end
+
+    it "sets Welsh establishments to the Wales subdivision" do
+      subject.call
+
+      expect(Institution.find_by(institution_reference_number: "402384")).to have_attributes(alpha3_country_code: "GBR", subdivision_code: "WLS")
     end
 
     it "applies updates correctly" do
       described_class.new.call
 
-      expect { described_class.new.call }.not_to change(School, :count)
-      expect(School.first.name).to eql("The Aldgate School 2")
+      expect { described_class.new.call }.not_to change(gias_institutions, :count)
+      expect(Institution.find_by(institution_reference_number: "100000").name).to eql("The Aldgate School 2")
     end
 
-    context "when there is a school with nil last_changed_date" do
+    context "when there is an institution with nil last_changed_date" do
       before do
         described_class.new.call
-        School.first.update!(last_changed_date: nil)
+        Institution.find_by(institution_reference_number: "100000").update!(last_changed_date: nil)
       end
 
       it "applies updates correctly" do
-        expect { described_class.new.call }.not_to change(School, :count)
-        expect(School.first.name).to eql("The Aldgate School 2")
+        expect { described_class.new.call }.not_to change(gias_institutions, :count)
+        expect(Institution.find_by(institution_reference_number: "100000").name).to eql("The Aldgate School 2")
       end
     end
 
@@ -111,13 +128,14 @@ RSpec.describe Importers::GiasSchools do
       before do
         described_class.new.call
         described_class.new.call
-        Institution.update_all(name: "foo")
+        gias_institutions.update_all(name: "foo")
       end
 
       it "updates everything" do
         described_class.new(refresh_all: true).call
 
         expect(Institution.where(name: "foo").count).to be_zero
+        expect(Institution.institution_type_local_authority.count).to eq(Institution.institution_type_local_authority.distinct.count(:name))
       end
     end
 

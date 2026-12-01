@@ -5,8 +5,8 @@ RSpec.describe HandleSubmissionForStore do
 
   let(:user_record_trn) { "0012345" }
   let(:user) { create(:user, trn: user_record_trn, full_name: "John Doe", ecf_id: nil) }
-  let(:school) { create(:school, :funding_eligible_establishment_type_code) }
-  let(:private_childcare_provider) { create(:private_childcare_provider, :on_early_years_register) }
+  let(:school) { create(:institution) }
+  let(:private_childcare_provider) { create(:institution, :for_private_childcare_provider) }
   let(:cohort) { create(:cohort, :current) }
   let(:course) { Course.reception }
   let(:lead_provider) { LeadProvider.all.sample }
@@ -17,7 +17,7 @@ RSpec.describe HandleSubmissionForStore do
       "current_user_id" => user.id,
       "course_identifier" => course.identifier,
       "course_cohort_ecf_id" => course_cohort.ecf_id,
-      "institution_id" => private_childcare_provider.institution.id,
+      "institution_id" => private_childcare_provider.id,
       "lead_provider_id" => lead_provider.id,
       "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
     }
@@ -78,10 +78,10 @@ RSpec.describe HandleSubmissionForStore do
           "current_user_id" => user.id,
           "course_identifier" => course.identifier,
           "course_cohort_ecf_id" => course_cohort.ecf_id,
-          "institution_id" => school.institution.id,
+          "institution_id" => school.id,
           "lead_provider_id" => lead_provider.id,
           "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
-          "work_setting" => Institution::STATE_FUNDED_INSTITUTION,
+          "work_setting" => Institution::STATE_FUNDED,
         }
       end
 
@@ -105,14 +105,14 @@ RSpec.describe HandleSubmissionForStore do
           "funding_eligibility" => "funded",
           "status" => "pending",
           "notes" => nil,
-          "institution_id" => school.institution.id,
+          "institution_id" => school.id,
           "training_starts_at" => course_cohort.training_starts_at.to_s,
           "user_id" => user.id,
         })
       end
 
       it "uses country attributes from the selected institution" do
-        school.institution.update!(alpha3_country_code: "JEY", subdivision_code: nil)
+        school.update!(alpha3_country_code: "JEY", subdivision_code: nil)
 
         subject.call
 

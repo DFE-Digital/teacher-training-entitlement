@@ -11,7 +11,7 @@ RSpec.feature "Administering API Test Scenarios", :revisit, type: :feature do
   let!(:other_lead_provider) { create(:lead_provider) }
 
   before do
-    create(:school)
+    create(:institution)
     allow(Rails).to receive(:env).and_return("sandbox".inquiry)
   end
 

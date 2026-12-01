@@ -93,7 +93,7 @@ module API
               application: [
                 :user,
                 { course_cohort: { course: :milestones } },
-                { institution: :institutionable },
+                :institution,
               ],
             )
           updated_since ? relation.where("#{SORT_COLUMNS['updated_at']} >= ?", updated_since) : relation

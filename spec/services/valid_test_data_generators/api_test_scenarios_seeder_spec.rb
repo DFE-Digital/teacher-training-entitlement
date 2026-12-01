@@ -11,7 +11,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
     create_list(:institution, 2, :for_school)
     create_list(:institution, 2, :for_private_childcare_provider)
     create_list(:institution, 2, :for_local_authority)
-    create(:school, :ineligible).institution.update!(subdivision_code: Institution::WALES_SUBDIVISION_CODE)
+    create(:institution, :in_wales)
     allow(Rails).to receive(:env).and_return(environment.inquiry)
   end
 

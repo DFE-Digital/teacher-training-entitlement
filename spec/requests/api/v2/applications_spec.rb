@@ -552,14 +552,18 @@ RSpec.describe "API V2 applications endpoints", type: :request do
     end
 
     context "with an institution" do
-      %i[school private_childcare_provider local_authority].each do |factory|
-        it "returns category #{factory} with the institution details" do
-          institution = build(factory).tap(&:save!).institution
+      {
+        school: :for_school,
+        private_childcare_provider: :for_private_childcare_provider,
+        local_authority: :for_local_authority,
+      }.each do |category, institution_trait|
+        it "returns category #{category} with the institution details" do
+          institution = create(:institution, institution_trait)
           application.update_columns(institution_id: institution.id)
           list
 
           expect(item["attributes"]["institution"]).to eq(
-            "category" => factory.to_s,
+            "category" => category.to_s,
             "reference_number" => institution.institution_reference_number,
             "ukprn" => institution.ukprn,
             "country_code" => institution.alpha3_country_code,

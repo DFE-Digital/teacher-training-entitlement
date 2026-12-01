@@ -30,7 +30,7 @@ class RegistrationQueryStore
   end
 
   def works_in_school?
-    work_setting == Institution::STATE_FUNDED_INSTITUTION
+    work_setting == Institution::STATE_FUNDED
   end
 
   def works_in_other?

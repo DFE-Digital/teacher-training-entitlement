@@ -27,7 +27,7 @@ RSpec.describe RegistrationWizard do
   end
 
   describe "#answers" do
-    let(:school) { create(:school, establishment_type_code: "1") }
+    let(:school) { create(:institution) }
 
     context "when work setting has not been answered" do
       let(:lead_provider) { create(:lead_provider) }
@@ -61,7 +61,7 @@ RSpec.describe RegistrationWizard do
           "work_setting" => "early_years_or_childcare",
           "kind_of_nursery" => "local_authority_maintained_nursery",
           "institution_name" => "",
-          "institution_id" => school.institution.id,
+          "institution_id" => school.id,
           "course_identifier" => "tte-early-years",
           "lead_provider_id" => LeadProvider.all.sample.id,
           "funding" => "self",
@@ -75,7 +75,7 @@ RSpec.describe RegistrationWizard do
     end
 
     context "when working in private nursery" do
-      let(:private_childcare_provider) { create(:private_childcare_provider) }
+      let(:private_childcare_provider) { create(:institution, :for_private_childcare_provider) }
       let(:store) do
         {
           "chosen_provider" => "yes",
@@ -112,7 +112,7 @@ RSpec.describe RegistrationWizard do
 
       context "with urn" do
         let(:has_ofsted_urn) { "yes" }
-        let(:institution_id) { private_childcare_provider.institution.id }
+        let(:institution_id) { private_childcare_provider.id }
 
         it "does not show Do you have a URN?" do
           expect(subject.answers.map(&:key)).not_to include("Do you have a URN?")
