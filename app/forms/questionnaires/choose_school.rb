@@ -15,6 +15,10 @@ module Questionnaires
       ]
     end
 
+    def requirements_met?
+      true
+    end
+
     def next_step
       return :choose_school if no_institution_selected?
       return :ineligible_for_funding unless eligible_for_funding?
