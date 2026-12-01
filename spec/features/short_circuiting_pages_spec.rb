@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.feature "Short circuiting pages", type: :feature, skip: "spike" do
+RSpec.feature "Short circuiting pages", skip: "spike", type: :feature do
   include_context "Stub Teacher Auth Responses"
 
   scenario "visit /registration/check-answers directly" do
