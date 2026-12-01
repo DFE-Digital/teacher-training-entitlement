@@ -7,6 +7,8 @@ en:
   forbidden: Resource cannot be updated
   resource_not_found: Resource not found
   unprocessable_content: Unprocessable entity
+  resume_invalid_term_or_year: term (spring, summer or autumn) and a four digit academic_year are required
+  resume_ambiguous_course_cohort: Term and academic_year match more than one course cohort
   internal_server_error: Internal server error
   not_found: Not found
   endpoint_not_found: The requested endpoint does not exist
