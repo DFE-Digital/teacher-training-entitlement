@@ -878,7 +878,7 @@ en:
         cannot_register_yet: You cannot register yet
         check_answers: Check your answers and confirm
         institution_location: What is the first part of your workplace postcode?
-        institution_name: Name of workplace
+        institution_name: Tell us where you work
         institution_location: Town, city or postcode
         select_workplace: Select your workplace
         find_childcare_provider: What is the first part of your workplace postcode?
@@ -934,6 +934,7 @@ en:
           co-ordinator (SENCO) NPQ?
     hint:
       registration_wizard:
+        institution_name: If you work for a trust, use the details of one of its schools.
         choose_your_course:
         - This course is aimed at teachers who have completed their induction and
           are currently teaching reception age children, or plan to in the future.
@@ -981,6 +982,8 @@ en:
         checks_done_options:
           1: Yes, I'm ready to authorise this for payment
       registration_wizard:
+        institution_name: Name of workplace
+        institution_location: Town, city or postcode
         work_setting_options:
           private_childcare_provider: Private nursery, pre-school or school
           state_funded: State-funded nursery, pre-school, school or academy trust

@@ -25,11 +25,6 @@ module Questionnaires
       [
         QuestionTypes::TextField.new(
           name: :institution_name,
-          options: { size: "l", tag: "h2" },
-        ),
-        QuestionTypes::TextField.new(
-          name: :institution_location,
-          options: { size: "l", tag: "h2" },
         ),
       ]
     end

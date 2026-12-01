@@ -1,3 +1,7 @@
+<p class="govuk-body">
+  You searched for <b><%= @form.institution_name %></b> <%= govuk_link_to("Edit search", href:registration_wizard_show_path("choose-school")) %>
+</p>
+
 <%=
 render(
   'registration_wizard/shared/questions_page',
@@ -5,3 +9,13 @@ render(
   wizard: @wizard,
 )
 %>
+
+<%= govuk_details(summary_text: "If you cannot find your workplace") do %>
+  <p>You could:</p>
+
+  <ul class="govuk-list govuk-list--bullet">
+    <li>use any combination of postcode, workplace name, URN or street name</li>
+    <li><%= external_link_to "check your workplace details", :gias_establishment_search, new_tab: true %> — including spelling</li>
+  </ul>
+
+<% end %>
