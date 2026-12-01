@@ -34,7 +34,7 @@ class RegistrationsController < PublicPagesController
 
     user = User.find_by!(email: params[:user_email])
     session["user_id"] = user.id
-    sign_in user
+    sign_in(user)
 
     redirect_to step_registration_path(params[:journey_slug], params[:step])
   end
