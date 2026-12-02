@@ -52,8 +52,7 @@ class RegistrationWizardController < PublicPagesController
   def development_login
     return unless Rails.env.development? || Rails.env.review?
 
-    # teacher_email = ENV["DEV_USER_EMAIL_FOR_LOGIN"]
-    teacher = Teacher.find_by!(email: params[:teacher_email])
+    teacher = Teacher.find_by!(email: params[:email])
     session["teacher_id"] = teacher.id
     sign_in teacher
     wizard = RegistrationWizard.new(
