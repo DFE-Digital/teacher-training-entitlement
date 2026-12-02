@@ -451,7 +451,7 @@ en:
           attributes:
             base:
               unsupported_attribute: "%{attribute} cannot be changed, supported attributes are %{supported}"
-              contract_missing: No contract found for the given term and academic_year
+              contract_missing: No contract found for the given term in the application's academic year
         applications/change_course_cohort:
           attributes:
             base:

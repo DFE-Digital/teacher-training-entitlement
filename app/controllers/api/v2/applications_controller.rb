@@ -71,7 +71,6 @@ module API
           attribute: params[:attribute],
           funding: funded_place,
           term: resource_attributes[:term],
-          academic_year: resource_attributes[:academic_year],
         )
       end
 

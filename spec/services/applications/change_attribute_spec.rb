@@ -1,14 +1,13 @@
 require "rails_helper"
 
 RSpec.describe Applications::ChangeAttribute, type: :model do
-  subject(:service) { described_class.new(application:, attribute:, funding:, term:, academic_year:) }
+  subject(:service) { described_class.new(application:, attribute:, funding:, term:) }
 
   let(:lead_provider) { create(:lead_provider) }
   let(:application) { create(:application, :accepted, :eligible_for_funding, lead_provider:) }
   let(:attribute) { "funding" }
   let(:funding) { false }
   let(:term) { nil }
-  let(:academic_year) { nil }
 
   describe "#call" do
     context "with an unsupported attribute" do
@@ -62,11 +61,18 @@ RSpec.describe Applications::ChangeAttribute, type: :model do
       let(:attribute) { "contract" }
       let(:funding) { nil }
       let(:term) { "spring" }
-      let(:academic_year) { target.academic_year.to_s }
+      let(:current_cohort) { application.course_cohort.cohort }
+      let(:same_year_cohort) do
+        month = current_cohort.registration_starts_at.month == 1 ? 6 : 1
+        create(:cohort, start_year: current_cohort.start_year,
+                        registration_starts_at: Date.new(current_cohort.registration_starts_at.year, month, 1))
+      end
       let!(:target) do
-        create(:course_cohort, course: application.course, cohort: create(:cohort, :next), lead_provider:,
+        create(:course_cohort, course: application.course, cohort: same_year_cohort, lead_provider:,
                                term_identifier: "spring", training_starts_at: 1.year.from_now.to_date)
       end
+
+      before { application.course_cohort.update_columns(term_identifier: "autumn") }
 
       it "changes the course cohort" do
         expect { service.call }.to change { application.reload.course_cohort }.to(target)
@@ -78,24 +84,19 @@ RSpec.describe Applications::ChangeAttribute, type: :model do
         it "reports a missing contract once" do
           service.call
 
-          expect(service.errors.map(&:message)).to eq(["No contract found for the given term and academic_year"])
+          expect(service.errors.map(&:message)).to eq(["No contract found for the given term in the application's academic year"])
         end
       end
 
-      context "when the academic year is missing" do
-        let(:academic_year) { nil }
-
-        it "reports a missing contract" do
-          expect(service.call).to be(false)
-          expect(service.errors.map(&:message)).to eq(["No contract found for the given term and academic_year"])
+      context "when the term only exists in a different academic year" do
+        let!(:target) do
+          create(:course_cohort, course: application.course, cohort: create(:cohort, :next), lead_provider:,
+                                 term_identifier: "spring", training_starts_at: 1.year.from_now.to_date)
         end
-      end
 
-      context "when the academic year is malformed" do
-        let(:academic_year) { "20x7" }
-
-        it "is invalid" do
-          expect(service.call).to be(false)
+        it "reports a missing contract and changes nothing" do
+          expect { service.call }.not_to(change { application.reload.course_cohort })
+          expect(service.errors.map(&:message)).to eq(["No contract found for the given term in the application's academic year"])
         end
       end
 
