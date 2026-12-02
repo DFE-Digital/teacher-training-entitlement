@@ -19,7 +19,8 @@ module Registrations
           graph.add_multiple_conditional_edges(
             from: :course_start_date,
             branches: [
-              { when: -> { state_store["course_cohort_ecf_id"] == "later" }, then: :cannot_register_yet, label: "Start later" },
+              { when: -> { state_store["course_cohort_ecf_id"] == "later" }, then: :cannot_register_yet,
+                label: I18n.t("registrations.journeys.excellence_in_reception.graph_labels.start_later") },
             ],
             default: :choose_your_provider,
           )
@@ -29,7 +30,7 @@ module Registrations
             branches: [
               { when: -> { state_store["teacher_catchment"] == Institution::ENGLAND_SUBDIVISION_CODE },
                 then: :work_setting,
-                label: "Works in England" },
+                label: I18n.t("registrations.journeys.excellence_in_reception.graph_labels.works_in_england") },
             ],
             default: :ineligible_for_funding,
           )
@@ -38,7 +39,7 @@ module Registrations
             branches: [
               { when: -> { state_store["work_setting"] == Institution::STATE_FUNDED_INSTITUTION },
                 then: :choose_school,
-                label: "State-funded setting" },
+                label: I18n.t("registrations.journeys.excellence_in_reception.graph_labels.state_funded_setting") },
             ],
             default: :ineligible_for_funding,
           )
@@ -47,7 +48,7 @@ module Registrations
             branches: [
               { when: -> { state_store["funding_eligibility_result"] == FundingEligibilityConstants::FUNDED },
                 then: :possible_funding,
-                label: "Eligible for funding" },
+                label: I18n.t("registrations.journeys.excellence_in_reception.graph_labels.eligible_for_funding") },
             ],
             default: :ineligible_for_funding,
           )
@@ -59,11 +60,15 @@ module Registrations
       end
 
       configure_step :course_start_date,
-                     title: "Course start",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.course_start_date.title"),
                      answer_key: :course_cohort_ecf_id,
-                     answer_display_name: "Course start",
+                     answer_display_name: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.course_start_date.answer_display_name",
+                     ),
                      requires_answer: true,
-                     required_answer_message: "Choose your course start date",
+                     required_answer_message: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.course_start_date.required_answer_message",
+                     ),
                      clear_keys_on_change: %i[
                        lead_provider_id
                        teacher_catchment
@@ -78,27 +83,38 @@ module Registrations
                          .includes(:cohort)
                          .order(:training_starts_at).map { |course_cohort|
                            { value: course_cohort.ecf_id, name: course_cohort.cohort.name }
-                         } + [{ value: "later", name: "I want to start at a later date" }]
+                         } + [{
+                           value: "later",
+                           name: I18n.t("registrations.journeys.excellence_in_reception.steps.course_start_date.answers.later"),
+                         }]
                      }
 
       configure_step :cannot_register_yet,
-                     title: "You cannot register yet",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.cannot_register_yet.title"),
                      partial_path: "/registrations/excellence_in_reception/email_updates_signup"
 
       configure_step :choose_your_provider,
-                     title: "Select your training provider",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.choose_your_provider.title"),
                      answer_key: :lead_provider_id,
-                     answer_display_name: "Provider",
-                     required_answer_message: "Choose a provider",
+                     answer_display_name: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.choose_your_provider.answer_display_name",
+                     ),
+                     required_answer_message: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.choose_your_provider.required_answer_message",
+                     ),
                      answers: lambda { |_wizard|
                        LeadProvider.alphabetical.map { |provider| { "name" => provider.name, "value" => provider.id.to_s } }
                      }
 
       configure_step :teacher_catchment,
-                     title: "Do you work in England?",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.teacher_catchment.title"),
                      answer_key: :teacher_catchment,
-                     answer_display_name: "Works in England?",
-                     required_answer_message: "Select 'Yes' if you work in England",
+                     answer_display_name: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.teacher_catchment.answer_display_name",
+                     ),
+                     required_answer_message: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.teacher_catchment.required_answer_message",
+                     ),
                      clear_keys_on_change: %i[
                        work_setting
                        institution_id
@@ -110,14 +126,19 @@ module Registrations
                        { class_name: ->(wizard) { wizard.course.funding_eligibility_service_class }, execute_point: :after_update },
                      ],
                      answers: [
-                       { "name" => "Yes", "value" => Institution::ENGLAND_SUBDIVISION_CODE },
-                       { "name" => "No", "value" => Institution::OTHER },
+                       {
+                         "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.yes"),
+                         "value" => Institution::ENGLAND_SUBDIVISION_CODE,
+                       },
+                       { "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.no"), "value" => Institution::OTHER },
                      ]
 
       configure_step :work_setting,
-                     title: "Tell us where you work",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.title"),
                      answer_key: :work_setting,
-                     required_answer_message: "Select the setting that you work in",
+                     required_answer_message: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.work_setting.required_answer_message",
+                     ),
                      clear_keys_on_change: %i[
                        institution_id
                        funding_eligibility_result
@@ -126,8 +147,8 @@ module Registrations
                      ],
                      texts: [{
                        text: [
-                         "Make sure the information you provide is correct, as your provider will check your details.",
-                         "Register using your current workplace details, even if they will change soon.",
+                         I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.texts.accuracy"),
+                         I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.texts.current_workplace"),
                        ],
                        text_class: "govuk-hint",
                      }],
@@ -135,16 +156,24 @@ module Registrations
                        { class_name: ->(wizard) { wizard.course.funding_eligibility_service_class }, execute_point: :after_update },
                      ],
                      answers: [
-                       { "name" => "State-funded nursery, pre-school, school or academy trust", "value" => Institution::STATE_FUNDED_INSTITUTION },
-                       { "name" => "Private nursery, pre-school or school", "value" => Institution::PRIVATE_INSTITUTION },
-                       { "name" => "Other", "value" => Institution::OTHER },
+                       {
+                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.answers.state_funded"),
+                         "value" => Institution::STATE_FUNDED_INSTITUTION,
+                       },
+                       {
+                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.answers.private"),
+                         "value" => Institution::PRIVATE_INSTITUTION,
+                       },
+                       { "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.other"), "value" => Institution::OTHER },
                      ]
 
       configure_step :choose_school,
-                     title: "Select your workplace",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.choose_school.title"),
                      answer_key: :institution_id,
-                     answer_display_name: "Workplace",
-                     required_answer_message: "Enter a workplace name",
+                     answer_display_name: I18n.t("registrations.journeys.excellence_in_reception.steps.choose_school.answer_display_name"),
+                     required_answer_message: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.choose_school.required_answer_message",
+                     ),
                      clear_keys_on_change: %i[
                        funding_eligibility_result
                        funding
@@ -155,58 +184,80 @@ module Registrations
                      ]
 
       configure_step :possible_funding,
-                     title: "Funding eligibility result",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.funding_eligibility_result.title"),
                      display_on_check_answers: false,
                      partial_path: "/registrations/excellence_in_reception/funding_eligibility_result"
 
       configure_step :ineligible_for_funding,
-                     title: "Funding eligibility result",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.funding_eligibility_result.title"),
                      display_on_check_answers: false,
                      partial_path: "/registrations/excellence_in_reception/funding_eligibility_result"
 
       configure_step :funding_your_course,
-                     title: "How are you funding your course?",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.title"),
                      answer_key: :funding,
-                     answer_display_name: "Course funding",
-                     required_answer_message: "Select an option",
+                     answer_display_name: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.funding_your_course.answer_display_name",
+                     ),
+                     required_answer_message: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.funding_your_course.required_answer_message",
+                     ),
                      answers: [
-                       { "name" => "My workplace is covering the cost", "value" => "school" },
-                       { "name" => "My trust is paying", "value" => "trust" },
-                       { "name" => "I am paying", "value" => "self" },
-                       { "name" => "My course is being paid for in another way", "value" => "another", "hint" => "For example, I am sharing the costs with my workplace" },
+                       {
+                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.school"),
+                         "value" => "school",
+                       },
+                       {
+                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.trust"),
+                         "value" => "trust",
+                       },
+                       {
+                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.self"),
+                         "value" => "self",
+                       },
+                       {
+                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.another"),
+                         "value" => "another",
+                         "hint" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answer_hints.another"),
+                       },
                      ]
 
       configure_step :share_provider,
-                     title: "Sharing your NPD information",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.share_provider.title"),
                      answer_key: :can_share_choices,
                      requires_answer: true,
                      multiple_answers: false,
                      display_on_check_answers: false,
-                     required_answer_message: "You must agree to share data with providers to continue",
-                     answers: [{ "name" => "Yes, I agree to share my information", "value" => "1" }],
+                     required_answer_message: I18n.t(
+                       "registrations.journeys.excellence_in_reception.steps.share_provider.required_answer_message",
+                     ),
+                     answers: [{
+                       "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.share_provider.answers.agree"),
+                       "value" => "1",
+                     }],
                      texts: [
                        {
                          text: [
-                           "All the information you enter for your NPD registration will be shared with external organisations including auditors, evaluators, relevant bodies and training providers — this allows your provider to register you onto their course.",
+                           I18n.t("registrations.journeys.excellence_in_reception.steps.share_provider.texts.information_sharing"),
                          ],
                          text_class: "govuk-body",
                        },
                        {
                          text: [
-                           'For more information about who we share your data with read our <a href="https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers#register-NPQ">privacy notice</a>.',
+                           I18n.t("registrations.journeys.excellence_in_reception.steps.share_provider.texts.privacy_notice"),
                          ],
                          text_class: "govuk-body",
                        },
                        {
                          text: [
-                           "If you do not agree to share your information you will not be able to progress with your NPD course.",
+                           I18n.t("registrations.journeys.excellence_in_reception.steps.share_provider.texts.agreement_required"),
                          ],
                          text_class: "govuk-body",
                        },
                      ]
 
       configure_step :check_answers,
-                     title: "Check your answers and submit",
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.check_answers.title"),
                      redirect_path: "/applications/:application_ecf_id",
                      services: [
                        { class_name: Registrations::ApplicationCreation, execute_point: :after_update },
