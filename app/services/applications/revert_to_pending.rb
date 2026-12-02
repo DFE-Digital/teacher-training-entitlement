@@ -5,10 +5,11 @@ module Applications
 
     attr_reader :application, :admin_user
 
-    def initialize(application:, admin_user: nil)
+    def initialize(application:, admin_user: nil, reason: nil)
       @application = application
       @application.admin_user = admin_user if admin_user && @application
       @admin_user = admin_user
+      @supplied_reason = reason.presence
     end
 
     validates :application, presence: true
@@ -34,7 +35,9 @@ module Applications
   private
 
     def reason
-      if @admin_user
+      if @supplied_reason
+        @supplied_reason
+      elsif @admin_user
         "Admin #{@admin_user.email} reverted application"
       else
         "Reverted by lead provider API call"

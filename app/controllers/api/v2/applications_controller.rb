@@ -13,11 +13,11 @@ module API
                       :teacher_trn, :teacher_ecf_id, :email, :updated_since
       allowed_sorts(*Applications::Query::SORT_FIELDS, default: "updated_at")
 
-      single_resource_actions :show, :accept, :reject, :defer, :resume
+      single_resource_actions :show, :accept, :reject, :defer, :resume, :withdraw, :revert_to_pending
 
       before_action :requested_includes
-      before_action :resource_attributes, only: %i[accept reject defer resume]
-      before_action :ensure_current_provider, only: %i[accept reject defer resume]
+      before_action :resource_attributes, only: %i[accept reject defer resume withdraw revert_to_pending]
+      before_action :ensure_current_provider, only: %i[accept reject defer resume withdraw revert_to_pending]
       before_action :requested_sort, :page_size, only: :index
 
       def index
@@ -55,6 +55,14 @@ module API
 
       def resume
         perform ::Applications::Resume.new(application: current_assignment.application, course_cohort: resumable_course_cohort)
+      end
+
+      def withdraw
+        perform ::Applications::Withdraw.new(application: current_assignment.application, reason:)
+      end
+
+      def revert_to_pending
+        perform ::Applications::RevertToPending.new(application: current_assignment.application, reason:)
       end
 
     private
