@@ -133,6 +133,14 @@ RSpec.describe "API V2 application defer and resume endpoints", type: :request d
       expect(response).to have_http_status(:unprocessable_content)
     end
 
+    it "reports the lead provider not delivering the course cohort" do
+      resume_cohort.course_cohort_providers.destroy_all
+
+      resume
+
+      expect(response.body).to include("lead_provider not delivering #{application.course.name} for #{resume_cohort.term_identifier} - #{resume_cohort.academic_year}")
+    end
+
     it "does not use another course's course cohort" do
       other = create(:course, lead_provider: current_lead_provider).course_cohorts.first
 
