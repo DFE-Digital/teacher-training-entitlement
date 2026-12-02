@@ -23,7 +23,7 @@ RSpec.describe "API V2 applications effective updated_at", type: :request do
   end
 
   def create_declaration(state:, type: :completed, provider: lead_provider)
-    create(:declaration, type, state:, application:, lead_provider: provider, user: application.user)
+    create(:declaration, type, state:, application:, lead_provider: provider, teacher: application.teacher)
   end
 
   def record_outcome(application)
@@ -43,7 +43,7 @@ RSpec.describe "API V2 applications effective updated_at", type: :request do
 
   {
     "the application is updated" => ->(app) { app.touch },
-    "the teacher gets a TRN" => ->(app) { app.user.update!(trn: "0099999") },
+    "the teacher gets a TRN" => ->(app) { app.teacher.update!(trn: "0099999") },
     "the application is reassigned" => ->(app) { app.change_provider!(to: create(:lead_provider)) },
     "the institution changes" => ->(app) { app.institution.touch },
   }.each do |description, change|
@@ -92,7 +92,7 @@ RSpec.describe "API V2 applications effective updated_at", type: :request do
   end
 
   it "ignores insignificant teacher changes" do
-    travel_to(changed_at) { application.user.update!(refresh_token_updated_at: Time.zone.now) }
+    travel_to(changed_at) { application.teacher.update!(refresh_token_updated_at: Time.zone.now) }
 
     expect(updated_at).to eq(created_at)
   end
