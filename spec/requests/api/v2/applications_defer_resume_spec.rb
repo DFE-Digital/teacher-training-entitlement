@@ -19,6 +19,10 @@ RSpec.describe "API V2 application defer and resume endpoints", type: :request d
     api_put("/api/v2/applications/#{id}/resume#{query}", lead_provider:, params: body)
   end
 
+  def declaration_dates
+    application.declarations.reload.order(:id).pluck(:declaration_date)
+  end
+
   describe "PUT /api/v2/applications/:id/defer" do
     it "defers the application and returns the resource" do
       defer
@@ -48,6 +52,35 @@ RSpec.describe "API V2 application defer and resume endpoints", type: :request d
 
       expect { defer }.not_to(change { application.state_changes.count })
       expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "does not enqueue a second email on a repeat deferral" do
+      defer
+
+      expect { defer }.not_to have_enqueued_mail(GenericMailer, :deferral_notification)
+    end
+
+    it "shows the reason when the application is retrieved" do
+      defer(body: envelope({ status_reason: "bereavement" }))
+      api_get("/api/v2/applications/#{application.ecf_id}", lead_provider: current_lead_provider)
+
+      expect(json["data"]["attributes"]["status_reason"]).to eq("bereavement")
+    end
+
+    it "leaves declaration dates unchanged when the deferral fails" do
+      application.declarations.reload
+      expect { defer(body: envelope) }.not_to(change { declaration_dates })
+    end
+
+    %i[rejected pending].each do |status|
+      context "when the application is #{status}" do
+        let(:application) { create(:application, status, lead_provider: current_lead_provider) }
+
+        it "changes nothing" do
+          expect { defer }.not_to(change { [application.reload.attributes, application.state_changes.count] })
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+      end
     end
 
     it "returns 400 for an unsupported include and changes nothing" do
@@ -147,6 +180,40 @@ RSpec.describe "API V2 application defer and resume endpoints", type: :request d
       expect { resume(body: envelope({ term: "autumn", academic_year: other.academic_year })) }
         .not_to(change { application.reload.status })
       expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "includes the original contract with its canonical id and term" do
+      original = application.course_cohort
+
+      resume(query: "?include=contract")
+
+      expect(json["included"].first).to include(
+        "id" => original.ecf_id,
+        "attributes" => hash_including("academic_year" => original.academic_year, "term" => original.term_identifier),
+      )
+    end
+
+    it "keeps declaration offsets relative to the new training start date" do
+      milestone = application.declarations.first.milestone
+      resume
+
+      expect(milestone.acceptance_window_start_date_for(training_starts_at: application.reload.training_starts_at))
+        .to eq(milestone.acceptance_window_start_date_for(training_starts_at: resume_cohort.training_starts_at))
+    end
+
+    it "leaves declaration dates unchanged on resume" do
+      expect { resume }.not_to(change { declaration_dates })
+    end
+
+    it "leaves declaration dates unchanged when the resume fails" do
+      expect { resume(body: envelope({ term: "spring", academic_year: resume_year })) }
+        .not_to(change { declaration_dates })
+    end
+
+    it "returns 404 for a never-assigned provider" do
+      resume(lead_provider: create(:lead_provider))
+
+      expect(response).to have_http_status(:not_found)
     end
 
     it "returns 400 for an unsupported include and changes nothing" do
