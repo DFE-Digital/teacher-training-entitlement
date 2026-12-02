@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_152049) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_161924) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -381,6 +381,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_152049) do
     t.index ["course_id"], name: "index_milestones_on_course_id"
   end
 
+  create_table "outcomes", force: :cascade do |t|
+    t.date "completion_date", null: false
+    t.datetime "created_at", null: false
+    t.bigint "declaration_id", null: false
+    t.uuid "ecf_id", default: -> { "gen_random_uuid()" }, null: false
+    t.boolean "qualified_teachers_api_request_successful"
+    t.datetime "sent_to_qualified_teachers_api_at"
+    t.enum "state", null: false, enum_type: "outcome_states"
+    t.datetime "updated_at", null: false
+    t.index ["declaration_id", "created_at"], name: "index_outcomes_on_declaration_id_and_created_at"
+    t.index ["declaration_id"], name: "index_outcomes_on_declaration_id"
+    t.index ["ecf_id"], name: "index_outcomes_on_ecf_id", unique: true
+  end
+
   create_table "participant_id_changes", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.uuid "ecf_id"
@@ -392,20 +406,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_152049) do
     t.index ["from_participant_id"], name: "index_participant_id_changes_on_from_participant_id"
     t.index ["to_participant_id"], name: "index_participant_id_changes_on_to_participant_id"
     t.index ["user_id"], name: "index_participant_id_changes_on_user_id"
-  end
-
-  create_table "participant_outcomes", force: :cascade do |t|
-    t.date "completion_date", null: false
-    t.datetime "created_at", null: false
-    t.bigint "declaration_id", null: false
-    t.uuid "ecf_id", default: -> { "gen_random_uuid()" }, null: false
-    t.boolean "qualified_teachers_api_request_successful"
-    t.datetime "sent_to_qualified_teachers_api_at"
-    t.enum "state", null: false, enum_type: "outcome_states"
-    t.datetime "updated_at", null: false
-    t.index ["declaration_id", "created_at"], name: "index_participant_outcomes_on_declaration_id_and_created_at"
-    t.index ["declaration_id"], name: "index_participant_outcomes_on_declaration_id"
-    t.index ["ecf_id"], name: "index_participant_outcomes_on_ecf_id", unique: true
   end
 
   create_table "private_childcare_providers", force: :cascade do |t|
@@ -554,7 +554,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_152049) do
   add_foreign_key "delivery_partnerships", "delivery_partners"
   add_foreign_key "delivery_partnerships", "lead_providers"
   add_foreign_key "milestones", "courses"
+  add_foreign_key "outcomes", "declarations"
   add_foreign_key "participant_id_changes", "users"
-  add_foreign_key "participant_outcomes", "declarations"
   add_foreign_key "statements", "lead_providers"
 end
