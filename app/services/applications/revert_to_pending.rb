@@ -3,9 +3,12 @@ module Applications
     include ActiveModel::Model
     include Validations::StatusTransitionValidation
 
+    REVERT_REASONS = %w[accepted_by_error rejected_by_error].freeze
+
     attr_reader :application, :admin_user
 
-    def initialize(application:, admin_user: nil, reason: nil)
+    def initialize(application:, admin_user: nil, reason: nil, reason_required: false)
+      @reason_required = reason_required
       @application = application
       @application.admin_user = admin_user if admin_user && @application
       @admin_user = admin_user
@@ -13,6 +16,7 @@ module Applications
     end
 
     validates :application, presence: true
+    validate :reason_allowed
     validate :application_revertable, if: -> { application }
     validate :application_can_transition_to_pending, if: -> { application }
     validate :application_has_no_unremoveable_declarations, if: :application
@@ -42,6 +46,13 @@ module Applications
       else
         "Reverted by lead provider API call"
       end
+    end
+
+    def reason_allowed
+      return if @supplied_reason.nil? && !@reason_required
+      return if REVERT_REASONS.include?(@supplied_reason)
+
+      errors.add(:reason, :invalid_reason)
     end
 
     def application_revertable

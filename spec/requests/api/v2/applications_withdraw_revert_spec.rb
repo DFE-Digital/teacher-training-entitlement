@@ -15,7 +15,7 @@ RSpec.describe "API V2 application withdraw and revert-to-pending endpoints", ty
     api_put("/api/v2/applications/#{id}/withdraw#{query}", lead_provider:, params: body)
   end
 
-  def revert(id = application.ecf_id, lead_provider: current_lead_provider, query: "", body: envelope)
+  def revert(id = application.ecf_id, lead_provider: current_lead_provider, query: "", body: envelope({ status_reason: "accepted_by_error" }))
     api_put("/api/v2/applications/#{id}/revert-to-pending#{query}", lead_provider:, params: body)
   end
 
@@ -32,10 +32,27 @@ RSpec.describe "API V2 application withdraw and revert-to-pending endpoints", ty
       expect { withdraw(body: envelope({ status_reason: "started-in-error" })) }
         .not_to(change { application.state_changes.count })
       expect(response).to have_http_status(:unprocessable_content)
+      expect(application.state_changes.where(event: "withdrawn").last.reason).to eq("other")
+    end
+
+    it "records a withdrawn history event with the reason" do
+      expect { withdraw }.to change { application.application_events.where(event: "withdrawn").count }.by(1)
+      expect(application.application_events.where(event: "withdrawn").last.reason).to eq("other")
+    end
+
+    context "when the application is deferred" do
+      let(:application) { create(:application, :deferred, lead_provider: current_lead_provider) }
+
+      it "withdraws it" do
+        withdraw
+
+        expect(json["data"]["attributes"]).to include("status" => "withdrawn")
+      end
     end
 
     it "returns 422 for a reason outside the approved set and changes nothing" do
-      expect { withdraw(body: envelope({ status_reason: "bored" })) }.not_to(change { application.reload.status })
+      expect { withdraw(body: envelope({ status_reason: "bored" })) }
+        .not_to(change { application.reload.slice(:status, :funded_place, :eligible_for_funding) })
       expect(response).to have_http_status(:unprocessable_content)
     end
 
@@ -53,7 +70,8 @@ RSpec.describe "API V2 application withdraw and revert-to-pending endpoints", ty
     it "includes the linked teacher once" do
       withdraw(query: "?include=teacher")
 
-      expect(json["included"].map { |r| r["attributes"]["ecf_id"] }).to eq([application.user.ecf_id])
+      expect(json["included"].map { |r| [r["id"], r["type"], r["attributes"]["ecf_id"]] })
+        .to eq([[API::V2::TeacherSerializer.identifier(application.user), "teacher", application.user.ecf_id]])
     end
 
     context "when the application changed provider" do
@@ -82,15 +100,23 @@ RSpec.describe "API V2 application withdraw and revert-to-pending endpoints", ty
     end
 
     it "stores the supplied reason on the state change" do
-      revert(body: envelope({ status_reason: "provider-error" }))
+      revert(body: envelope({ status_reason: "rejected_by_error" }))
 
-      expect(application.state_changes.where(event: Application::PENDING).last.reason).to eq("provider-error")
+      expect(application.state_changes.where(event: Application::PENDING).last.reason).to eq("rejected_by_error")
     end
 
-    it "stores a generated reason when none is supplied" do
-      revert
+    it "records a pending history event" do
+      expect { revert }.to change { application.application_events.where(event: "pending").count }.by(1)
+    end
 
-      expect(application.state_changes.where(event: Application::PENDING).last.reason).to eq("Reverted by lead provider API call")
+    it "returns 422 for a reason outside the allowed set and changes nothing" do
+      expect { revert(body: envelope({ status_reason: "provider-error" })) }.not_to(change { application.reload.status })
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "returns 422 when the reason is missing" do
+      expect { revert(body: envelope) }.not_to(change { application.reload.status })
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     context "when the application is rejected" do
@@ -119,7 +145,17 @@ RSpec.describe "API V2 application withdraw and revert-to-pending endpoints", ty
     it "includes the linked teacher once" do
       revert(query: "?include=teacher")
 
-      expect(json["included"].map { |r| r["attributes"]["ecf_id"] }).to eq([application.user.ecf_id])
+      expect(json["included"].map { |r| [r["id"], r["type"], r["attributes"]["ecf_id"]] })
+        .to eq([[API::V2::TeacherSerializer.identifier(application.user), "teacher", application.user.ecf_id]])
+    end
+
+    context "when the application changed provider" do
+      include_context "with application which changed provider"
+
+      it "forbids the former provider" do
+        expect { revert(lead_provider: old_lead_provider) }.not_to(change { application.state_changes.count })
+        expect(response).to have_http_status(:forbidden)
+      end
     end
 
     it "returns 404 for a never-assigned provider" do
