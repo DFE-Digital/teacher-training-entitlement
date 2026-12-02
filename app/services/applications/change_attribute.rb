@@ -9,18 +9,17 @@ module Applications
 
     ATTRIBUTES = %w[funding contract].freeze
 
-    attr_reader :application, :attribute, :funding, :term, :academic_year
+    attr_reader :application, :attribute, :funding, :term
 
     validate :supported_attribute
     validate :course_cohort_selected, if: -> { errors.empty? && attribute == "contract" }
     validate :delegate_valid, if: -> { errors.empty? }
 
-    def initialize(application:, attribute:, funding: nil, term: nil, academic_year: nil)
+    def initialize(application:, attribute:, funding: nil, term: nil)
       @application = application
       @attribute = attribute.to_s
       @funding = funding
       @term = term.to_s
-      @academic_year = academic_year.to_s
     end
 
     def call
@@ -72,13 +71,13 @@ module Applications
       @course_cohort = find_course_cohort
     end
 
-    # (course, term_identifier, academic_year) is unique. Invalid term or year
-    # resolves to nil, reported as a missing contract.
+    # Applications must not move between academic years, so the academic year is
+    # always that of the current contract. Invalid term resolves to nil,
+    # reported as a missing contract.
     def find_course_cohort
       return unless CourseCohort::TERM_IDENTIFIERS.key?(term.to_sym)
-      return unless academic_year.match?(/\A\d{4}\z/)
 
-      CourseCohort.find_by(course: application.course, term_identifier: term, academic_year: academic_year.to_i)
+      CourseCohort.find_by(course: application.course, term_identifier: term, academic_year: application.course_cohort.academic_year)
     end
 
     def add_error(key, **options)
