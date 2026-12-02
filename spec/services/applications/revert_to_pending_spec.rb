@@ -6,6 +6,16 @@ RSpec.describe Applications::RevertToPending, type: :model do
 
   subject(:instance) { described_class.new(application:, admin_user:) }
 
+  describe "#call with a supplied reason" do
+    subject(:instance) { described_class.new(application:, reason: "provider-error") }
+
+    it "records the supplied reason" do
+      instance.call
+
+      expect(application.state_changes.where(event: Application::PENDING).last.reason).to eq("provider-error")
+    end
+  end
+
   describe "#valid?" do
     context "with status attribute" do
       subject { instance.tap(&:valid?).errors.messages[:status] }
