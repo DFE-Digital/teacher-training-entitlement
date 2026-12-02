@@ -26,8 +26,13 @@ module API
 
       # Latest change to the application or the related records it exposes; selected by
       # Applications::Query so clients can resume a sync with filter[updated_since].
+      #
+      # Assignments not loaded through the query (e.g. rendered after a write) fall back to the
+      # application's own timestamp.
       def updated_at
-        assignment.effective_updated_at
+        return assignment.effective_updated_at if assignment.respond_to?(:effective_updated_at)
+
+        application.updated_at
       end
 
       def contract_assigned_at

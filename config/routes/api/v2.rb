@@ -11,5 +11,9 @@ namespace :v2, defaults: { format: :json } do
     end
   end
 
+  post "applications/:id/declarations/:declaration_type",
+       to: "application_declarations#create",
+       constraints: { declaration_type: /started|retained-1|retained-2|completed/ }
+
   match "*path", to: "errors#not_found", via: :all
 end

@@ -553,6 +553,21 @@ RSpec.describe "Application endpoints", type: :request do
         expect(response).to be_forbidden
       end
     end
+
+    context "when the delivery partnership is archived" do
+      let(:request_attributes) { { declaration_date: declaration_date.rfc3339, delivery_partner_id: } }
+
+      before do
+        DeliveryPartner.find_by!(ecf_id: delivery_partner_id).delivery_partnerships.each(&:archive!)
+        travel_to(declaration_date)
+      end
+
+      it "rejects the declaration with the delivery partner list message" do
+        expect { api_post(path, params: { data: { attributes: request_attributes } }) }.not_to(change(Declaration, :count))
+
+        expect([response.status, response.body]).to match([422, include("The entered '#/delivery_partner_id' is not from your list of confirmed Delivery Partners for the Cohort")])
+      end
+    end
   end
 
   describe "POST /api/v1/applications/:ecf_id/declarations/completed" do
