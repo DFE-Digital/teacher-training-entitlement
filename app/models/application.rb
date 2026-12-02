@@ -20,7 +20,7 @@ class Application < ApplicationRecord
   # Rails delegated_type provides #school, #private_childcare_provider, #local_authority on Institution
   delegate :school, :private_childcare_provider, :local_authority, to: :institution, allow_nil: true
   # Work/notification email for the application; for now the user's email.
-  delegate :email, to: :user
+  delegate :email, to: :teacher
 
   has_many :participant_id_changes, through: :teacher
   has_many :application_events
