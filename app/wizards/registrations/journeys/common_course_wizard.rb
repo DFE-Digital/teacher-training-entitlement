@@ -14,6 +14,8 @@ module Registrations
           )
 
           graph.add_node :check_answers, Steps::Shared::CheckAnswers
+          graph.add_node :register_guidance, Steps::Shared::HtmlPartial
+          graph.add_edge from: :check_answers, to: :register_guidance
 
           graph.conditional_root(potential_root: %i[check_course]) do |state|
             state["self_funded"] == "true" ? :check_answers : :check_course
@@ -44,6 +46,10 @@ module Registrations
                      back_link_url: lambda { |wizard|
                        "/registrations/course-selection/courses" if wizard.state_store["self_funded"] == "true"
                      }
+
+      configure_step :register_guidance,
+                     requires_authentication: false,
+                     partial_path: "/registrations/send_inclusive_practice/register_guidance"
 
     protected
 
