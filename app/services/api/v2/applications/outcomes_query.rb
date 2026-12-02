@@ -10,7 +10,7 @@ module API
           @application_ids = application_ids
         end
 
-        # => { application_id => ParticipantOutcome }
+        # => { application_id => Outcome }
         def call
           outcomes
             .group_by { |outcome| outcome.declaration.application_id }
@@ -22,7 +22,7 @@ module API
         attr_reader :lead_provider, :application_ids
 
         def outcomes
-          ParticipantOutcome
+          Outcome
             .where(declaration: eligible_declarations)
             .includes(:declaration)
         end
