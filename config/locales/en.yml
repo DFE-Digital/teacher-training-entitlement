@@ -7,8 +7,6 @@ en:
   forbidden: Resource cannot be updated
   resource_not_found: Resource not found
   unprocessable_content: Unprocessable entity
-  resume_invalid_term_or_year: term (spring, summer or autumn) and a four digit academic_year are required
-  resume_course_cohort_not_found: No course cohort found for the given term and academic_year
   internal_server_error: Internal server error
   not_found: Not found
   endpoint_not_found: The requested endpoint does not exist
@@ -443,7 +441,7 @@ en:
             base:
               application_status: The application status is not resumable
               cohort_not_in_training: Selected schedule is not currently in training
-              cohort_missing: Cohort for the selected schedule cannot be found
+              cohort_missing: No course cohort found for the given term and academic_year
               lead_provider_not_delivering: lead_provider not delivering %{course} for %{term} - %{academic_year}
               incompatible_course_cohort: Selected schedule is for a different course than
                 the application

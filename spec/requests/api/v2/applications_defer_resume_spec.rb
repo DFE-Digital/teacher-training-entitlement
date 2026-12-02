@@ -150,6 +150,7 @@ RSpec.describe "API V2 application defer and resume endpoints", type: :request d
       resume(body: envelope({ term: "winter", academic_year: resume_year }))
 
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("No course cohort found for the given term and academic_year")
     end
 
     it "returns 422 for a missing academic year" do
