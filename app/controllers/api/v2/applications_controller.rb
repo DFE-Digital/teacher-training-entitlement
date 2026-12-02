@@ -62,7 +62,7 @@ module API
       end
 
       def revert_to_pending
-        perform ::Applications::RevertToPending.new(application: current_assignment.application, reason:)
+        perform ::Applications::RevertToPending.new(application: current_assignment.application, reason:, reason_required: true)
       end
 
     private
