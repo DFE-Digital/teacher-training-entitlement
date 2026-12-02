@@ -12,6 +12,7 @@ module Applications
     attr_reader :application, :attribute, :funding, :term, :academic_year
 
     validate :supported_attribute
+    validate :course_cohort_selected, if: -> { errors.empty? && attribute == "contract" }
     validate :delegate_valid, if: -> { errors.empty? }
 
     def initialize(application:, attribute:, funding: nil, term: nil, academic_year: nil)
@@ -25,8 +26,10 @@ module Applications
     def call
       return false if invalid?
 
-      delegate.call
-      true
+      return true if delegate.call
+
+      delegate.errors.messages.each_value { |messages| messages.each { |message| errors.add(:base, message) } }
+      false
     end
 
   private
@@ -37,8 +40,15 @@ module Applications
       add_error(:unsupported_attribute, attribute:, supported: ATTRIBUTES.join(", "))
     end
 
+    # Explicit selection step: resolve the contract before building the delegate.
+    def course_cohort_selected
+      return if course_cohort
+
+      add_error(:contract_missing)
+    end
+
+    # The delegate is built once; its errors are copied onto this service.
     def delegate_valid
-      return if delegate && errors.any?
       return if delegate.valid?
 
       delegate.errors.messages.each_value { |messages| messages.each { |message| errors.add(:base, message) } }
@@ -53,29 +63,22 @@ module Applications
     end
 
     def course_cohort_service
-      ChangeCourseCohort.new(application:, course_cohort: select_course_cohort)
+      ChangeCourseCohort.new(application:, course_cohort:)
     end
 
-    # Term-only input is resolved among the contracts the provider delivers for
-    # the application's course. More than one match is ambiguous, not guessed.
-    def select_course_cohort
-      candidates = candidate_course_cohorts
-      return candidates.first if candidates.one?
+    def course_cohort
+      return @course_cohort if defined?(@course_cohort)
 
-      add_error(candidates.empty? ? :contract_missing : :contract_ambiguous)
-      nil
+      @course_cohort = find_course_cohort
     end
 
-    def candidate_course_cohorts
-      return [] unless CourseCohort::TERM_IDENTIFIERS.key?(term.to_sym)
-      return [] unless academic_year.empty? || academic_year.match?(/\A\d{4}\z/)
+    # (course, term_identifier, academic_year) is unique. Invalid term or year
+    # resolves to nil, reported as a missing contract.
+    def find_course_cohort
+      return unless CourseCohort::TERM_IDENTIFIERS.key?(term.to_sym)
+      return unless academic_year.match?(/\A\d{4}\z/)
 
-      scope = CourseCohort
-        .joins(:course_cohort_providers)
-        .where(course: application.course, term_identifier: term,
-               course_cohort_providers: { lead_provider_id: application.lead_provider.id })
-      scope = scope.where(academic_year: academic_year.to_i) unless academic_year.empty?
-      scope.reject(&:training_started?)
+      CourseCohort.find_by(course: application.course, term_identifier: term, academic_year: academic_year.to_i)
     end
 
     def add_error(key, **options)

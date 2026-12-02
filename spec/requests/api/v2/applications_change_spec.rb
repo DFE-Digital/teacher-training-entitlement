@@ -39,6 +39,12 @@ RSpec.describe "API V2 application change endpoint", type: :request do
       expect(json["included"].first).to include("id" => application.course_cohort.ecf_id, "type" => "contract")
     end
 
+    it "links the contract with the application id" do
+      change_funding(query: "?include=contract")
+
+      expect(json.dig("data", "relationships", "contract", "links", "related")).to end_with("?application_id=#{application.ecf_id}")
+    end
+
     it "returns 422 for a missing confirmation and changes nothing" do
       expect { put_change("funding", envelope({ funding: {} })) }.not_to(change { application.reload.funded_place })
       expect(response).to have_http_status(:unprocessable_content)
@@ -109,25 +115,31 @@ RSpec.describe "API V2 application change endpoint", type: :request do
     end
 
     it "changes the contract without changing course or provider" do
-      expect { put_change("contract", envelope({ term: "spring" })) }
+      expect { put_change("contract", envelope({ term: "spring", academic_year: target.academic_year })) }
         .not_to(change { [application.reload.course, application.lead_provider] })
       expect([response.status, application.course_cohort]).to eq([200, target])
     end
 
-    it "accepts an academic year" do
-      put_change("contract", envelope({ term: "spring", academic_year: target.academic_year }))
-
-      expect(application.reload.course_cohort).to eq(target)
-    end
-
-    it "includes the new contract" do
-      put_change("contract", envelope({ term: "spring" }), query: "?include=contract")
+    it "includes the new contract linked with the application id" do
+      put_change("contract", envelope({ term: "spring", academic_year: target.academic_year }), query: "?include=contract")
 
       expect(json["included"].first).to include("id" => target.ecf_id, "type" => "contract")
+      expect(json.dig("data", "relationships", "contract", "links", "related")).to end_with("?application_id=#{application.ecf_id}")
+    end
+
+    it "returns 422 when the academic year is missing" do
+      expect { put_change("contract", envelope({ term: "spring" })) }.not_to(change { application.reload.course_cohort })
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "returns 422 for a malformed academic year" do
+      put_change("contract", envelope({ term: "spring", academic_year: "20x7" }))
+
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "returns 422 when no contract matches" do
-      expect { put_change("contract", envelope({ term: "summer" })) }.not_to(change { application.reload.course_cohort })
+      expect { put_change("contract", envelope({ term: "summer", academic_year: target.academic_year })) }.not_to(change { application.reload.course_cohort })
       expect(response).to have_http_status(:unprocessable_content)
     end
 
@@ -146,21 +158,8 @@ RSpec.describe "API V2 application change endpoint", type: :request do
     it "does not use a contract the provider does not deliver" do
       target.course_cohort_providers.destroy_all
 
-      expect { put_change("contract", envelope({ term: "spring" })) }.not_to(change { application.reload.course_cohort })
+      expect { put_change("contract", envelope({ term: "spring", academic_year: target.academic_year })) }.not_to(change { application.reload.course_cohort })
       expect(response).to have_http_status(:unprocessable_content)
-    end
-
-    context "when the term matches several contracts" do
-      before do
-        create(:course_cohort, course: application.course, cohort: create(:cohort, registration_starts_at: 2.years.from_now.to_date),
-                               lead_provider: current_lead_provider, term_identifier: "spring",
-                               training_starts_at: 2.years.from_now.to_date)
-      end
-
-      it "reports the ambiguity and changes nothing" do
-        expect { put_change("contract", envelope({ term: "spring" })) }.not_to(change { application.reload.course_cohort })
-        expect(response.body).to include("More than one contract matches")
-      end
     end
 
     context "with declarations" do

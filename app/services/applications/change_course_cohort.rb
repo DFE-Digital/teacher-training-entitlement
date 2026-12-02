@@ -14,6 +14,7 @@ module Applications
     validate :eligible_for_changing_funded_place, if: -> { application }
     validate :incompatible_course, if: -> { application && course_cohort }
     validate :cohort_in_training, if: -> { course_cohort }
+    validate :lead_provider_delivers_course_cohort, if: -> { application && course_cohort }
 
     def call
       return false unless valid?
@@ -50,8 +51,17 @@ module Applications
       add_error(:base, :cohort_in_training)
     end
 
-    def add_error(group, key)
-      message = I18n.t("activemodel.errors.models.applications/change_course_cohort.attributes.#{group}.#{key}")
+    def lead_provider_delivers_course_cohort
+      return if course_cohort.course_cohort_providers.exists?(lead_provider: application.lead_provider)
+
+      add_error(:base, :lead_provider_not_delivering,
+                course: course_cohort.course.name,
+                term: course_cohort.term_identifier,
+                academic_year: course_cohort.academic_year)
+    end
+
+    def add_error(group, key, **options)
+      message = I18n.t("activemodel.errors.models.applications/change_course_cohort.attributes.#{group}.#{key}", **options)
       errors.add(group, message)
     end
   end
