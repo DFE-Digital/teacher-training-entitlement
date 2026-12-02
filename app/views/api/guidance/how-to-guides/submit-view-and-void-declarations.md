@@ -33,6 +33,14 @@ POST /api/v1/applications/{id}/declarations/started
 
 Notify DfE a participant has started a course by submitting a `started` declaration against their application, in line with milestone 1 dates.
 
+<div class="govuk-warning-text">
+  <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+  <strong class="govuk-warning-text__text">
+    <span class="govuk-visually-hidden">Warning</span>
+    A started declaration can only be submitted once a participant has actually started their course.
+  </strong>
+</div>
+
 The `participant_id` and `course_identifier` are derived from the application, so they do not need to be included in the request body.
 
 Request bodies must include the `declaration_date` and `delivery_partner_id` attributes.
