@@ -26,7 +26,7 @@ class User < ApplicationRecord
   has_many :declarations, through: :applications
   has_many :participant_id_changes, -> { order("created_at desc") }
   has_many :declarations, through: :applications
-  has_many :participant_outcomes, through: :declarations
+  has_many :outcomes, through: :declarations
 
   validates :full_name, presence: true
 
@@ -63,7 +63,7 @@ class User < ApplicationRecord
   def latest_participant_outcome(lead_provider, course_identifier)
     declarations.eligible_for_outcomes(lead_provider, course_identifier)
       .first
-      &.participant_outcomes
+      &.outcomes
       &.latest
   end
 

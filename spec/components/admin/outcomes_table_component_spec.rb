@@ -10,9 +10,9 @@ RSpec.describe Admin::OutcomesTableComponent, type: :component do
   context "when there are multiple outcomes" do
     let(:outcomes) do
       [
-        create(:participant_outcome, :failed, completion_date: 2.days.ago),
-        create(:participant_outcome, :voided, completion_date: 3.days.ago),
-        create(:participant_outcome, :passed, completion_date: 1.day.ago),
+        create(:outcome, :failed, completion_date: 2.days.ago),
+        create(:outcome, :voided, completion_date: 3.days.ago),
+        create(:outcome, :passed, completion_date: 1.day.ago),
       ]
     end
 

@@ -503,7 +503,7 @@ RSpec.describe "API V2 applications endpoints", type: :request do
     context "with outcomes" do
       let(:declaration_args) { { application:, lead_provider: current_lead_provider, user: application.user } }
       let!(:completed) { create(:declaration, :completed, :payable, **declaration_args) }
-      let!(:outcome) { create(:participant_outcome, declaration: completed, state: "passed", completion_date: Date.new(2025, 6, 1)) }
+      let!(:outcome) { create(:outcome, declaration: completed, state: "passed", completion_date: Date.new(2025, 6, 1)) }
 
       it "links the provider's outcome" do
         list
@@ -531,7 +531,7 @@ RSpec.describe "API V2 applications endpoints", type: :request do
         previous = create(:lead_provider)
         previous_app = create(:application, lead_provider: previous)
         previous_declaration = create(:declaration, :completed, :payable, application: previous_app, lead_provider: previous, user: previous_app.user)
-        create(:participant_outcome, declaration: previous_declaration)
+        create(:outcome, declaration: previous_declaration)
         previous_app.change_provider!(to: current_lead_provider)
         list(params: { include: "outcome" })
         entry = json["data"].find { |a| a["id"] == previous_app.ecf_id }

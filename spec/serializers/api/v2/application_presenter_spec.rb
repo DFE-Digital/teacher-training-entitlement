@@ -75,7 +75,7 @@ RSpec.describe API::V2::ApplicationPresenter do
   end
 
   it "exposes the outcome handed to it" do
-    outcome = build(:participant_outcome)
+    outcome = build(:outcome)
 
     expect(described_class.new(application.current_application_lead_provider, outcome:).outcome_id).to eq(outcome.ecf_id)
   end

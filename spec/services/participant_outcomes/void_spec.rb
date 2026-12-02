@@ -10,16 +10,16 @@ RSpec.describe ParticipantOutcomes::Void, type: :model do
   describe "#void_outcome" do
     context "when completed declaration" do
       before do
-        create(:participant_outcome, :passed, declaration:)
+        create(:outcome, :passed, declaration:)
       end
 
-      it "creates new participant outcome record" do
-        expect(declaration.participant_outcomes.count).to be(1)
+      it "creates new outcome record" do
+        expect(declaration.outcomes.count).to be(1)
 
         service.void_outcome
 
-        expect(declaration.participant_outcomes.count).to be(2)
-        outcome = declaration.participant_outcomes.latest
+        expect(declaration.outcomes.count).to be(2)
+        outcome = declaration.outcomes.latest
         expect(outcome).to be_voided_state
         expect(outcome.completion_date).to eq(declaration.declaration_date)
       end
@@ -27,27 +27,27 @@ RSpec.describe ParticipantOutcomes::Void, type: :model do
 
     context "when outcome is already voided" do
       before do
-        create(:participant_outcome, :voided, declaration:)
+        create(:outcome, :voided, declaration:)
       end
 
-      it "does not create a new participant outcome record" do
-        expect(declaration.participant_outcomes.count).to be(1)
+      it "does not create a new outcome record" do
+        expect(declaration.outcomes.count).to be(1)
 
         service.void_outcome
 
-        expect(declaration.participant_outcomes.count).to be(1)
+        expect(declaration.outcomes.count).to be(1)
       end
     end
 
     context "when started declaration" do
       let(:declaration_type) { :started }
 
-      it "does not create participant outcome record" do
-        expect(declaration.participant_outcomes.count).to be(0)
+      it "does not create outcome record" do
+        expect(declaration.outcomes.count).to be(0)
 
         service.void_outcome
 
-        expect(declaration.participant_outcomes.count).to be(0)
+        expect(declaration.outcomes.count).to be(0)
       end
     end
   end

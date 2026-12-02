@@ -11,7 +11,7 @@ RSpec.describe Outcome, type: :model do
     end
   end
 
-  subject(:instance) { build(:participant_outcome, declaration:) }
+  subject(:instance) { build(:outcome, declaration:) }
 
   describe "enums" do
     it {

@@ -12,7 +12,7 @@ RSpec.describe "Outcome endpoints", type: :request do
       attrs.delete(:lead_provider)
     end
 
-    create(:participant_outcome, **attrs)
+    create(:outcome, **attrs)
   end
 
   describe "GET /api/v1/outcomes" do

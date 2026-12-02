@@ -17,7 +17,7 @@ RSpec.describe "Participant Outcomes endpoint", openapi_spec: "v1/swagger.yaml",
   end
   let(:declaration) { create(:declaration, :completed, application:) }
 
-  before { create(:participant_outcome, declaration:) }
+  before { create(:outcome, declaration:) }
 
   it_behaves_like "an API index endpoint documentation",
                   "/api/v1/outcomes",
