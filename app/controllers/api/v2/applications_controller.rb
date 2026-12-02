@@ -54,11 +54,12 @@ module API
       end
 
       def resume
-        course_cohorts = resumable_course_cohorts
-        return render_resume_error(I18n.t(:resume_invalid_term_or_year)) if course_cohorts.nil?
-        return render_resume_error(I18n.t(:resume_ambiguous_course_cohort)) if course_cohorts.size > 1
+        return render_resume_error(I18n.t(:resume_invalid_term_or_year)) unless valid_resume_term_and_year?
 
-        perform ::Applications::Resume.new(application: current_assignment.application, course_cohort: course_cohorts.first)
+        course_cohort = resumable_course_cohort
+        return render_resume_error(I18n.t(:resume_course_cohort_not_found)) if course_cohort.nil?
+
+        perform ::Applications::Resume.new(application: current_assignment.application, course_cohort:)
       end
 
     private
@@ -67,16 +68,20 @@ module API
         render_errors(status: :unprocessable_content, title: I18n.t(:unprocessable_content), details: detail)
       end
 
-      # nil when term or academic_year is missing or malformed.
-      def resumable_course_cohorts
-        term = resource_attributes[:term].to_s
-        year = resource_attributes[:academic_year].to_s
-        return unless CourseCohort::TERM_IDENTIFIERS.key?(term.to_sym) && year.match?(/\A\d{4}\z/)
+      def valid_resume_term_and_year?
+        CourseCohort::TERM_IDENTIFIERS.key?(resource_attributes[:term].to_s.to_sym) &&
+          resource_attributes[:academic_year].to_s.match?(/\A\d{4}\z/)
+      end
 
-        current_lead_provider.course_cohorts
-          .where(course_id: current_assignment.application.course.id, term_identifier: term, academic_year: year.to_i)
-          .distinct
-          .to_a
+      # (course, term, academic_year) is unique, so at most one course cohort matches.
+      def resumable_course_cohort
+        CourseCohort.find_by!(
+          course: current_assignment.application.course,
+          term_identifier: resource_attributes[:term].to_s,
+          academic_year: resource_attributes[:academic_year].to_s.to_i,
+        )
+      rescue ActiveRecord::RecordNotFound
+        nil
       end
 
       # Providers that were never assigned get a 404; former providers get a 403.

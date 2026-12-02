@@ -12,6 +12,7 @@ module Applications
     validate :incompatible_course
     validate :cohort_not_in_training
     validate :cohort_exists
+    validate :lead_provider_delivers_course_cohort
     validate :application_resumable
 
     def initialize(application:, course_cohort:, admin_user: nil)
@@ -68,8 +69,18 @@ module Applications
       add_error(:base, :cohort_missing)
     end
 
-    def add_error(group, key)
-      message = I18n.t("activemodel.errors.models.applications/resume.attributes.#{group}.#{key}")
+    def lead_provider_delivers_course_cohort
+      return if @course_cohort.nil?
+      return if @course_cohort.course_cohort_providers.exists?(lead_provider: @application.lead_provider)
+
+      add_error(:base, :lead_provider_not_delivering,
+                course: @course_cohort.course.name,
+                term: @course_cohort.term_identifier,
+                academic_year: @course_cohort.academic_year)
+    end
+
+    def add_error(group, key, **options)
+      message = I18n.t("activemodel.errors.models.applications/resume.attributes.#{group}.#{key}", **options)
       errors.add(group, message)
     end
   end

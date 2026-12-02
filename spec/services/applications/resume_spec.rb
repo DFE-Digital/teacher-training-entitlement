@@ -18,6 +18,12 @@ RSpec.describe Applications::Resume, type: :model do
   let(:target_course) { course }
   let(:target_cohort) { create(:cohort, :current) }
 
+  before do
+    next if target_course_cohort.course_cohort_providers.exists?(lead_provider: application.lead_provider)
+
+    create(:course_cohort_provider, course_cohort: target_course_cohort, lead_provider: application.lead_provider)
+  end
+
   describe "happy path" do
     it "updates application status" do
       expect { service.call }.to change(application, :status).from(Application::DEFERRED).to(Application::STARTED)
@@ -54,6 +60,23 @@ RSpec.describe Applications::Resume, type: :model do
       let(:target_course_cohort) { create(:course_cohort, course: target_course, cohort: target_cohort, training_starts_at: 1.day.from_now.to_date) }
 
       it { expect { service.call }.not_to change(application, :status) }
+    end
+
+    context "when course cohort has no provider entry for the application's lead provider" do
+      before do
+        target_course_cohort.course_cohort_providers.destroy_all
+        create(:course_cohort_provider, course_cohort: target_course_cohort, lead_provider: create(:lead_provider))
+      end
+
+      it { expect { service.call }.not_to change(application, :status) }
+
+      it "adds the lead provider error" do
+        service.call
+
+        expect(service.errors[:base]).to eq(
+          ["lead_provider not delivering #{target_course.name} for #{target_course_cohort.term_identifier} - #{target_course_cohort.academic_year}"],
+        )
+      end
     end
   end
 end
