@@ -22,18 +22,25 @@ module Registrations
       end
 
       configure_step :check_course,
-                     title: ->(wizard) { "You are checking funding eligibility for the #{wizard.course.name} NPD course" },
+                     title: lambda { |wizard|
+                       I18n.t(
+                         "registrations.journeys.send_inclusive_practice.steps.check_course.title",
+                         course_name: wizard.course.name,
+                       )
+                     },
                      requires_authentication: false,
                      back_link_url: "/registrations/course-selection/courses",
                      texts: [{
-                       text: ["If you want to check for a different course you can <a href=\"/registrations/course-selection/courses\">change your course</a>"],
+                       text: [I18n.t(
+                         "registrations.journeys.send_inclusive_practice.steps.check_course.text",
+                         courses_url: "/registrations/course-selection/courses",
+                       )],
                        text_class: "govuk-hint",
                      }]
 
       configure_step :check_answers,
-                     title: "Check your answers",
+                     title: I18n.t("registrations.journeys.send_inclusive_practice.steps.check_answers.title"),
                      requires_authentication: false,
-                     redirect_path: "/applications",
                      back_link_url: lambda { |wizard|
                        "/registrations/course-selection/courses" if wizard.state_store["self_funded"] == "true"
                      }
