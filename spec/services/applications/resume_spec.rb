@@ -50,6 +50,18 @@ RSpec.describe Applications::Resume, type: :model do
       end
     end
 
+    context "when course cohort is nil" do
+      subject(:service) { described_class.new(application:, course_cohort: nil) }
+
+      it { expect { service.call }.not_to change(application, :status) }
+
+      it "adds a single course cohort missing error" do
+        service.call
+
+        expect(service.errors[:base]).to eq(["No course cohort found for the given term and academic_year"])
+      end
+    end
+
     context "when course cohort has a different course than application" do
       let(:target_course) { create(:course, name: "other course") }
 
