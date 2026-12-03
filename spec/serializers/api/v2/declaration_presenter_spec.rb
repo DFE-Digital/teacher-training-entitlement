@@ -26,7 +26,11 @@ RSpec.describe API::V2::DeclarationPresenter do
       let(:new_provider) { create(:lead_provider) }
       let!(:transferred) { create(:declaration, :eligible, application:, lead_provider: new_provider, declaration_type: Milestone::COMPLETED) }
 
-      before { allow(Feature).to receive(:lp_transferred_declarations_visibility?).and_return(true) }
+      before do
+        application.application_lead_providers.update_all(current: false)
+        create(:application_lead_provider, :current, application:, lead_provider: new_provider)
+        allow(Feature).to receive(:lp_transferred_declarations_visibility?).and_return(true)
+      end
 
       it "presents declarations returned by Declarations::Query for the provider" do
         [lead_provider, new_provider].each do |provider|
