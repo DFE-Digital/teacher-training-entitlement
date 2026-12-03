@@ -1,12 +1,12 @@
-<h3 class="govuk-heading-xl">Funding eligiblility result</h3>
+<h3 class="govuk-heading-xl govuk-!-padding-bottom-4">Funding eligibility result</h3>
 <% result = wizard.state_store["funding_eligibility_result"] %>
 
 <% if [Registrations::FundingEligibilityConstants::NOT_IN_ENGLAND,
        Registrations::FundingEligibilityConstants::INELIGIBLE_SETTING].include?(result) %>
 <% eligibility_result_text = if result == Registrations::FundingEligibilityConstants::NOT_IN_ENGLAND
-                                 "You're not eligible because you're not in England"
+                                 "You're not eligible for scholarship funding for course as you do not work in England."
                                else
-                                 "You're not eligible for scholarship funding because you do not work in an eligible setting"
+                                 "You're not eligible for scholarship funding for the course as you do not work in one of the eligible settings, such as state-funded schools."
                                end %>
 <p class="govuk-body"><%= eligibility_result_text %>.</p>
 

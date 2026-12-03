@@ -16,6 +16,23 @@ class RegistrationsController < PublicPagesController
   end
 
   def update
+    searching_for_institution = current_step.is_a?(Registrations::Steps::Shared::ChooseInstitution) &&
+      current_step.institution_search.present? && current_step.step_answer.blank?
+    choosing_another_institution = current_step.is_a?(Registrations::Steps::Shared::ChooseInstitution) &&
+      current_step.step_answer == "other"
+
+    if searching_for_institution || choosing_another_institution
+      if current_step.institution_search.present? && current_step.institution_options.blank?
+        current_step.errors.add(
+          :institution_search,
+          "No schools with the name #{current_step.institution_search} were found, please try again",
+        )
+      end
+
+      current_step.step_answer = nil if current_step.step_answer == "other"
+      render :show, status: :unprocessable_entity and return
+    end
+
     unless wizard.save_current_step
       render :show and return
     end

@@ -1071,7 +1071,7 @@ en:
             required_answer_message: Choose a provider
           teacher_catchment:
             title: Do you work in England?
-            answer_display_name: Works in England?
+            answer_display_name: Workplace in England
             required_answer_message: Select 'Yes' if you work in England
           work_setting:
             title: Tell us where you work

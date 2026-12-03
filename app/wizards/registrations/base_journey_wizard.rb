@@ -133,6 +133,7 @@ module Registrations
     def permitted_params
       step_class = find_step(current_step_name)
       return step_class.permitted_params unless step_class <= Steps::Shared::Step
+      return %i[step_answer institution_search] if step_class <= Steps::Shared::ChooseInstitution
 
       [:step_answer]
     end

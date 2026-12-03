@@ -1,6 +1,7 @@
 class RegistrationWizardController < PublicPagesController
   include HtmlRequestsOnly
 
+  before_action :redirect_to_new_reception_registration_journey, only: %i[show update]
   before_action :registration_closed
   before_action :redirect_to_start_if_signed_out, except: :development_login
   before_action :set_wizard
@@ -67,6 +68,12 @@ class RegistrationWizardController < PublicPagesController
   end
 
 private
+
+  def redirect_to_new_reception_registration_journey
+    return unless Feature.new_reception_registration_journey?
+
+    redirect_to "/registrations/reception"
+  end
 
   def ensure_can_render_step
     return redirect_to root_path unless @form.requirements_met?
