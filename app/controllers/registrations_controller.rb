@@ -137,11 +137,17 @@ private
     @course_based_journey ||= course.present?
   end
 
-  WIZARD_COURSE_MAP = {
-    Course::TTE_EARLY_YEARS => Registrations::Journeys::CommonCourseWizard,
-    Course::SEND_INCLUSIVE_TEACHERS => Registrations::Journeys::CommonCourseWizard,
-    Course::SEND_INCLUSIVE_LEADERS => Registrations::Journeys::CommonCourseWizard,
-    "reception" => Registrations::Journeys::ExcellenceInReceptionWizard, # the old/live journey
-    "course-selection" => Registrations::Journeys::CourseSelectionWizard,
-  }.freeze
+  WIZARD_COURSE_MAP = if Rails.env.review? || Rails.env.development? || Rails.env.test?
+                        {
+                          Course::TTE_EARLY_YEARS => Registrations::Journeys::CommonCourseWizard,
+                          Course::SEND_INCLUSIVE_TEACHERS => Registrations::Journeys::CommonCourseWizard,
+                          Course::SEND_INCLUSIVE_LEADERS => Registrations::Journeys::CommonCourseWizard,
+                          "reception" => Registrations::Journeys::ExcellenceInReceptionWizard, # the old/live journey
+                          "course-selection" => Registrations::Journeys::CourseSelectionWizard,
+                        }.freeze
+                      else
+                        {
+                          "reception" => Registrations::Journeys::ExcellenceInReceptionWizard, # the old/live journey
+                        }.freeze
+                      end
 end
