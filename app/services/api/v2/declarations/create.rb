@@ -7,8 +7,7 @@ module API
       # (started, retained-1, retained-2 or completed).
       class Create
         include ActiveModel::Model
-
-        MAX_DELIVERY_PARTNERS = 2
+        include DeliveryPartnerList
 
         attr_reader :application, :type, :delivery_partners, :has_passed, :declaration
 
@@ -20,9 +19,12 @@ module API
         end
 
         def call
-          return invalid(I18n.t(:invalid_delivery_partners)) unless valid_delivery_partners?
-          return invalid(I18n.t(:duplicate_delivery_partners)) if delivery_partners.uniq.size != delivery_partners.size
-          return invalid(I18n.t(:invalid_has_passed)) unless valid_has_passed?
+          return false unless valid_delivery_partner_list?(delivery_partners)
+
+          unless valid_has_passed?
+            errors.add(:base, I18n.t(:invalid_has_passed))
+            return false
+          end
 
           service = ::Declarations::Create.new(
             application:,
@@ -43,22 +45,11 @@ module API
 
       private
 
-        def valid_delivery_partners?
-          delivery_partners.is_a?(Array) &&
-            delivery_partners.size <= MAX_DELIVERY_PARTNERS &&
-            delivery_partners.all?(String)
-        end
-
         # Completed declarations need a JSON boolean (or "true"/"false") result.
         def valid_has_passed?
           return true unless type == Milestone::COMPLETED
 
           [true, false, "true", "false"].include?(has_passed)
-        end
-
-        def invalid(message)
-          errors.add(:base, message)
-          false
         end
       end
     end

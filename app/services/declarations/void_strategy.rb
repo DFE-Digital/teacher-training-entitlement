@@ -1,10 +1,10 @@
 module Declarations
   class VoidStrategy
-    def self.for(declaration:)
+    def self.for(declaration:, reason: nil)
       if declaration.paid_state?
-        Clawback.new(declaration:)
+        Clawback.new(declaration:, reason:)
       else
-        Void.new(declaration:)
+        Void.new(declaration:, reason:)
       end
     end
   end

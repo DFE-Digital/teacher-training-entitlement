@@ -15,5 +15,12 @@ namespace :v2, defaults: { format: :json } do
        to: "application_declarations#create",
        constraints: { declaration_type: /started|retained-1|retained-2|completed/ }
 
+  resources :declarations, only: %i[index show] do
+    member do
+      put :void
+      put "change-delivery-partners", action: :change_delivery_partners
+    end
+  end
+
   match "*path", to: "errors#not_found", via: :all
 end

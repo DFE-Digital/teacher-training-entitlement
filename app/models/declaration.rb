@@ -95,6 +95,7 @@ class Declaration < ApplicationRecord
 
   enum :state_reason, {
     duplicate: "duplicate",
+    declaration_error: "declaration_error",
   }, suffix: true
 
   validates :declaration_date, :declaration_type, presence: true
@@ -141,7 +142,7 @@ class Declaration < ApplicationRecord
     self.value = nil
   end
 
-  def clawback!
+  def clawback!(state_reason: nil)
     self.clawback_declaration = ClawbackDeclaration.new(
       paid_declaration: self,
       application: application,
@@ -154,6 +155,7 @@ class Declaration < ApplicationRecord
       declaration_date: declaration_date,
       value: value ? value * -1 : nil,
       state: :awaiting_clawback,
+      state_reason:,
     )
     save!
   end

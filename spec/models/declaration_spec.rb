@@ -357,6 +357,7 @@ RSpec.describe Declaration, type: :model do
     it {
       expect(subject).to define_enum_for(:state_reason).with_values(
         duplicate: "duplicate",
+        declaration_error: "declaration_error",
       ).backed_by_column_of_type(:enum).with_suffix
     }
   end

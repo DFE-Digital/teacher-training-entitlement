@@ -95,6 +95,20 @@ RSpec.describe Declarations::Void, type: :model do
     end
   end
 
+  describe "reason" do
+    it "stores the reason on the voided declaration" do
+      described_class.new(declaration:, reason: "declaration_error").call
+
+      expect(declaration.reload.state_reason).to eq("declaration_error")
+    end
+
+    it "leaves state_reason blank without a reason" do
+      service.call
+
+      expect(declaration.reload.state_reason).to be_nil
+    end
+  end
+
   describe "Updating application status when voiding" do
     context "when voiding a started declaration" do
       let(:declaration_trait) { :started }

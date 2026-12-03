@@ -85,6 +85,22 @@ RSpec.describe Declarations::Clawback, type: :model do
     end
   end
 
+  describe "reason" do
+    let(:declaration_state) { :paid }
+
+    it "stores the reason on the clawback declaration only" do
+      described_class.new(declaration:, reason: "duplicate").call
+
+      expect([declaration.reload.state_reason, declaration.clawback_declaration.state_reason]).to eq([nil, "duplicate"])
+    end
+
+    it "leaves state_reason blank without a reason" do
+      service.call
+
+      expect(declaration.reload.clawback_declaration.state_reason).to be_nil
+    end
+  end
+
   describe "Updating application status" do
     context "when processing a started declaration" do
       let(:declaration_type) { :started }
