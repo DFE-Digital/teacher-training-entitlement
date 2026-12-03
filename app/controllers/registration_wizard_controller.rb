@@ -72,7 +72,7 @@ private
   def redirect_to_new_reception_registration_journey
     return unless Feature.new_reception_registration_journey?
 
-    redirect_to "/registrations/reception"
+    redirect_to step_registration_path("reception", "start")
   end
 
   def ensure_can_render_step
