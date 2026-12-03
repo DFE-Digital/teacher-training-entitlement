@@ -25,6 +25,7 @@ flowchart LR
     TA -->|Auth Request| OL[GOV.UK One Login]
     TA -->|Token Exchange| TTE
     TTE -->|PUT /v3/trn-request/activate| TRS[TRS API]
+    TRS -->|POST /webhooks/trs/messages<br/>trn_request.completed| TTE
 ```
 
 ## 3. OIDC configuration
@@ -95,28 +96,31 @@ runs on every sign-in and matches or creates a `User` record:
 **On match**: any existing user with a clashing email is either merged (if the
 clashing user has no TRN) or archived (email blurred, `archived_at` set).
 
-**If TRN is present** in the Teacher Auth response: the stored `refresh_token`
-is cleared — it is no longer needed. If TRN is absent: the `refresh_token` is
-stored for later use (§7, §8).
+**If TRN is present** in the Teacher Auth response: any open `TrnRequest` is
+completed and its `refresh_token` is cleared — it is no longer needed. If TRN
+is absent: a `TrnRequest` is opened (or its `refresh_token` refreshed) for
+later use (§7, §8).
 
 ## 7. Token refresh (users without TRN)
 
-Users who sign in without a TRN receive a `refresh_token`. The service keeps
-this token alive so it can later call TRS on their behalf.
+Users who sign in without a TRN receive a `refresh_token`, stored on a
+`TrnRequest` belonging to the user. The service keeps this token alive so it
+can later call TRS on their behalf.
 
 - **`TeacherAuth::RefreshToken`** (`app/services/teacher_auth/refresh_token.rb`):
   POSTs to `{TEACHER_AUTH_DOMAIN}/oauth2/token` with `grant_type=refresh_token`.
   Returns `{ access_token:, refresh_token: }` on success, `:invalid_token` if
   the grant has expired/been revoked, or `nil` on other errors.
 - **`RefreshUserTokenJob`** (`app/jobs/refresh_user_token_job.rb`): calls
-  `RefreshToken` for a single user. On `:invalid_token` it calls
-  `User#clear_auth_tokens!` (nulls `refresh_token` and `refresh_token_updated_at`).
+  `RefreshToken` for a `TrnRequest`. On `:invalid_token` it calls
+  `TrnRequest#clear_auth_tokens!` (nulls `refresh_token` and
+  `refresh_token_updated_at`).
 - **`Crons::EnqueueTokenRefreshesJob`** (`app/jobs/crons/enqueue_token_refreshes_job.rb`):
-  runs **hourly** (`0 * * * *`). Enqueues `RefreshUserTokenJob` for every user
-  matching `User.requiring_token_refresh`:
-  `trn IS NULL AND refresh_token IS NOT NULL AND refresh_token_updated_at < 1 day ago AND trn_requested_at IS NULL`.
+  runs **hourly** (`0 * * * *`). Enqueues `RefreshUserTokenJob` for every
+  request matching `TrnRequest.requiring_token_refresh`:
+  `completed_at IS NULL AND refresh_token IS NOT NULL AND refresh_token_updated_at < 1 day ago AND activation_requested_at IS NULL`.
 - **Storage**: `refresh_token` is encrypted at rest via Active Record encryption
-  (`encrypts :refresh_token` in the User model).
+  (`encrypts :refresh_token` in the `TrnRequest` model).
 
 ## 8. TRN activation
 
@@ -134,14 +138,44 @@ service activates a TRN via TRS.
 - **`RequestTrnJob`** (`app/jobs/request_trn_job.rb`): the orchestrator.
   1. Calls `TeacherAuth::RefreshToken` to get a fresh `access_token`.
   2. Calls `TeacherAuth::ActivateTrn` with it.
-  3. If TRN returned: stores it on `User`, clears `refresh_token`.
+  3. If TRN returned: stores it on `User`, completes the `TrnRequest`, and
+     clears its `refresh_token`.
   4. If TRN not returned (TRS may activate asynchronously): updates
-     `refresh_token` (rotated), sets `trn_requested_at`.
+     `refresh_token` (rotated), sets `activation_requested_at`.
   5. On `RefreshTokenError`: retries up to 5× with polynomial backoff.
 
+- **TRS `trn_request.completed` webhook**: when TRS completes an asynchronous
+  TRN request it pushes the TRN to `POST /webhooks/trs/messages`.
+  1. `Trs::WebhookSignature` verifies the [HTTP Message Signature](https://www.rfc-editor.org/rfc/rfc9421.html)
+     against the keys TRS publishes at `{TRS_API_URL}/webhook-jwks`
+     (fetched by `Trs::WebhookSigningKeys`, cached for an hour). It also
+     requires the signature to cover the `content-digest` header and checks
+     that digest against the body, and rejects signatures over 5 minutes old.
+     Unverified requests return `401`.
+  2. The message is stored as a `TrsWebhookMessage`, keyed on the CloudEvent
+     `ce-id`, so TRS redeliveries are acknowledged but not processed twice.
+  3. `ProcessTrsWebhookMessageJob` dispatches by `ce-type`.
+     `Trs::TrnRequestCompletedProcessor` finds the `TrnRequest` by
+     `trnRequest.oneLoginUserSubject` (`TrnRequest#one_login_subject`), locks
+     it, records `trnRequest.trn` on its user, and completes the request
+     (clearing its `refresh_token`). If sign-in has already completed the
+     request, the message is marked `processed` as a no-op. `ping` messages
+     (sent by TRS developers to test the endpoint) are marked processed. Other
+     types are marked ignored.
+  4. Failures (no matching `TrnRequest`, no TRN in the message, or a TRN
+     already held by another active user) are marked `failed` with a
+     `status_comment` and reported to Sentry, leaving both users unchanged.
+
+  The endpoint must be registered with TRS at API version **20260515 or
+  later**, the first version whose payload includes `oneLoginUserSubject`.
+  See the [TRS webhook docs](https://github.com/DFE-Digital/teaching-record-system/blob/main/docs/api-designs/webhooks.md).
+
 - **`Crons::EnqueueTrnActivationChecksJob`** (`app/jobs/crons/enqueue_trn_activation_checks_job.rb`):
-  runs **daily at 06:00** (`0 6 * * *`). Re-polls TRS for users who have
-  `trn_requested_at` set but TRN still blank (`User.needing_trn_activation_check`).
+  runs **daily at 06:00** (`0 6 * * *`). Re-polls TRS for pending requests that
+  have `activation_requested_at` set and a `refresh_token`
+  (`TrnRequest.needing_activation_check`).
+  This is a fallback for webhooks that don't arrive: TRS stops retrying a
+  failed delivery after about 3.5 days.
 
 ## 9. Sign-out flow
 
@@ -163,6 +197,7 @@ do not participate in OIDC logout).
 |----------------------------------------------------------|-------------------------------------------------------|
 | `lib/omniauth/strategies/teacher_auth.rb`                | OIDC strategy class (extends `OpenIDConnect`)         |
 | `app/controllers/omniauth_controller.rb`                 | OIDC callback handler                                 |
+| `app/models/trn_request.rb`                              | Pending/completed TRN request and encrypted token     |
 | `app/services/users/find_or_create_from_teacher_auth.rb` | User provisioning on sign-in                          |
 | `app/services/teacher_auth/refresh_token.rb`             | OIDC token refresh via `POST /oauth2/token`           |
 | `app/services/teacher_auth/activate_trn.rb`              | TRS TRN activation via `PUT /v3/trn-request/activate` |
@@ -170,6 +205,11 @@ do not participate in OIDC logout).
 | `app/jobs/refresh_user_token_job.rb`                     | Single-user token refresh job                         |
 | `app/jobs/crons/enqueue_token_refreshes_job.rb`          | Hourly cron to queue token refreshes                  |
 | `app/jobs/crons/enqueue_trn_activation_checks_job.rb`    | Daily 06:00 cron to re-poll TRS                       |
+| `app/controllers/webhooks/trs/messages_controller.rb`    | Receives TRS webhook messages                         |
+| `app/services/trs/webhook_signature.rb`                  | Verifies TRS webhook HTTP Message Signatures          |
+| `app/services/trs/webhook_signing_keys.rb`               | Fetches and caches TRS webhook signing keys (JWKS)    |
+| `app/jobs/process_trs_webhook_message_job.rb`            | Dispatches stored TRS webhook messages by type        |
+| `app/services/trs/trn_request_completed_processor.rb`    | Applies a `trn_request.completed` TRN to the user     |
 | `app/controllers/sessions_controller.rb`                 | Sign-out with OIDC `id_token_hint` logout             |
 | `config/initializers/teacher_auth.rb`                    | Reads env vars into `Rails.configuration.x`           |
 | `config/initializers/devise.rb`                          | OmniAuth strategy configuration                       |
