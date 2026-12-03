@@ -1,7 +1,7 @@
 module Registrations
   module Journeys
     module Shared
-      class SendFundingEligibilityJourneyWizard
+      class CommonFundingEligibilityJourneyWizard
         include BaseJourneyWizard::StepConfiguration
 
         def initialize(graph:, after:, before:)

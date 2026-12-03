@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, :with_default_school, type: :feature do
   include Helpers::JourneyAssertionHelper
   include Helpers::JourneyStepHelper
-  include Helpers::ExcellenceInReceptionPathHelper
+  include Helpers::ReceptionPathHelper
   include ApplicationHelper
 
   include_context "Stub Teacher Auth Responses"
