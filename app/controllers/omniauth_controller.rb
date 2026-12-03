@@ -78,16 +78,17 @@ private
   def after_sign_in_path_for(teacher)
     if request.env["omniauth.params"] &&
         request.env["omniauth.params"]["request_email_updates"] == "true"
-      return new_email_update_path
+      new_email_update_path
     end
 
     # Not ideal but probs OK for now.
-    if Rails.env.review?
-      step_registration_path(Registrations::Journeys::CourseSelectionWizard::JOURNEY_SLUG,
-                             Registrations::Journeys::CourseSelectionWizard::COURSES_STEP)
-    else
-      start_questionnaire_path(teacher)
-    end
+    # if Rails.env.review?
+    #  step_registration_path(Registrations::Journeys::CourseSelectionWizard::JOURNEY_SLUG,
+    #                         Registrations::Journeys::CourseSelectionWizard::COURSES_STEP)
+    # else
+    #  start_questionnaire_path(user)
+    # end
+    start_questionnaire_path(teacher)
   end
 
   def start_questionnaire_path(teacher)
