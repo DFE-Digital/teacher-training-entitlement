@@ -88,7 +88,11 @@ private
     # else
     #  start_questionnaire_path(user)
     # end
-    start_questionnaire_path(teacher)
+    if Feature.new_reception_registration_journey?
+      redirect_to step_registration_path("reception", "course-start-date")
+    else
+      start_questionnaire_path(teacher)
+    end
   end
 
   def start_questionnaire_path(teacher)
