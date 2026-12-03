@@ -286,10 +286,10 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
   scenario "changing schedule cohort" do
     future_cohort = create(:cohort, registration_starts_at: 3.years.from_now.to_date.beginning_of_month)
-    course_cohort = create(:course_cohort, cohort: Cohort.first)
-    create(:course_cohort, course: course_cohort.course, cohort: future_cohort)
-    create(:cohort, registration_starts_at: 2.years.from_now.to_date.beginning_of_month)
-    application = create(:application, course_cohort:)
+    other_course_cohort = create(:course_cohort, cohort: create(:cohort, registration_starts_at: 2.years.from_now.to_date.beginning_of_month))
+    create(:course_cohort, cohort: future_cohort)
+    application = create(:application, course_cohort: create(:course_cohort, cohort: Cohort.first))
+    create(:application, user: application.user, course_cohort: other_course_cohort)
 
     visit admin_application_path(application)
 
@@ -298,6 +298,9 @@ RSpec.feature "Listing and viewing applications", type: :feature do
     end
 
     expect(page).to have_css("h1", text: "Choose a cohort")
+
+    expect(page).to have_text("Options with an existing application are disabled")
+    expect(page).to have_css("input[value='#{other_course_cohort.id}'][disabled]")
 
     click_button "Continue"
     expect(page).to have_css(".govuk-error-message", text: "Choose a cohort")
