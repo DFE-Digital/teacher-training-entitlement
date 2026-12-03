@@ -288,7 +288,7 @@ RSpec.describe Declarations::Query do
 
   describe "statement and state filters" do
     let!(:eligible) { create(:declaration, :eligible) }
-    let!(:submitted) { create(:declaration, :submitted) }
+    let!(:submitted) { create(:declaration, :submitted, statement: create(:statement, :next_output_fee)) }
 
     it "filters by statement ecf_id" do
       expect(described_class.new(statement_id: eligible.statement.ecf_id).declarations.to_a).to eq([eligible])
