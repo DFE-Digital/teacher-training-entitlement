@@ -25,6 +25,7 @@ module Registrations
           graph.add_node :check_answers, Steps::Shared::CheckAnswers
 
           graph.root :start
+          graph.add_edge from: :start, to: :course_start_date
           graph.add_multiple_conditional_edges(
             from: :course_start_date,
             branches: [
@@ -71,6 +72,7 @@ module Registrations
 
       configure_step :start,
                      title: I18n.t("registrations.journeys.excellence_in_reception.steps.start.title"),
+                     requires_authentication: false,
                      partial_path: "/registrations/excellence_in_reception/start"
 
       configure_step :course_start_date,
@@ -101,10 +103,13 @@ module Registrations
                            value: "later",
                            name: I18n.t("registrations.journeys.excellence_in_reception.steps.course_start_date.answers.later"),
                          }]
-                     }
+                     },
+                     texts: [{
+                       text: ["When do you want to start a course?"],
+                       text_class: "govuk-heading-m govuk-!-padding-top-4",
+                     }]
 
       configure_step :cannot_register_yet,
-                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.cannot_register_yet.title"),
                      partial_path: "/registrations/excellence_in_reception/email_updates_signup"
 
       configure_step :choose_your_provider,

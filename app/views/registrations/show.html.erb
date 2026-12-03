@@ -2,6 +2,7 @@
 
 <div id="registrations">
   <% standalone_partial = current_step.is_a?(Registrations::Steps::Shared::HtmlPartial) %>
+  <% choose_institution = current_step.is_a?(Registrations::Steps::Shared::ChooseInstitution) %>
 
   <% unless standalone_partial %>
     <h3 class="govuk-heading-xl"><%= current_step.respond_to?(:title) ? current_step.title : current_step.class::TITLE %></h3>
@@ -28,7 +29,7 @@
     <% end %>
   <% end %>
 
-  <% if standalone_partial %>
+  <% if standalone_partial || choose_institution %>
     <%= render "registrations/#{current_step.partial_name}",
                form: nil,
                step: current_step,

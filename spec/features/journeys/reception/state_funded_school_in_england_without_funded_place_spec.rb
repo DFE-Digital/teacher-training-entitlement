@@ -29,6 +29,10 @@ RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, 
     continue_past_ineligible_funding
     choose_course_funding("My workplace is covering the cost")
     agree_to_share_provider_information
+
+    expect_page_to_have(path: registration_step_path("check-answers"))
+    expect(page).to have_text("Workplace in England")
+
     submit_check_answers
 
     application = Application.sole

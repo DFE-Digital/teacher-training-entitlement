@@ -9,6 +9,10 @@ module Registrations
       @wizard_step = wizard_step
     end
 
+    def journey_slug
+      wizard_step.wizard.journey_slug
+    end
+
     def course
       wizard_step.wizard.course
     end
@@ -68,7 +72,14 @@ module Registrations
 
     def step_answer_value(step_definition:, value:)
       saved_display_value(step_definition:, value:) ||
-        option_display_value(step_definition:, value:) || value
+        option_display_value(step_definition:, value:) ||
+        step_display_value(step_definition:, value:) || value
+    end
+
+    def step_display_value(step_definition:, value:)
+      return unless step_definition.respond_to?(:display_answer_value)
+
+      step_definition.display_answer_value(value:)
     end
 
     def saved_display_value(step_definition:, value:)
