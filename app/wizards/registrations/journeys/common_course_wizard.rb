@@ -1,12 +1,12 @@
 module Registrations
   module Journeys
-    class SendInclusivePracticeWizard < BaseJourneyWizard
+    class CommonCourseWizard < BaseJourneyWizard
       def steps_processor
         @steps_processor ||= DfE::Wizard::StepsProcessor::Graph.draw(self, predicate_caller: state_store) do |graph|
           graph.add_node :check_course, Steps::Shared::Plain
 
           add_shared_wizard(
-            Shared::SendFundingEligibilityJourneyWizard.new(
+            Shared::CommonFundingEligibilityJourneyWizard.new(
               graph:,
               after: :check_course,
               before: :check_answers,

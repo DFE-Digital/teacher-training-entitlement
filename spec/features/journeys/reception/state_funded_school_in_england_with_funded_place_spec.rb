@@ -1,23 +1,25 @@
 require "rails_helper"
 
-RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, type: :feature do
+RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, :with_default_school, type: :feature do
   include Helpers::JourneyAssertionHelper
-  include Helpers::ExcellenceInReceptionPathHelper
+  include Helpers::JourneyStepHelper
+  include Helpers::ReceptionPathHelper
   include ApplicationHelper
 
   include_context "Stub Teacher Auth Responses"
 
-  scenario "other setting in England without funded place" do
+  scenario "first path: state-funded school in England with funded place" do
     lead_provider = LeadProvider.first
+    institution = Institution.find_by!(institution_reference_number: "100000")
     course_cohort = reception_course_cohort
 
     start_registration
     choose_current_course_start_date
     choose_provider(lead_provider)
     choose_teacher_catchment("Yes")
-    choose_work_setting("Other")
-    continue_past_ineligible_funding
-    choose_course_funding("My course is being paid for in another way")
+    choose_work_setting("State-funded nursery, pre-school, school or academy trust")
+    choose_a_school(js: false, name: "open")
+    expect_page_to_have(path: registration_step_path("possible-funding"), click_continue: true)
     agree_to_share_provider_information
     submit_check_answers
 
@@ -26,23 +28,23 @@ RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, 
     aggregate_failures "application fields" do
       expect(application.course).to eq(Course.reception)
       expect(application.lead_provider).to eq(lead_provider)
-      expect(application.institution).to be_nil
+      expect(application.institution).to eq(institution)
       expect(application.user.email).to eq(user_email)
 
       expect(application).to have_attributes(
         funded_place: nil,
-        funding_choice: "another",
-        funding_eligibility: "ineligible_setting",
-        institution_id: nil,
+        funding_choice: nil,
+        funding_eligibility: "funded",
+        institution_id: institution.id, status: Application::PENDING
       )
 
       expect(application.registration_data).to match(
         "can_share_choices" => "1",
         "course_cohort_ecf_id" => course_cohort.ecf_id,
-        "funding" => "another",
+        "institution_id" => institution.id.to_s,
         "lead_provider_id" => lead_provider.id.to_s,
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
-        "work_setting" => Institution::OTHER,
+        "work_setting" => Institution::STATE_FUNDED_INSTITUTION,
       )
     end
   end

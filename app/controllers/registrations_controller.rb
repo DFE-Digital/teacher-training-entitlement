@@ -90,7 +90,7 @@ private
         current_user:,
       }
 
-      wizard_options.merge!(course: Course.find_by!(identifier: journey_slug)) unless journey_slug == COURSE_SELECTION_SLUG
+      wizard_options.merge!(course:) if course_based_journey?
 
       wizard_class.new(**wizard_options)
     end
@@ -112,11 +112,19 @@ private
     @journey_slug ||= params[:journey_slug]
   end
 
-  COURSE_SELECTION_SLUG = "course-selection".freeze
+  def course
+    @course ||= Course.where(identifier: journey_slug).first
+  end
+
+  def course_based_journey?
+    @course_based_journey ||= course.present?
+  end
+
   WIZARD_COURSE_MAP = {
-    Course::TTE_EARLY_YEARS => Registrations::Journeys::ExcellenceInReceptionWizard,
-    Course::SEND_INCLUSIVE_TEACHERS => Registrations::Journeys::SendInclusivePracticeWizard,
-    Course::SEND_INCLUSIVE_LEADERS => Registrations::Journeys::SendInclusivePracticeWizard,
-    COURSE_SELECTION_SLUG => Registrations::Journeys::CourseSelectionWizard,
+    Course::TTE_EARLY_YEARS => Registrations::Journeys::CommonCourseWizard,
+    Course::SEND_INCLUSIVE_TEACHERS => Registrations::Journeys::CommonCourseWizard,
+    Course::SEND_INCLUSIVE_LEADERS => Registrations::Journeys::CommonCourseWizard,
+    "reception" => Registrations::Journeys::ExcellenceInReceptionWizard, # the old/live journey
+    "course-selection" => Registrations::Journeys::CourseSelectionWizard,
   }.freeze
 end

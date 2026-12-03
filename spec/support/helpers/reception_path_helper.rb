@@ -1,13 +1,13 @@
 module Helpers
-  module ExcellenceInReceptionPathHelper
+  module ReceptionPathHelper
     def start_registration
       seed_reception_course_cohort_in_session
 
-      navigate_to_page(path: "/registrations/#{Course::TTE_EARLY_YEARS}/course-start-date", submit_form: false)
+      navigate_to_page(path: "/registrations/reception/course-start-date", submit_form: false)
     end
 
     def choose_current_course_start_date
-      expect_page_to_have(path: "/registrations/#{Course::TTE_EARLY_YEARS}/course-start-date", submit_form: true) do
+      expect_page_to_have(path: "/registrations/reception/course-start-date", submit_form: true) do
         page.choose(reception_course_cohort.cohort.name, visible: :all)
       end
     end
@@ -60,7 +60,7 @@ module Helpers
   private
 
     def registration_step_path(step_slug)
-      "/registrations/#{Course::TTE_EARLY_YEARS}/#{step_slug}"
+      "/registrations/reception/#{step_slug}"
     end
 
     def reception_course_cohort
