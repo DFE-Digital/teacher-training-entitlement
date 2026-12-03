@@ -145,3 +145,13 @@
   - created_at
   - key
   - updated_at
+  :trn_requests:
+  - id
+  - user_id
+  - one_login_subject
+  - refresh_token
+  - refresh_token_updated_at
+  - activation_requested_at
+  - completed_at
+  - created_at
+  - updated_at

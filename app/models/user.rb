@@ -27,6 +27,7 @@ class User < ApplicationRecord
   has_many :participant_id_changes, -> { order("created_at desc") }
   has_many :declarations, through: :applications
   has_many :outcomes, through: :declarations
+  has_one :trn_request, dependent: :destroy
 
   validates :full_name, presence: true
 

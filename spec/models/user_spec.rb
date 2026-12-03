@@ -7,6 +7,7 @@ RSpec.describe User do
     it { is_expected.to have_many(:applications).dependent(:destroy) }
     it { is_expected.to have_many(:participant_id_changes).order("created_at desc") }
     it { is_expected.to have_many(:declarations).through(:applications) }
+    it { is_expected.to have_one(:trn_request).dependent(:destroy) }
   end
 
   describe "paper_trail" do
