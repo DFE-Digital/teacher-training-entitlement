@@ -115,6 +115,12 @@ module API
           filter_by_teacher_trn(filters[:teacher_trn])
           filter_by_teacher_ecf_id(filters[:teacher_ecf_id])
           filter_by_email(filters[:email])
+          filter_by_application_ids(filters[:application_ids])
+        end
+
+        # Internal application ids, for callers that already hold the applications (e.g. declarations).
+        def filter_by_application_ids(ids)
+          rows.merge!(Application.where(id: ids)) if ids
         end
 
         def filter_by_course(identifiers)

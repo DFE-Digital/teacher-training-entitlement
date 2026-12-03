@@ -285,4 +285,21 @@ RSpec.describe Declarations::Query do
       expect { query.declaration }.to raise_error(ArgumentError, "id or ecf_id needed")
     end
   end
+
+  describe "statement and state filters" do
+    let!(:eligible) { create(:declaration, :eligible) }
+    let!(:submitted) { create(:declaration, :submitted) }
+
+    it "filters by statement ecf_id" do
+      expect(described_class.new(statement_id: eligible.statement.ecf_id).declarations.to_a).to eq([eligible])
+    end
+
+    it "filters by state" do
+      expect(described_class.new(state: %w[submitted]).declarations.to_a).to eq([submitted])
+    end
+
+    it "does not filter when ignored" do
+      expect(described_class.new.declarations).to contain_exactly(eligible, submitted)
+    end
+  end
 end

@@ -26,13 +26,10 @@ module API
     private
 
       def render_declaration(declaration)
-        application = ApplicationPresenter.new(current_assignment)
+        presenter = DeclarationPresenter.preload(declaration, lead_provider: current_lead_provider).first
 
         render_document(
-          DeclarationSerializer.new(
-            DeclarationPresenter.new(declaration, application:),
-            include: requested_includes,
-          ).serializable_hash,
+          DeclarationSerializer.new(presenter, include: requested_includes).serializable_hash,
           status: :created,
         )
       end

@@ -3,7 +3,25 @@ module API
     # Shapes a declaration for DeclarationSerializer. The application is presented
     # for the requesting provider, so it is supplied by the caller.
     class DeclarationPresenter
+      PRELOADS = %i[statement delivery_partner secondary_delivery_partner participant_outcomes].freeze
+      RELATED_PRELOADS = { clawback_declaration: PRELOADS, paid_declaration: PRELOADS }.freeze
+
       attr_reader :declaration, :application
+
+      # Presents declarations for the requesting provider with their associations (and the
+      # provider's view of each application, including its updated_at) loaded in bulk, so
+      # list endpoints issue a fixed number of queries.
+      def self.preload(declarations, lead_provider:)
+        declarations = Array(declarations)
+        ActiveRecord::Associations::Preloader.new(records: declarations, associations: [*PRELOADS, RELATED_PRELOADS]).call
+
+        application_ids = declarations.map(&:application_id).uniq
+        assignments = Applications::Query.new(lead_provider:, filters: { application_ids: }).scope.index_by(&:application_id)
+        outcomes = Applications::OutcomesQuery.new(lead_provider:, application_ids:).call
+        applications = assignments.transform_values { |assignment| ApplicationPresenter.new(assignment, outcome: outcomes[assignment.application_id]) }
+
+        declarations.map { |declaration| new(declaration, application: applications.fetch(declaration.application_id)) }
+      end
 
       delegate :declaration_type, :created_at, :updated_at, :statement, :delivery_partners, to: :declaration
 
