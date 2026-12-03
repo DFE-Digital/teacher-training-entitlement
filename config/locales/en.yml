@@ -1047,6 +1047,8 @@ en:
           "no": "No"
           other: Other
         steps:
+          start:
+            title: Start
           course_start_date:
             title: Course start
             answer_display_name: Course start

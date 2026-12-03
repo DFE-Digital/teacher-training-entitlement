@@ -2,12 +2,12 @@ require "rails_helper"
 
 RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, type: :feature do
   include Helpers::JourneyAssertionHelper
-  include Helpers::ExcellenceInReceptionPathHelper
+  include Helpers::ReceptionPathHelper
   include ApplicationHelper
 
   include_context "Stub Teacher Auth Responses"
 
-  scenario "private setting in England without funded place" do
+  scenario "other setting in England without funded place" do
     lead_provider = LeadProvider.first
     course_cohort = reception_course_cohort
 
@@ -15,9 +15,9 @@ RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, 
     choose_current_course_start_date
     choose_provider(lead_provider)
     choose_teacher_catchment("Yes")
-    choose_work_setting("Private nursery, pre-school or school")
+    choose_work_setting("Other")
     continue_past_ineligible_funding
-    choose_course_funding("I am paying")
+    choose_course_funding("My course is being paid for in another way")
     agree_to_share_provider_information
     submit_check_answers
 
@@ -31,7 +31,7 @@ RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, 
 
       expect(application).to have_attributes(
         funded_place: nil,
-        funding_choice: "self",
+        funding_choice: "another",
         funding_eligibility: "ineligible_setting",
         institution_id: nil,
       )
@@ -39,10 +39,10 @@ RSpec.feature "Registration wizard paths", :no_js, :with_default_lead_provider, 
       expect(application.registration_data).to match(
         "can_share_choices" => "1",
         "course_cohort_ecf_id" => course_cohort.ecf_id,
-        "funding" => "self",
+        "funding" => "another",
         "lead_provider_id" => lead_provider.id.to_s,
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
-        "work_setting" => Institution::PRIVATE_INSTITUTION,
+        "work_setting" => Institution::OTHER,
       )
     end
   end

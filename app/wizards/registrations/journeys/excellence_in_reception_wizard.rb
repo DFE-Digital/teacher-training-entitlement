@@ -1,8 +1,17 @@
 module Registrations
   module Journeys
     class ExcellenceInReceptionWizard < BaseJourneyWizard
+      def initialize(session:, current_step: nil, current_step_params: {}, current_user: nil)
+        super(session:, current_step:, current_step_params:, current_user:, course: Course.reception)
+      end
+
+      def journey_slug
+        "reception"
+      end
+
       def steps_processor
         @steps_processor ||= DfE::Wizard::StepsProcessor::Graph.draw(self, predicate_caller: state_store) do |graph|
+          graph.add_node :start, Steps::Shared::HtmlPartial
           graph.add_node :course_start_date, Steps::Shared::RadioButtons
           graph.add_node :cannot_register_yet, Steps::Shared::HtmlPartial
           graph.add_node :choose_your_provider, Steps::Shared::RadioButtons
@@ -15,11 +24,12 @@ module Registrations
           graph.add_node :share_provider, Steps::Shared::CheckBoxes
           graph.add_node :check_answers, Steps::Shared::CheckAnswers
 
-          graph.root :course_start_date
+          graph.root :start
           graph.add_multiple_conditional_edges(
             from: :course_start_date,
             branches: [
-              { when: -> { state_store["course_cohort_ecf_id"] == "later" }, then: :cannot_register_yet,
+              { when: -> { state_store["course_cohort_ecf_id"] == "later" },
+                then: :cannot_register_yet,
                 label: I18n.t("registrations.journeys.excellence_in_reception.graph_labels.start_later") },
             ],
             default: :choose_your_provider,
@@ -58,6 +68,10 @@ module Registrations
           graph.add_edge from: :share_provider, to: :check_answers
         end
       end
+
+      configure_step :start,
+                     title: I18n.t("registrations.journeys.excellence_in_reception.steps.start.title"),
+                     partial_path: "/registrations/excellence_in_reception/start"
 
       configure_step :course_start_date,
                      title: I18n.t("registrations.journeys.excellence_in_reception.steps.course_start_date.title"),

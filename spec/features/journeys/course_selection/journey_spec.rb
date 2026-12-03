@@ -17,7 +17,7 @@ RSpec.feature "Course selection registration", :no_js, :with_default_lead_provid
     start_registration
     choose_excellence_in_reception_course
 
-    expect(page).to have_current_path("/registrations/#{Course::TTE_EARLY_YEARS}/course-start-date", ignore_query: true)
+    expect(page).to have_current_path("/registrations/#{Course::TTE_EARLY_YEARS}/check-course", ignore_query: true)
   end
 
   scenario "Choosing Embedding inclusive practice course" do
