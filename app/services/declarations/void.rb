@@ -6,7 +6,8 @@ module Declarations
     include ActiveModel::Validations
     include Applications::Validations::StatusTransitionValidation
 
-    def initialize(declaration:)
+    def initialize(declaration:, reason: nil)
+      @reason = reason
       @declaration = declaration
       @application = declaration.application
     end
@@ -20,6 +21,7 @@ module Declarations
       return unless valid?
 
       ApplicationRecord.transaction do
+        @declaration.state_reason = @reason if @reason
         @declaration.mark_voided!
 
         ParticipantOutcomes::Void.new(declaration: @declaration).void_outcome

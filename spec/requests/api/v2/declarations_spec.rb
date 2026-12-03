@@ -263,6 +263,20 @@ RSpec.describe "API V2 declarations endpoints", type: :request do
       expect(json["included"].map { _1["id"] }).to eq([paid.reload.clawback_declaration.ecf_id])
     end
 
+    it "persists the reason on the voided declaration" do
+      void
+
+      expect(declaration.reload.state_reason).to eq("declaration_error")
+    end
+
+    it "persists the reason on the clawback and leaves the paid declaration unchanged" do
+      paid = create(:declaration, :paid, application: another_application, lead_provider: current_lead_provider)
+      void(paid.ecf_id, body: envelope(reason: "duplicate"))
+      paid.reload
+
+      expect([paid.state, paid.state_reason, paid.clawback_declaration.state_reason]).to eq(["paid", nil, "duplicate"])
+    end
+
     it "does not void twice" do
       void
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_152049) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -23,7 +23,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_152049) do
   create_enum "api_token_scopes", ["lead_provider", "webhook"]
   create_enum "application_statuses", ["pending", "accepted", "started", "rejected", "completed", "deferred", "withdrawn"]
   create_enum "course_group", ["npd", "reception", "send"]
-  create_enum "declaration_state_reasons", ["duplicate"]
+  create_enum "declaration_state_reasons", ["duplicate", "declaration_error"]
   create_enum "declaration_states", ["submitted", "eligible", "payable", "paid", "voided", "ineligible", "awaiting_clawback", "clawed_back"]
   create_enum "declaration_types", ["started", "retained-1", "retained-2", "completed"]
   create_enum "email_updates_statuses", ["npd_registration_open"]

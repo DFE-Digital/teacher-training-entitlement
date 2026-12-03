@@ -5,10 +5,9 @@ module API
       # so eligibility, rollback and finance rules are shared. The reason is required and
       # must be one of VOID_REASONS.
       #
-      # TODO: persist the reason as `declaration.state_reason` (on the clawback declaration
-      # for a paid declaration). The column exists but its Postgres enum
-      # (declaration_state_reasons) only allows "duplicate"; "declaration_error" needs a
-      # migration and an analytics-review of config/analytics.yml before it can be stored.
+      # The reason is persisted as `state_reason`: on the clawback declaration when the
+      # declaration was paid (the paid declaration is left unchanged), otherwise on the
+      # voided declaration itself.
       class Void
         include ActiveModel::Model
 
@@ -25,7 +24,7 @@ module API
           return invalid(I18n.t(:invalid_void_reason)) unless valid_reason?
           return invalid(I18n.t(:clawback_declaration_not_voidable)) if declaration.is_a?(ClawbackDeclaration)
 
-          service = ::Declarations::VoidStrategy.for(declaration:)
+          service = ::Declarations::VoidStrategy.for(declaration:, reason:)
           service.call
           errors.merge!(service.errors)
           errors.empty?
