@@ -107,6 +107,12 @@ RSpec.describe Application do
     end
 
     it {
+      expect(subject).to validate_uniqueness_of(:user_id)
+        .scoped_to(:course_cohort_id)
+        .with_message("/ Course Cohort already exists for user")
+    }
+
+    it {
       expect(subject).to validate_uniqueness_of(:ecf_id)
         .case_insensitive
         .with_message("ECF ID must be unique")
