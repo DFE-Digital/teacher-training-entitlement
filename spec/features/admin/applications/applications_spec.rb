@@ -299,7 +299,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
     expect(page).to have_css("h1", text: "Choose a cohort")
 
-    expect(page).to have_text("Options with an existing application are disabled")
+    expect(page).to have_text("Cohorts with an existing application are disabled")
     expect(page).to have_css("input[value='#{other_course_cohort.id}'][disabled]")
 
     click_button "Continue"

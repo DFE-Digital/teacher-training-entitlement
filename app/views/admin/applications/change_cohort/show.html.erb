@@ -21,7 +21,7 @@
 
       <%
         fieldset_options = { legend: { tag: "h1", size: "m" } }
-        fieldset_options[:hint] = { text: "Options with an existing application are disabled" } if @form.disabled_cohort_ids.any?
+        fieldset_options[:hint] = { text: "Cohorts with an existing application are disabled" } if @form.disabled_cohort_ids.any?
       %>
       <%= f.govuk_radio_buttons_fieldset :course_cohort_id, **fieldset_options do %>
         <% @form.course_cohort_options.each do |cohort| %>
