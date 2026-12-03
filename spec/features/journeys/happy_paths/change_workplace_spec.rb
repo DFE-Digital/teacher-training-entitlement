@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.feature "Change workplace", type: :feature do
   include Helpers::JourneyAssertionHelper
-  include Helpers::JourneyStepHelper
+  include Helpers::ReceptionPathHelper
 
   include_context "Stub Teacher Auth Responses"
 
@@ -12,18 +12,17 @@ RSpec.feature "Change workplace", type: :feature do
   before do
     page.set_rack_session(
       "user_id" => user.id,
-      "registration_store" => {
-        "works_in_school" => "yes",
+      "registrations" => {
+        "course_cohort_ecf_id" => reception_course_cohort.ecf_id,
         "institution_id" => school.institution.id.to_s,
-        "course_start_date" => "yes",
-        "teacher_catchment" => "england",
-        "work_setting" => "a_school",
+        "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
+        "work_setting" => Institution::STATE_FUNDED_INSTITUTION,
       },
     )
   end
 
   scenario "displays previously selected school when returning to choose-school page", :js do
-    visit "/registration/choose-school/change"
+    visit "/registrations/reception/choose-school"
 
     within(".npq-js-reveal") do
       input = find("input[type='text']", visible: true)
