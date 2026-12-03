@@ -2,13 +2,12 @@ require "rails_helper"
 
 RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_school, type: :feature do
   include Helpers::JourneyAssertionHelper
-  include Helpers::JourneyStepHelper
+  include Helpers::ReceptionPathHelper
   include ApplicationHelper
 
-  include_context "retrieve latest application data"
   include_context "Stub Teacher Auth Responses"
 
-  let(:course_cohort) { CourseCohort.registerable.first }
+  let(:course_cohort) { reception_course_cohort }
   let(:lead_provider) { course_cohort.course_cohort_providers.first.lead_provider }
 
   context "when JavaScript is enabled", :js do
@@ -20,60 +19,34 @@ RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_schoo
   end
 
   def run_scenario(js:)
-    seed_course_cohort_in_registration_store
-
-    navigate_to_page(path: "/", submit_form: false) do
-      expect(page).to have_text("Before you start")
-      page.click_button("Start now")
-    end
-
-    expect(page).not_to have_content("Before you start")
-
-    expect_page_to_have(path: "/registration/course-start-date", submit_form: true) do
-      expect(page).to have_text("When do you want to start a course?")
-
-      page.choose(course_cohort.cohort.name, visible: :all)
-    end
-
-    expect_page_to_have(path: "/registration/choose-your-provider", submit_form: true) do
-      expect(page).to have_text("Select your training provider")
-      page.choose(lead_provider.name, visible: :all)
-    end
-
-    expect_page_to_have(path: "/registration/teacher-catchment", submit_form: true) do
-      expect(page).to have_text("Do you work in England?")
-      page.choose("Yes", visible: :all)
-    end
-
-    expect_page_to_have(path: "/registration/work-setting", submit_form: true) do
-      page.choose("State-funded nursery, pre-school, school or academy trust", visible: :all)
-    end
+    start_registration
+    choose_current_course_start_date
+    choose_provider(lead_provider)
+    choose_teacher_catchment("Yes")
+    choose_work_setting("State-funded nursery, pre-school, school or academy trust")
 
     choose_a_school(js:, name: "open")
+    continue_past_ineligible_funding
+    agree_to_share_provider_information
 
-    expect_page_to_have(path: "/registration/possible-funding", submit_form: true) do
-      expect(page).to have_text("Funding")
+    expect_page_to_have(path: "/registrations/reception/check-answers") do
+      expected_answers = {
+        "Course start" => course_cohort.cohort.name,
+        "Course" => course_cohort.course.name,
+        "Provider" => lead_provider.name,
+        "Workplace" => "open manchester school – street 1, manchester",
+        "Work setting" => "State-funded nursery, pre-school, school or academy trust",
+        "Workplace in England" => "Yes",
+      }
+      answer_rows = page.all(".govuk-summary-list__row").to_h do |row|
+        [row.find(".govuk-summary-list__key").text, row.find(".govuk-summary-list__value").text]
+      end
+
+      expect(answer_rows).to include(expected_answers)
     end
 
-    expect_page_to_have(path: "/registration/share-provider", submit_form: true) do
-      expect(page).to have_text("Sharing your NPD information")
-      page.check("Yes, I agree to share my information", visible: :all)
-    end
-
-    expect_page_to_have(path: "/registration/check-answers", submit_button_text: "Submit", submit_form: true) do
-      expect_check_answers_page_to_have_answers(
-        {
-          "Course start" => course_cohort.cohort.name,
-          "Course" => course_cohort.course.name,
-          "Provider" => lead_provider.name,
-          "Workplace" => "open manchester school – street 1, manchester",
-          "Work setting" => "State-funded nursery, pre-school, school or academy trust",
-          "Workplace in England" => "Yes",
-        },
-      )
-    end
-
-    expect_applicant_reached_end_of_journey
+    page.click_button("Continue")
+    expect(page).to have_current_path(application_path(Application.sole.ecf_id))
 
     Teacher.last.tap do |expected_teacher|
       expect(expected_teacher.email).to eql("user@example.com")
@@ -99,21 +72,6 @@ RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_schoo
       end
     end
 
-    expect(retrieve_latest_application_teacher_data).to match(teacher_attributes_from_stubbed_callback_response.merge(
-                                                                "active_alert" => false,
-                                                                "archived_email" => nil,
-                                                                "archived_at" => nil,
-                                                                "ecf_id" => latest_application_teacher.ecf_id,
-                                                                "national_insurance_number" => nil,
-                                                                "notify_teacher_for_future_reg" => false,
-                                                                "preferred_name" => nil,
-                                                                "raw_tra_provider_data" => nil,
-                                                                "refresh_token" => nil,
-                                                                "refresh_token_updated_at" => nil,
-                                                                "trn_lookup_status" => nil,
-                                                                "trn_requested_at" => nil,
-                                                              ))
-
     deep_compare_application_data(
       "course_cohort_id" => course_cohort.id,
       "ecf_id" => latest_application.ecf_id,
@@ -128,12 +86,8 @@ RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_schoo
       "registration_data" => {
         "can_share_choices" => "1",
         "course_cohort_ecf_id" => course_cohort.ecf_id,
-        "course_start_date" => course_cohort.ecf_id,
-        "funding_amount" => nil,
         "institution_id" => Institution.find_by(institution_reference_number: "100000").id.to_s,
-        "institution_name" => js ? "" : "open",
         "lead_provider_id" => LeadProvider.first.id.to_s,
-        "submitted" => true,
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
         "work_setting" => "state_funded_institution",
       },

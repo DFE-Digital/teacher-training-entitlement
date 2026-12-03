@@ -1,33 +1,40 @@
 require "rails_helper"
 
-RSpec.feature "Sad journeys", :npq, type: :feature do
-  include Helpers::JourneyAssertionHelper
-  include Helpers::JourneyStepHelper
-  include ApplicationHelper
+RSpec.feature "Direct navigation within the reception journey", type: :feature do
+  include Helpers::ReceptionPathHelper
 
   include_context "Stub Teacher Auth Responses"
 
   before do
-    navigate_to_page(path: "/", submit_form: false) do
-      page.click_button("Start now")
-    end
+    course_cohort = reception_course_cohort
+    page.set_rack_session(
+      "registrations" => {
+        "course_cohort_ecf_id" => course_cohort.ecf_id,
+        "funding_eligibility_result" => Registrations::FundingEligibilityConstants::FUNDED,
+      },
+    )
   end
 
-  steps_that_require_course = %w[
-    check-answers
+  reception_steps = %w[
+    start
+    course-start-date
+    cannot-register-yet
     choose-your-provider
+    teacher-catchment
+    work-setting
+    choose-school
     possible-funding
+    ineligible-for-funding
+    funding-your-course
+    share-provider
+    check-answers
   ]
 
-  RegistrationWizard::VALID_REGISTRATION_STEPS
-    .map { |step| step.to_s.dasherize }.each do |step|
+  reception_steps.each do |step|
     scenario "Navigating directly to the #{step} page does not raise an error" do
-      visit "/registration/#{step}"
-      if steps_that_require_course.include?(step)
-        expect(page).to have_current_path("/registration/course-start-date")
-      else
-        expect(page).to have_current_path("/registration/#{step}")
-      end
+      visit "/registrations/reception/#{step}"
+
+      expect(page).to have_current_path("/registrations/reception/#{step}")
     end
   end
 end
