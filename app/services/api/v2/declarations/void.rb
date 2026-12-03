@@ -2,16 +2,21 @@ module API
   module V2
     module Declarations
       # Voids a declaration (clawing it back when already paid) through the V1 strategy,
-      # so eligibility, rollback and finance rules are shared. The optional reason is
-      # validated but not yet stored: there is no void reason catalogue.
+      # so eligibility, rollback and finance rules are shared. The reason is required and
+      # must be one of VOID_REASONS.
+      #
+      # TODO: persist the reason as `declaration.state_reason` (on the clawback declaration
+      # for a paid declaration). The column exists but its Postgres enum
+      # (declaration_state_reasons) only allows "duplicate"; "declaration_error" needs a
+      # migration and an analytics-review of config/analytics.yml before it can be stored.
       class Void
         include ActiveModel::Model
 
-        MAX_REASON_LENGTH = 500
+        VOID_REASONS = %w[declaration_error duplicate].freeze
 
         attr_reader :declaration, :reason
 
-        def initialize(declaration:, reason: nil)
+        def initialize(declaration:, reason:)
           @declaration = declaration
           @reason = reason
         end
@@ -29,7 +34,7 @@ module API
       private
 
         def valid_reason?
-          reason.nil? || (reason.is_a?(String) && reason.present? && reason.length <= MAX_REASON_LENGTH)
+          VOID_REASONS.include?(reason)
         end
 
         def invalid(message)

@@ -16,6 +16,11 @@ module API
         end
 
         def call
+          if declaration.is_a?(ClawbackDeclaration)
+            errors.add(:base, I18n.t(:clawback_declaration_partners_not_changeable))
+            return false
+          end
+
           return false unless valid_delivery_partner_list?(delivery_partners)
 
           service = ::Declarations::ChangeDeliveryPartner.new(

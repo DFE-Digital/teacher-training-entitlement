@@ -21,5 +21,24 @@ RSpec.describe API::V2::DeclarationPresenter do
 
       expect(presenter.application.assignment).to respond_to(:effective_updated_at)
     end
+
+    context "with a transferred declaration and the visibility flag on" do
+      let(:new_provider) { create(:lead_provider) }
+      let!(:transferred) { create(:declaration, :eligible, application:, lead_provider: new_provider, declaration_type: Milestone::COMPLETED) }
+
+      before { allow(Feature).to receive(:lp_transferred_declarations_visibility?).and_return(true) }
+
+      it "presents declarations returned by Declarations::Query for the provider" do
+        [lead_provider, new_provider].each do |provider|
+          declarations = Declarations::Query.new(lead_provider: provider, include_transferred_applications: true).declarations.to_a
+
+          expect(described_class.preload(declarations, lead_provider: provider).size).to eq(declarations.size)
+        end
+      end
+
+      it "raises KeyError for a declaration the provider has no assignment for" do
+        expect { described_class.preload([transferred], lead_provider: create(:lead_provider)) }.to raise_error(KeyError)
+      end
+    end
   end
 end

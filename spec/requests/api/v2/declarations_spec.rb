@@ -225,7 +225,7 @@ RSpec.describe "API V2 declarations endpoints", type: :request do
   end
 
   describe "PUT /api/v2/declarations/:id/void" do
-    def void(id = declaration.ecf_id, body: envelope(reason: "Submitted in error"), query: "")
+    def void(id = declaration.ecf_id, body: envelope(reason: "declaration_error"), query: "")
       api_put("/api/v2/declarations/#{id}/void#{query}", lead_provider: current_lead_provider, params: body)
     end
 
@@ -236,10 +236,24 @@ RSpec.describe "API V2 declarations endpoints", type: :request do
         .to eq([200, "voided", "voided", "accepted"])
     end
 
-    it "does not require a reason" do
+    %w[declaration_error duplicate].each do |reason|
+      it "accepts the #{reason} reason" do
+        void(body: envelope(reason:))
+
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    it "requires a reason without voiding" do
       void(body: envelope)
 
-      expect(response).to have_http_status(:ok)
+      expect([response.status, declaration.reload.state]).to eq([422, "eligible"])
+    end
+
+    it "rejects an unlisted reason without voiding" do
+      void(body: envelope(reason: "Submitted in error"))
+
+      expect([response.status, declaration.reload.state]).to eq([422, "eligible"])
     end
 
     it "uses the clawback strategy for a paid declaration and shows the reversal once" do
@@ -287,8 +301,7 @@ RSpec.describe "API V2 declarations endpoints", type: :request do
       paid = create(:declaration, :paid, application:, lead_provider: current_lead_provider, declaration_type: Milestone::COMPLETED)
       paid.clawback!
 
-      void(paid.clawback_declaration.ecf_id)
-
+      expect { void(paid.clawback_declaration.ecf_id) }.not_to(change { paid.reload.clawback_declaration.state })
       expect(response).to have_http_status(:unprocessable_content)
     end
 
@@ -297,7 +310,7 @@ RSpec.describe "API V2 declarations endpoints", type: :request do
 
       void
 
-      expect(response).to have_http_status(:ok)
+      expect([response.status, json.dig("data", "attributes", "status")]).to eq([200, "voided"])
     end
   end
 
@@ -313,6 +326,7 @@ RSpec.describe "API V2 declarations endpoints", type: :request do
       change_partners([primary.ecf_id, secondary.ecf_id], query: "?include=delivery_partners")
 
       expect(declaration.reload.delivery_partners).to eq([primary, secondary])
+      expect(json.dig("data", "relationships", "delivery_partners", "data").map { _1["id"] }).to eq([primary.ecf_id, secondary.ecf_id])
       expect(json["included"].map { _1["id"] }).to contain_exactly(primary.ecf_id, secondary.ecf_id)
     end
 
@@ -355,12 +369,23 @@ RSpec.describe "API V2 declarations endpoints", type: :request do
       expect([response.status, declaration.reload.delivery_partners]).to eq([422, original])
     end
 
-    it "rejects a partner whose partnership is archived" do
+    it "rejects a partner whose partnership is archived and changes nothing" do
+      original = declaration.delivery_partners
       primary.delivery_partnerships.each(&:archive!)
 
       change_partners([primary.ecf_id])
 
-      expect(response).to have_http_status(:unprocessable_content)
+      expect([response.status, declaration.reload.delivery_partners]).to eq([422, original])
+    end
+
+    it "rejects changing the partners of a clawback declaration" do
+      paid = create(:declaration, :paid, application:, lead_provider: current_lead_provider, declaration_type: Milestone::COMPLETED)
+      paid.clawback!
+      clawback = paid.clawback_declaration
+
+      change_partners([primary.ecf_id], clawback.ecf_id)
+
+      expect([response.status, clawback.reload.delivery_partners]).to eq([422, clawback.delivery_partners])
     end
 
     it "refuses another provider's declaration" do

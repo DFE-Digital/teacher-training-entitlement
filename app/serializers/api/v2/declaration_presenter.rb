@@ -20,6 +20,9 @@ module API
         outcomes = Applications::OutcomesQuery.new(lead_provider:, application_ids:).call
         applications = assignments.transform_values { |assignment| ApplicationPresenter.new(assignment, outcome: outcomes[assignment.application_id]) }
 
+        # Invariant: Declarations::Query only returns declarations the provider has an
+        # assignment for (including transferred ones), so the fetch cannot miss; a KeyError
+        # here signals a query/visibility bug and is deliberately not swallowed.
         declarations.map { |declaration| new(declaration, application: applications.fetch(declaration.application_id)) }
       end
 

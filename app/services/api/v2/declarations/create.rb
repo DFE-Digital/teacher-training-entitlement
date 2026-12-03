@@ -20,7 +20,11 @@ module API
 
         def call
           return false unless valid_delivery_partner_list?(delivery_partners)
-          return invalid(I18n.t(:invalid_has_passed)) unless valid_has_passed?
+
+          unless valid_has_passed?
+            errors.add(:base, I18n.t(:invalid_has_passed))
+            return false
+          end
 
           service = ::Declarations::Create.new(
             application:,
@@ -46,11 +50,6 @@ module API
           return true unless type == Milestone::COMPLETED
 
           [true, false, "true", "false"].include?(has_passed)
-        end
-
-        def invalid(message)
-          errors.add(:base, message)
-          false
         end
       end
     end
