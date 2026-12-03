@@ -3,38 +3,45 @@ class RequestTrnJob < ApplicationJob
 
   retry_on RefreshTokenError, wait: :polynomially_longer, attempts: 5
 
-  def perform(user)
-    return unless user.can_request_trn?
+  def perform(record)
+    # TODO: Remove User fallback after deploy once in-flight jobs have drained
+    trn_request = record.is_a?(User) ? record.trn_request : record
+    return unless trn_request&.can_request_trn?
 
     # Get fresh access token
-    tokens = TeacherAuth::RefreshToken.new(user.refresh_token).call
+    tokens = TeacherAuth::RefreshToken.new(trn_request.refresh_token).call
 
     if tokens == :invalid_token
-      user.clear_auth_tokens!
+      trn_request.clear_auth_tokens!
       return
     end
 
-    raise RefreshTokenError, "Failed to refresh token for user #{user.id}" unless tokens
+    raise RefreshTokenError, "Failed to refresh token for TRN request #{trn_request.id}" unless tokens
 
     # Request TRN activation
     result = TeacherAuth::ActivateTrn.new(tokens[:access_token]).call
 
-    # Update tokens regardless of activation result
-    user_attrs = {
-      refresh_token: tokens[:refresh_token],
-      refresh_token_updated_at: Time.current,
-      trn_requested_at: Time.current,
-    }
+    ApplicationRecord.transaction do
+      trn_request.lock!
+      return if trn_request.completed?
 
-    # If TRN returned immediately, update user and clear refresh token
-    if result && result[:trn].present?
-      user_attrs.merge!(
-        trn: result[:trn],
-        refresh_token: nil,
-        refresh_token_updated_at: nil,
-      )
+      activation_requested_at = trn_request.activation_requested_at || Time.current
+
+      if result && result[:trn].present?
+        trn_request.user.update!(trn: result[:trn])
+        trn_request.update!(
+          activation_requested_at:,
+          completed_at: Time.current,
+          refresh_token: nil,
+          refresh_token_updated_at: nil,
+        )
+      else
+        trn_request.update!(
+          refresh_token: tokens[:refresh_token],
+          refresh_token_updated_at: Time.current,
+          activation_requested_at:,
+        )
+      end
     end
-
-    user.update!(user_attrs)
   end
 end

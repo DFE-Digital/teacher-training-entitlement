@@ -30,7 +30,8 @@ RSpec.feature "User administration", type: :feature do
     end
 
     scenario "shows 'TRN Requested' when TRN has been requested" do
-      user.update!(trn: nil, trn_requested_at: 1.hour.ago)
+      user.update!(trn: nil)
+      create(:trn_request, user:, activation_requested_at: 1.hour.ago)
       visit admin_user_path(user)
 
       within(".govuk-summary-card", text: "Overview") do |summary_card|

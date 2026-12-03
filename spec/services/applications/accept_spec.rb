@@ -95,12 +95,23 @@ RSpec.describe Applications::Accept, type: :model do
     end
 
     context "when user has no TRN" do
-      let(:user) { create(:user, trn: nil, refresh_token: "token") }
+      let(:user) { create(:user, :with_one_login_id, trn: nil) }
+      let!(:trn_request) { create(:trn_request, user:) }
       let(:application) { create(:application, lead_provider:, course_cohort:, funding_eligibility: :funded, user:) }
       let(:funded_place) { true }
 
-      it "enqueues RequestTrnJob" do
-        expect { service.call }.to have_enqueued_job(RequestTrnJob).with(user)
+      it "enqueues RequestTrnJob with the user's TrnRequest" do
+        expect { service.call }.to have_enqueued_job(RequestTrnJob).with(trn_request)
+      end
+    end
+
+    context "when user has no TRN and no pending TrnRequest" do
+      let(:user) { create(:user, :with_one_login_id, trn: nil) }
+      let(:application) { create(:application, lead_provider:, course_cohort:, funding_eligibility: :funded, user:) }
+      let(:funded_place) { true }
+
+      it "does not enqueue RequestTrnJob" do
+        expect { service.call }.not_to have_enqueued_job(RequestTrnJob)
       end
     end
 

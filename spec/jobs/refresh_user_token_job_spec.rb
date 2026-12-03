@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe RefreshUserTokenJob, type: :job do
   describe "#perform" do
-    let(:user) { create(:user, trn: nil, refresh_token: "old-token", refresh_token_updated_at: 8.days.ago) }
+    let(:trn_request) { create(:trn_request, refresh_token: "old-token", refresh_token_updated_at: 8.days.ago) }
 
     context "when refresh is successful" do
       let(:refresh_service) { instance_double(TeacherAuth::RefreshToken) }
@@ -15,43 +15,48 @@ RSpec.describe RefreshUserTokenJob, type: :job do
         )
       end
 
-      it "updates the user's refresh_token" do
-        described_class.perform_now(user)
-        expect(user.reload.refresh_token).to eq("new-refresh-token")
+      it "updates the TrnRequest's refresh_token" do
+        described_class.perform_now(trn_request)
+        expect(trn_request.reload.refresh_token).to eq("new-refresh-token")
       end
 
       it "updates refresh_token_updated_at" do
         freeze_time do
-          described_class.perform_now(user)
-          expect(user.reload.refresh_token_updated_at).to eq(Time.current)
+          described_class.perform_now(trn_request)
+          expect(trn_request.reload.refresh_token_updated_at).to eq(Time.current)
         end
       end
-    end
 
-    context "when user has TRN" do
-      let(:user) { create(:user, trn: "1234567", refresh_token: "token") }
-
-      it "does nothing" do
-        expect(TeacherAuth::RefreshToken).not_to receive(:new)
-        described_class.perform_now(user)
+      it "accepts a User argument for already-queued jobs" do
+        described_class.perform_now(trn_request.user)
+        expect(trn_request.reload.refresh_token).to eq("new-refresh-token")
       end
     end
 
-    context "when user has no refresh_token" do
-      let(:user) { create(:user, trn: nil, refresh_token: nil) }
+    context "when the TRN request is already completed" do
+      let(:trn_request) { create(:trn_request, :completed, refresh_token: "token") }
 
       it "does nothing" do
         expect(TeacherAuth::RefreshToken).not_to receive(:new)
-        described_class.perform_now(user)
+        described_class.perform_now(trn_request)
       end
     end
 
-    context "when TRN was already requested" do
-      let(:user) { create(:user, trn: nil, refresh_token: "token", trn_requested_at: 1.hour.ago) }
+    context "when the TRN request has no refresh_token" do
+      let(:trn_request) { create(:trn_request, :without_refresh_token) }
 
       it "does nothing" do
         expect(TeacherAuth::RefreshToken).not_to receive(:new)
-        described_class.perform_now(user)
+        described_class.perform_now(trn_request)
+      end
+    end
+
+    context "when activation was already requested" do
+      let(:trn_request) { create(:trn_request, :activation_requested, refresh_token: "token") }
+
+      it "does nothing" do
+        expect(TeacherAuth::RefreshToken).not_to receive(:new)
+        described_class.perform_now(trn_request)
       end
     end
 
@@ -63,10 +68,10 @@ RSpec.describe RefreshUserTokenJob, type: :job do
         allow(refresh_service).to receive(:call).and_return(nil)
       end
 
-      it "does not update the user" do
+      it "does not update the TrnRequest" do
         expect {
-          described_class.perform_now(user)
-        }.not_to(change { user.reload.refresh_token })
+          described_class.perform_now(trn_request)
+        }.not_to(change { trn_request.reload.refresh_token })
       end
     end
 
@@ -78,9 +83,9 @@ RSpec.describe RefreshUserTokenJob, type: :job do
         allow(refresh_service).to receive(:call).and_return(:invalid_token)
       end
 
-      it "clears the user's auth tokens" do
-        expect(user).to receive(:clear_auth_tokens!)
-        described_class.perform_now(user)
+      it "clears the TrnRequest's auth tokens" do
+        described_class.perform_now(trn_request)
+        expect(trn_request.reload).to have_attributes(refresh_token: nil, refresh_token_updated_at: nil)
       end
     end
   end

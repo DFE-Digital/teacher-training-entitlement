@@ -83,6 +83,38 @@ RSpec.describe Users::MergeAndArchive do
           end
         end
       end
+
+      context "when the user to merge has a TrnRequest" do
+        let(:user_to_merge) { create(:user, :with_one_login_id, trn: nil) }
+        let!(:trn_request) { create(:trn_request, user: user_to_merge, one_login_subject: user_to_merge.one_login_id) }
+
+        context "when the user to keep has no TRN, no TrnRequest, and receives the One Login ID" do
+          subject { described_class.new(user_to_merge:, user_to_keep:, set_one_login_id: true).call(dry_run:) }
+
+          let(:user_to_keep) { create(:user, trn: nil, one_login_id: nil) }
+
+          it "moves the TrnRequest to the user to keep" do
+            subject
+            expect(trn_request.reload.user).to eq(user_to_keep)
+          end
+        end
+
+        context "when the user to keep has a different One Login ID" do
+          let(:user_to_keep) { create(:user, :with_one_login_id, trn: nil) }
+
+          it "destroys the merged user's TrnRequest" do
+            expect { subject }.to change(TrnRequest, :count).by(-1)
+            expect(TrnRequest.find_by(id: trn_request.id)).to be_nil
+          end
+        end
+
+        context "when the user to keep already has a TRN" do
+          it "destroys the merged user's TrnRequest" do
+            expect { subject }.to change(TrnRequest, :count).by(-1)
+            expect(TrnRequest.find_by(id: trn_request.id)).to be_nil
+          end
+        end
+      end
     end
 
     context "when dry run true" do

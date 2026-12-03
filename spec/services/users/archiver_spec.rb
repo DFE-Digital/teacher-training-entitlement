@@ -22,6 +22,15 @@ RSpec.describe Users::Archiver do
       expect(user).to be_archived
     end
 
+    context "when the user has a TrnRequest" do
+      let!(:trn_request) { create(:trn_request, user:, one_login_subject: user.one_login_id) }
+
+      it "destroys the TrnRequest so the One Login subject is freed" do
+        expect { subject.archive! }.to change(TrnRequest, :count).by(-1)
+        expect(TrnRequest.find_by(id: trn_request.id)).to be_nil
+      end
+    end
+
     context "when already archived" do
       let(:user) { create(:user, :archived) }
 

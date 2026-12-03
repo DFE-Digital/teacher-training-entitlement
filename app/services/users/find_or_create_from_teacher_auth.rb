@@ -19,7 +19,14 @@ module Users
 
       if user_matched_using_trn
         merge_and_archive_clashing_email_user(user_matched_using_trn)
-        user_matched_using_trn.update!(one_login_id:, provider: Omniauth::Strategies::TeacherAuth::NAME, email:, full_name:, feature_flag_id:)
+        update_user_and_sync_trn_request(
+          user_matched_using_trn,
+          one_login_id:,
+          provider: Omniauth::Strategies::TeacherAuth::NAME,
+          email:,
+          full_name:,
+          feature_flag_id:,
+        )
         merge_and_archive_other_users(user_matched_using_trn, matching_users[1..])
         return user_matched_using_trn
       end
@@ -28,12 +35,16 @@ module Users
 
       if user_matched_using_one_login_id
         merge_and_archive_clashing_email_user(user_matched_using_one_login_id)
-        user_matched_using_one_login_id.update!(user_attributes)
+        update_user_and_sync_trn_request(user_matched_using_one_login_id, user_attributes)
         return user_matched_using_one_login_id
       end
 
       merge_and_archive_clashing_email_user(nil)
-      create_user_with_provider_data
+      ApplicationRecord.transaction do
+        user = create_user_with_provider_data
+        sync_trn_request(user)
+        user
+      end
     end
 
   private
@@ -71,21 +82,64 @@ module Users
     end
 
     def user_attributes
-      attrs = { email:, trn:, full_name:, feature_flag_id: }
+      attrs = { email:, full_name:, feature_flag_id: }
+      attrs[:trn] = trn if trn.present?
+      attrs
+    end
 
+    def update_user_and_sync_trn_request(user, attrs)
+      ApplicationRecord.transaction do
+        if trn.present?
+          trn_request = find_open_trn_request(user)
+          trn_request&.lock!
+          user.update!(attrs)
+          trn_request&.complete!
+        else
+          user.trn_request&.lock!
+          user.update!(attrs)
+          open_or_refresh_trn_request(user)
+        end
+      end
+    end
+
+    def sync_trn_request(user)
       if trn.present?
-        attrs.merge!(
-          refresh_token: nil,
-          refresh_token_updated_at: nil,
-        )
+        trn_request = find_open_trn_request(user)
+        trn_request&.complete!
       else
-        attrs.merge!(
+        open_or_refresh_trn_request(user)
+      end
+    end
+
+    def find_open_trn_request(user)
+      TrnRequest.pending.find_by(one_login_subject: one_login_id) ||
+        user.trn_request&.then { |request| request if request.pending? }
+    end
+
+    def open_or_refresh_trn_request(user)
+      return if user.trn.present?
+
+      trn_request = user.trn_request
+      if trn_request
+        trn_request.with_lock do
+          return if trn_request.completed?
+
+          if refresh_token.present?
+            trn_request.update!(
+              refresh_token:,
+              refresh_token_updated_at: Time.current,
+            )
+          end
+        end
+      else
+        TrnRequest.joins(:user).where.not(users: { archived_at: nil }).find_by(one_login_subject: one_login_id)&.destroy!
+
+        user.create_trn_request!(
+          one_login_subject: one_login_id,
           refresh_token:,
-          refresh_token_updated_at: Time.current,
+          refresh_token_updated_at: (Time.current if refresh_token.present?),
         )
       end
-
-      attrs
     end
   end
 end
