@@ -47,10 +47,10 @@ RSpec.describe RegistrationWizardController do
         allow(Feature).to receive(:new_reception_registration_journey?).and_return(true)
       end
 
-      it "redirects old journey URLs to the new journey start" do
+      it "redirects old journey URLs to the new journey course-start-date step" do
         make_request
 
-        expect(response).to redirect_to("/registrations/reception")
+        expect(response).to redirect_to("/registrations/reception/course-start-date")
       end
     end
 
