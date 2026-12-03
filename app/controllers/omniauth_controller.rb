@@ -89,7 +89,7 @@ private
     #  start_questionnaire_path(user)
     # end
     if Feature.new_reception_registration_journey?
-      redirect_to step_registration_path("reception", "course-start-date")
+      step_registration_path("reception", "course-start-date")
     else
       start_questionnaire_path(user)
     end
