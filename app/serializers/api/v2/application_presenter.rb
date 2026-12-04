@@ -43,10 +43,13 @@ module API
         assignment.current? ? application.status : Application::REASSIGNED
       end
 
-      # The rejection reason, only while the presented status is rejected (so never for
-      # previous providers); other status reasons are not yet sourced.
+      # The rejection or deferral reason, only while the presented status matches (so never
+      # for previous providers); other status reasons are not yet sourced.
       def status_reason
-        application.reason_for_rejection if status == Application::REJECTED
+        case status
+        when Application::REJECTED then application.reason_for_rejection
+        when Application::DEFERRED then application.deferred_event&.reason
+        end
       end
 
       def course

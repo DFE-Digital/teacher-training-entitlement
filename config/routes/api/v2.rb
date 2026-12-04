@@ -3,6 +3,8 @@ namespace :v2, defaults: { format: :json } do
     member do
       put :accept
       put :reject
+      put :defer
+      put :resume
     end
   end
 
