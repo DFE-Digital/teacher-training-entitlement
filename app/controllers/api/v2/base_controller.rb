@@ -75,6 +75,34 @@ module API
       def filter_validation_error_response(exception)
         render_errors(status: :unprocessable_content, title: I18n.t(:unpermitted_parameters), details: exception.message)
       end
+
+      def perform(service)
+        if service.call
+          show
+        else
+          render_errors(
+            status: :unprocessable_content,
+            title: I18n.t(:unprocessable_content),
+            details: service.errors.messages.values.flatten.uniq,
+          )
+        end
+      end
+
+      # The attributes of the JSON:API application resource in the request body.
+      def resource_attributes
+        @resource_attributes ||= begin
+          data = params[:data]
+          raise_invalid_body(I18n.t(:invalid_request_data)) unless data.is_a?(ActionController::Parameters)
+          raise_invalid_body(I18n.t(:invalid_request_type)) unless data[:type] == self.class::REQUEST_TYPE
+          raise_invalid_body(I18n.t(:invalid_request_attributes)) unless data[:attributes].is_a?(ActionController::Parameters)
+
+          data[:attributes]
+        end
+      end
+
+      def raise_invalid_body(message)
+        raise ParameterError.new(message, parameter: "data")
+      end
     end
   end
 end

@@ -92,6 +92,7 @@ module API
             .preload(
               application: [
                 :user,
+                :rejected_event,
                 { course_cohort: { course: :milestones } },
                 { institution: :institutionable },
               ],
