@@ -1084,6 +1084,7 @@ en:
             answers:
               state_funded: State-funded nursery, pre-school, school or academy trust
               private: Private nursery, pre-school or school
+              other_divider: or
           choose_school:
             title: Select your workplace
             answer_display_name: Workplace

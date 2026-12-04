@@ -32,7 +32,7 @@ RSpec.feature "Registration wizard paths", :with_default_lead_provider, :with_de
       expect(application).to have_attributes(
         funded_place: nil,
         funding_choice: "trust",
-        funding_eligibility: "ineligible_setting",
+        funding_eligibility: "not_in_england",
         institution_id: nil,
       )
 
