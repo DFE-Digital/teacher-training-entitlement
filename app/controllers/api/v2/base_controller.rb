@@ -78,7 +78,7 @@ module API
 
       def perform(service)
         if service.call
-          show
+          block_given? ? yield : show
         else
           render_errors(
             status: :unprocessable_content,
@@ -88,12 +88,12 @@ module API
         end
       end
 
-      # The attributes of the JSON:API application resource in the request body.
+      # The attributes of the JSON:API resource in the request body.
       def resource_attributes
         @resource_attributes ||= begin
           data = params[:data]
           raise_invalid_body(I18n.t(:invalid_request_data)) unless data.is_a?(ActionController::Parameters)
-          raise_invalid_body(I18n.t(:invalid_request_type)) unless data[:type] == self.class::REQUEST_TYPE
+          raise_invalid_body(I18n.t(:invalid_request_type, type: self.class::REQUEST_TYPE)) unless data[:type] == self.class::REQUEST_TYPE
           raise_invalid_body(I18n.t(:invalid_request_attributes)) unless data[:attributes].is_a?(ActionController::Parameters)
 
           data[:attributes]

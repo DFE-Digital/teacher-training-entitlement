@@ -2,6 +2,7 @@ module API
   module V2
     class ApplicationsController < BaseController
       include Includes
+      include CurrentAssignment
       include Filters
       include Sorting
       include Pagination
@@ -84,24 +85,6 @@ module API
         return unless CourseCohort::TERM_IDENTIFIERS.key?(term.to_sym) && year.match?(/\A\d{4}\z/)
 
         CourseCohort.find_by(course: current_assignment.application.course, term_identifier: term, academic_year: year.to_i)
-      end
-
-      # Providers that were never assigned get a 404; former providers get a 403.
-      def ensure_current_provider
-        raise ForbiddenError unless current_assignment.current?
-      end
-
-      def current_assignment
-        @current_assignment ||= current_lead_provider
-          .application_lead_providers
-          .includes(
-            application: [:user,
-                          :institution,
-                          { course_cohort: %i[course cohort] }],
-          )
-          .where(application: { ecf_id: params[:id] })
-          .order(current: :desc, updated_at: :desc, id: :desc)
-          .first!
       end
 
       def funded_place
