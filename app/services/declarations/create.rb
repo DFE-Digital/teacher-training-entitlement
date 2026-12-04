@@ -20,7 +20,7 @@ module Declarations
     validate :declaration_valid
     validate :application_updateable
 
-    delegate :lead_provider, :course_cohort, :contract, to: :application
+    delegate :lead_provider, :course_cohort, to: :application
 
     attr_reader :application,
                 :declaration_type,
@@ -83,18 +83,6 @@ module Declarations
       @allowed_declaration_types ||= course_cohort.milestones.pluck(:declaration_type)
     end
 
-    def value
-      return unless application.funded_place # only funded application have a value
-
-      amount = nil
-      if milestone&.payment_percentage
-        amount = contract.teacher_funding * milestone.payment_percentage
-      end
-      # for uplift incentives
-      # amount += qualifying_uplfit_incentives.sum(&:value)
-      amount
-    end
-
   private
 
     def application_completed!
@@ -152,7 +140,7 @@ module Declarations
         application:,
         milestone:,
         statement:,
-        value:,
+        **Declarations::Value.new(application:, milestone:).attributes,
       }
       params.merge!(delivery_partner:) if delivery_partner_id
       params.merge!(secondary_delivery_partner:) if secondary_delivery_partner_id
