@@ -198,6 +198,20 @@ class Application < ApplicationRecord
     funding_eligibility unless eligible_for_funding?
   end
 
+  def funding_uplift_eligible?
+    eligible_for_funding? && uplift_percentage.present?
+  end
+
+  # uplift_eligible is locked when the application is created: the institution was one of the
+  # course uplift institutions. The percentage is saved on the generic contract year (no academic
+  # year) of the course and the current lead provider.
+  def uplift_percentage
+    return unless uplift_eligible?
+    return if course.nil? || lead_provider.nil?
+
+    course.contract_years.generic.find_by(lead_provider:)&.uplift_percentage
+  end
+
   def transition_status!(status, reason: nil, metadata: {}, **attributes)
     metadata.merge!(reason:) if reason.present?
     self.class.transaction do

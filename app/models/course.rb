@@ -39,6 +39,12 @@ class Course < ApplicationRecord
     uplift_institutions.any?
   end
 
+  def uplift_institution?(institution)
+    return false if institution.nil?
+
+    course_uplift_institutions.exists?(institution_id: institution.id)
+  end
+
   def rebranded_alternative_courses
     [self]
   end

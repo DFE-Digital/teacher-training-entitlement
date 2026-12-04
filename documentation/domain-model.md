@@ -46,6 +46,7 @@ erDiagram
     integer lead_provider_id
     datetime updated_at
     integer course_id
+    datetime archived_at
   }
   DeliveryPartnership }o--|| DeliveryPartner : belongs_to
   DeliveryPartnership }o--|| LeadProvider : belongs_to
@@ -182,6 +183,7 @@ erDiagram
     integer user_id
     date training_starts_at
     jsonb registration_data
+    boolean uplift_eligible
   }
   Application }o--|| User : belongs_to
   Application }o--|| CourseCohort : belongs_to

@@ -12,6 +12,7 @@ class HandleSubmissionForStore
         application_lead_providers: [ApplicationLeadProvider.new(current: true, lead_provider_id: store["lead_provider_id"], assigned_at: Time.zone.now)],
         institution:,
         funding_eligibility: funding_eligibility_service.funding_eligibility,
+        uplift_eligible: course.uplift_institution?(institution),
         funding_choice:,
         registration_data: store.except("generated_confirmation_code", "current_user", "current_user_id"),
         status: Application::PENDING,
