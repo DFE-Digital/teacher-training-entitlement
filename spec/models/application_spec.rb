@@ -467,20 +467,25 @@ RSpec.describe Application do
   end
 
   describe "#funding_uplift_eligible?" do
-    subject(:application) { create(:application, funding_eligibility:, institution:) }
+    subject(:application) { create(:application, funding_eligibility:, uplift_eligible:, institution:) }
 
     let(:funding_eligibility) { :funded }
+    let(:uplift_eligible) { true }
     let(:institution) { create(:institution) }
-    let(:uplift_institution) { institution }
     let(:contract_lead_provider) { application.lead_provider }
     let(:uplift_percentage) { 0.15 }
 
     before do
-      create(:course_uplift_institution, course: application.course, institution: uplift_institution)
       create(:contract_year, :generic, course: application.course, lead_provider: contract_lead_provider, uplift_percentage:)
     end
 
-    context "when funded, the institution is an uplift institution and the provider has an uplift percentage" do
+    context "when funded, uplift eligible and the provider has an uplift percentage" do
+      it { is_expected.to be_funding_uplift_eligible }
+    end
+
+    context "when the institution is not an uplift institution of the course any more" do
+      before { create(:course_uplift_institution, course: application.course) }
+
       it { is_expected.to be_funding_uplift_eligible }
     end
 
@@ -490,15 +495,10 @@ RSpec.describe Application do
       it { is_expected.not_to be_funding_uplift_eligible }
     end
 
-    context "when the institution is not an uplift institution of the course" do
-      let(:uplift_institution) { create(:institution) }
+    context "when not uplift eligible, even if the institution is an uplift institution now" do
+      let(:uplift_eligible) { false }
 
-      it { is_expected.not_to be_funding_uplift_eligible }
-    end
-
-    context "when the application has no institution" do
-      let(:institution) { nil }
-      let(:uplift_institution) { create(:institution) }
+      before { create(:course_uplift_institution, course: application.course, institution:) }
 
       it { is_expected.not_to be_funding_uplift_eligible }
     end
@@ -513,6 +513,39 @@ RSpec.describe Application do
       let(:contract_lead_provider) { create(:lead_provider) }
 
       it { is_expected.not_to be_funding_uplift_eligible }
+    end
+  end
+
+  describe "#uplift_percentage" do
+    subject(:application) { create(:application, uplift_eligible:) }
+
+    let(:uplift_eligible) { true }
+
+    before do
+      create(:contract_year, :generic, course: application.course, lead_provider: application.lead_provider, uplift_percentage: 0.15)
+    end
+
+    it "is the uplift percentage of the current lead provider" do
+      expect(application.uplift_percentage).to eq(0.15)
+    end
+
+    context "when not uplift eligible" do
+      let(:uplift_eligible) { false }
+
+      it { expect(application.uplift_percentage).to be_nil }
+    end
+
+    context "when the lead provider changes" do
+      let(:new_lead_provider) { create(:lead_provider) }
+
+      before do
+        create(:contract_year, :generic, course: application.course, lead_provider: new_lead_provider, uplift_percentage: 0.2)
+        application.change_provider!(to: new_lead_provider)
+      end
+
+      it "is the uplift percentage of the new lead provider" do
+        expect(application.reload.uplift_percentage).to eq(0.2)
+      end
     end
   end
 end

@@ -146,10 +146,9 @@ RSpec.feature "Listing and viewing applications", type: :feature do
   scenario "viewing the uplift incentive for a course with uplift details" do
     uplift_application, other_application = applications_in_order.first(2)
     [uplift_application, other_application].each { |application| application.update!(funding_eligibility: "funded") }
-    course = uplift_application.course
+    uplift_application.update!(uplift_eligible: true)
 
-    create(:course_uplift_institution, course:, institution: uplift_application.institution)
-    create(:contract_year, :generic, course:, lead_provider: uplift_application.lead_provider, uplift_percentage: 0.15)
+    create(:contract_year, :generic, course: uplift_application.course, lead_provider: uplift_application.lead_provider, uplift_percentage: 0.15)
 
     visit(admin_application_path(uplift_application))
 
