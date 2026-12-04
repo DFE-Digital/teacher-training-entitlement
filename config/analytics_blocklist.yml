@@ -145,3 +145,25 @@
   - created_at
   - key
   - updated_at
+  :trs_webhook_messages:
+  - id
+  - message_id
+  - message_type
+  - message_source
+  - sent_at
+  - message
+  - status
+  - status_comment
+  - processed_at
+  - created_at
+  - updated_at
+  :trn_requests:
+  - id
+  - user_id
+  - one_login_subject
+  - refresh_token
+  - refresh_token_updated_at
+  - activation_requested_at
+  - completed_at
+  - created_at
+  - updated_at

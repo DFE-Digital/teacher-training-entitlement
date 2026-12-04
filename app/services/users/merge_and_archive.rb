@@ -15,6 +15,7 @@ module Users
       logger.info "Dry Run" if dry_run
 
       ApplicationRecord.transaction do
+        move_trn_request(from_user: user_to_merge, to_user: user_to_keep)
         move_applications(from_user: user_to_merge, to_user: user_to_keep)
         move_participant_id_changes(from_user: user_to_merge, to_user: user_to_keep)
         user_to_keep.participant_id_changes.find_or_create_by!(from_participant_id: user_to_merge.ecf_id, to_participant_id: user_to_keep.ecf_id)
@@ -45,6 +46,21 @@ module Users
       if from_user.participant_id_changes.any?
         logger.info("Moving participant ID changes IDs=#{from_user.participant_id_changes.pluck(:id)} from user ID=#{from_user.id} to user ID=#{to_user.id}")
         from_user.participant_id_changes.update!(user: to_user)
+      end
+    end
+
+    def move_trn_request(from_user:, to_user:)
+      trn_request = from_user.trn_request
+      return unless trn_request
+
+      retained_one_login_id = to_user.one_login_id.presence || (from_user.one_login_id if set_one_login_id)
+
+      if to_user.trn.blank? && to_user.trn_request.nil? && trn_request.one_login_subject == retained_one_login_id
+        logger.info("Moving TRN request ID=#{trn_request.id} from user ID=#{from_user.id} to user ID=#{to_user.id}")
+        trn_request.update!(user: to_user)
+      else
+        logger.info("Destroying TRN request ID=#{trn_request.id} from user ID=#{from_user.id}")
+        trn_request.destroy!
       end
     end
   end

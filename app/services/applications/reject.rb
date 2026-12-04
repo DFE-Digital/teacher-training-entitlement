@@ -69,7 +69,7 @@ module Applications
       return if user.trn.present?
       return if user.applications.pending_status.where.not(id: application.id).exists?
 
-      user.update!(refresh_token: nil, refresh_token_updated_at: nil)
+      user.trn_request&.clear_auth_tokens!
     end
   end
 end

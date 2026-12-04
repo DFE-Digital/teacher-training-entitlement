@@ -17,7 +17,13 @@ module Participants
     def change_trn
       return false if invalid?
 
-      user.update(trn:, trn_lookup_status: nil) # rubocop:disable Rails/SaveBang - return value is used by caller
+      ApplicationRecord.transaction do
+        user.trn_request&.lock!
+        return false unless user.update(trn:, trn_lookup_status: nil)
+
+        user.trn_request&.complete!
+        true
+      end
     end
 
   private

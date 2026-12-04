@@ -7,6 +7,7 @@ RSpec.describe User do
     it { is_expected.to have_many(:applications).dependent(:destroy) }
     it { is_expected.to have_many(:participant_id_changes).order("created_at desc") }
     it { is_expected.to have_many(:declarations).through(:applications) }
+    it { is_expected.to have_one(:trn_request).dependent(:destroy) }
   end
 
   describe "paper_trail" do
@@ -260,115 +261,6 @@ RSpec.describe User do
 
     it "downcases email during saving" do
       expect(user.reload.email).to eq("foo@example.com")
-    end
-  end
-
-  describe "#requires_token_refresh?" do
-    subject { user.requires_token_refresh? }
-
-    context "when user has no TRN, has refresh token, and no trn_requested_at" do
-      let(:user) { create(:user, trn: nil, refresh_token: "token", trn_requested_at: nil) }
-
-      it { is_expected.to be true }
-    end
-
-    context "when user has TRN" do
-      let(:user) { create(:user, trn: "1234567", refresh_token: "token", trn_requested_at: nil) }
-
-      it { is_expected.to be false }
-    end
-
-    context "when user has no refresh token" do
-      let(:user) { create(:user, trn: nil, refresh_token: nil, trn_requested_at: nil) }
-
-      it { is_expected.to be false }
-    end
-
-    context "when user has trn_requested_at set" do
-      let(:user) { create(:user, trn: nil, refresh_token: "token", trn_requested_at: 1.hour.ago) }
-
-      it { is_expected.to be false }
-    end
-  end
-
-  describe ".requiring_token_refresh" do
-    subject { described_class.requiring_token_refresh }
-
-    let!(:user_needing_refresh) { create(:user, trn: nil, refresh_token: "token", refresh_token_updated_at: 2.days.ago) }
-
-    it "includes users without TRN, with refresh token, and stale refresh" do
-      expect(subject).to include(user_needing_refresh)
-    end
-
-    it "excludes users with TRN" do
-      user_with_trn = create(:user, trn: "1234567", refresh_token: "token", refresh_token_updated_at: 2.days.ago)
-      expect(subject).not_to include(user_with_trn)
-    end
-
-    it "excludes users without refresh token" do
-      user_no_token = create(:user, trn: nil, refresh_token: nil)
-      expect(subject).not_to include(user_no_token)
-    end
-
-    it "excludes users with recent refresh" do
-      user_recent_refresh = create(:user, trn: nil, refresh_token: "token", refresh_token_updated_at: 1.hour.ago)
-      expect(subject).not_to include(user_recent_refresh)
-    end
-
-    it "excludes users with TRN already requested" do
-      user_trn_requested = create(:user, trn: nil, refresh_token: "token", refresh_token_updated_at: 2.days.ago, trn_requested_at: 1.hour.ago)
-      expect(subject).not_to include(user_trn_requested)
-    end
-  end
-
-  describe ".needing_trn_activation_check" do
-    subject { described_class.needing_trn_activation_check }
-
-    let!(:user_needing_check) { create(:user, trn: nil, refresh_token: "token", trn_requested_at: 1.day.ago) }
-
-    it "includes users without TRN, with refresh token, and with trn_requested_at set" do
-      expect(subject).to include(user_needing_check)
-    end
-
-    it "excludes users with TRN" do
-      user_with_trn = create(:user, trn: "1234567", refresh_token: "token", trn_requested_at: 1.day.ago)
-      expect(subject).not_to include(user_with_trn)
-    end
-
-    it "excludes users without refresh token" do
-      user_no_token = create(:user, trn: nil, refresh_token: nil, trn_requested_at: 1.day.ago)
-      expect(subject).not_to include(user_no_token)
-    end
-
-    it "excludes users without trn_requested_at" do
-      user_not_requested = create(:user, trn: nil, refresh_token: "token", trn_requested_at: nil)
-      expect(subject).not_to include(user_not_requested)
-    end
-  end
-
-  describe "#can_request_trn?" do
-    it "returns true when user has no TRN and has refresh token" do
-      user = build(:user, trn: nil, refresh_token: "token")
-      expect(user.can_request_trn?).to be true
-    end
-
-    it "returns false when user has TRN" do
-      user = build(:user, trn: "1234567", refresh_token: "token")
-      expect(user.can_request_trn?).to be false
-    end
-
-    it "returns false when user has no refresh token" do
-      user = build(:user, trn: nil, refresh_token: nil)
-      expect(user.can_request_trn?).to be false
-    end
-  end
-
-  describe "#clear_auth_tokens!" do
-    let(:user) { create(:user, refresh_token: "token", refresh_token_updated_at: 1.day.ago) }
-
-    it "clears refresh_token and refresh_token_updated_at" do
-      user.clear_auth_tokens!
-      expect(user.reload).to have_attributes(refresh_token: nil, refresh_token_updated_at: nil)
     end
   end
 end
