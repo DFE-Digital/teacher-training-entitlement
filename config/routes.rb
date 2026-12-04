@@ -27,8 +27,6 @@ Rails.application.routes.draw do
     end
   end
 
-  root "registration_wizard#show", step: "start"
-
   get "/registration/:step", to: "registration_wizard#show", as: "registration_wizard_show"
   get "/registration/:step/change", to: "registration_wizard#show", as: "registration_wizard_show_change", changing_answer: "1"
   patch "/registration/:step", to: "registration_wizard#update", as: "registration_wizard_update"
@@ -81,4 +79,27 @@ Rails.application.routes.draw do
   get "/500", to: "errors#internal_server_error", via: :all
 
   get "/development_login", to: "registration_wizard#development_login"
+
+  resources :registrations, param: :journey_slug, only: [] do
+    member do
+      get "development_login", to: "registrations#development_login"
+      get "", to: "registrations#show", as: :root
+      get ":step_slug", to: "registrations#show", as: :step
+      patch ":step_slug", to: "registrations#update"
+      put ":step_slug", to: "registrations#update"
+    end
+  end
+
+  root "registration_wizard#show", step: "start"
+  # if Rails.env.review? || Rails.env.development?
+  #   root to: redirect(
+  #     [
+  #       "/registrations",
+  #       Registrations::Journeys::CourseSelectionWizard::JOURNEY_SLUG,
+  #       "start",
+  #     ].join("/"),
+  #   )
+  # else
+  #   root "registration_wizard#show", step: "start"
+  # end
 end

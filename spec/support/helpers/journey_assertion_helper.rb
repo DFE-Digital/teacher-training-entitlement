@@ -15,7 +15,13 @@ module Helpers
       block.call if block_given?
 
       page.click_button(submit_button_text, visible: :visible) if submit_form
-      page.click_link("Continue", visible: :visible) if click_continue
+      if click_continue
+        if page.has_button?("Continue", visible: :visible)
+          page.click_button("Continue", visible: :visible)
+        else
+          page.click_link("Continue", visible: :visible)
+        end
+      end
     end
 
     def expect_check_answers_page_to_have_answers(values)
