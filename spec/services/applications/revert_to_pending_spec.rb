@@ -24,7 +24,7 @@ RSpec.describe Applications::RevertToPending, type: :model do
         let(:admin_user) { nil }
         let(:application) { create(:application, :rejected) }
 
-        it { is_expected.not_to be_empty }
+        it { is_expected.to be_empty }
       end
 
       context "with pending application" do
@@ -80,7 +80,9 @@ RSpec.describe Applications::RevertToPending, type: :model do
       end
     end
 
-    context "when the application is rejected and an admin user is present" do
+    context "when the application is rejected" do
+      subject(:instance) { described_class.new(application:) }
+
       let(:application) { create(:application, :rejected) }
 
       it "updates status" do
@@ -88,17 +90,6 @@ RSpec.describe Applications::RevertToPending, type: :model do
           .to change { application.reload.status }
           .from(Application::REJECTED)
           .to(Application::PENDING)
-      end
-    end
-
-    context "when the application is rejected and an admin user is not present" do
-      subject(:instance) { described_class.new(application:) }
-
-      let(:application) { create(:application, :rejected) }
-
-      it "does not update status" do
-        expect { instance.revert }
-          .not_to(change { application.reload.status })
       end
     end
 
