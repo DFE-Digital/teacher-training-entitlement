@@ -24,10 +24,14 @@
         fieldset_options[:hint] = { text: "Cohorts with an existing application are disabled" } if @form.disabled_cohort_ids.any?
       %>
       <%= f.govuk_radio_buttons_fieldset :course_cohort_id, **fieldset_options do %>
+        <% link_errors = true %>
         <% @form.course_cohort_options.each do |cohort| %>
+          <% disabled = @form.disabled_cohort_ids.include?(cohort.id) %>
           <%= f.govuk_radio_button :course_cohort_id, cohort.id,
                                  label: { text: cohort.name },
-                                 disabled: @form.disabled_cohort_ids.include?(cohort.id) %>
+                                 disabled:,
+                                 link_errors: link_errors && !disabled %>
+          <% link_errors = false unless disabled %>
         <% end %>
       <% end %>
 

@@ -304,6 +304,9 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
     click_button "Continue"
     expect(page).to have_css(".govuk-error-message", text: "Choose a cohort")
+    first_enabled_radio = find("input[name='form[course_cohort_id]']:not([disabled])", visible: :all)
+    error_link = find(".govuk-error-summary a", text: "Choose a cohort")
+    expect(error_link[:href]).to eq("##{first_enabled_radio[:id]}")
 
     choose future_cohort.name, visible: :all
     click_button "Continue"
