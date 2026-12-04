@@ -14,6 +14,7 @@
             row.with_cell(header: true, text: "Name")
             row.with_cell(header: true, text: "Email")
             row.with_cell(header: true, text: "")
+            row.with_cell(header: true, text: "Last signed in")
             row.with_cell(header: true, text: "")
             row.with_cell(header: true, text: "")
           end
@@ -25,6 +26,7 @@
               row.with_cell(text: user.full_name.presence || "-")
               row.with_cell(text: user.email.presence || "No Email Found")
               row.with_cell(text: admin_type_cell_contents(user))
+              row.with_cell(text: user.last_signed_in_at&.to_fs(:govuk_short) || "Not recorded")
               row.with_cell(text: remove_as_admin_cell_contents(user))
               row.with_cell(text: elevate_to_super_admin_cell_contents(user))
             end
