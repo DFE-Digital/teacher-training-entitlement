@@ -110,7 +110,7 @@ module Registrations
                      }]
 
       configure_step :cannot_register_yet,
-                     partial_path: "/registrations/excellence_in_reception/email_updates_signup"
+                     partial_path: "/registrations/excellence_in_reception/cannot_register_yet"
 
       configure_step :choose_your_provider,
                      title: I18n.t("registrations.journeys.excellence_in_reception.steps.choose_your_provider.title"),
@@ -183,7 +183,13 @@ module Registrations
                          "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.answers.private"),
                          "value" => Institution::PRIVATE_INSTITUTION,
                        },
-                       { "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.other"), "value" => Institution::OTHER },
+                       {
+                         "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.other"),
+                         "value" => Institution::OTHER,
+                         "divider" => I18n.t(
+                           "registrations.journeys.excellence_in_reception.steps.work_setting.answers.other_divider",
+                         ),
+                       },
                      ]
 
       configure_step :choose_school,

@@ -14,6 +14,7 @@ RSpec.describe FundingEligibility do
     {
       work_setting:,
       kind_of_nursery:,
+      teacher_catchment:,
       "current_user" => current_user,
     }.stringify_keys
   end
@@ -21,14 +22,16 @@ RSpec.describe FundingEligibility do
   let(:institution) { build(:institution) }
   let(:work_setting) { nil }
   let(:kind_of_nursery) { nil }
+  let(:teacher_catchment) { Institution::ENGLAND_SUBDIVISION_CODE }
   let(:course) { build(:course, :npd_eirt) }
   let(:query_store) { RegistrationQueryStore.new(store:) }
 
   describe "#funding_eligibility" do
     subject { funding_eligibility.funding_eligibility }
 
-    context "when outside England" do
-      let(:institution) { build(:institution, :not_in_england) }
+    context "when teacher is outside England" do
+      let(:teacher_catchment) { Institution::OTHER }
+      let(:institution) { nil }
 
       it { is_expected.to eq :not_in_england }
     end
