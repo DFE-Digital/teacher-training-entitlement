@@ -19,6 +19,14 @@ module Admin
           .order(cohort: { start_year: :asc })
       end
 
+      def disabled_cohort_ids
+        @disabled_cohort_ids ||=
+          Application
+            .where(user_id: application.user_id)
+            .where.not(id: application.id)
+            .pluck(:course_cohort_id)
+      end
+
       def course_cohort
         @course_cohort ||= CourseCohort.find(course_cohort_id)
       end

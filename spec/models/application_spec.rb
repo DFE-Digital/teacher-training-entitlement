@@ -107,6 +107,37 @@ RSpec.describe Application do
     end
 
     it {
+      expect(subject).to validate_uniqueness_of(:user_id)
+        .scoped_to(:course_cohort_id)
+        .with_message("/ Course Cohort already exists for user")
+    }
+
+    it "rejects an application when an existing application for that cohort is rejected" do
+      existing_application = create(:application, :rejected)
+      duplicate_application = build(
+        :application,
+        user: existing_application.user,
+        course_cohort: existing_application.course_cohort,
+      )
+
+      expect(duplicate_application).not_to be_valid
+      expect(duplicate_application.errors.details[:user_id]).to include(a_hash_including(error: :taken))
+    end
+
+    it "rejects a duplicate application when the new application is rejected" do
+      existing_application = create(:application)
+      duplicate_application = build(
+        :application,
+        :rejected,
+        user: existing_application.user,
+        course_cohort: existing_application.course_cohort,
+      )
+
+      expect(duplicate_application).not_to be_valid
+      expect(duplicate_application.errors.details[:user_id]).to include(a_hash_including(error: :taken))
+    end
+
+    it {
       expect(subject).to validate_uniqueness_of(:ecf_id)
         .case_insensitive
         .with_message("ECF ID must be unique")

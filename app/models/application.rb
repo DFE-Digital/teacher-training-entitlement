@@ -57,9 +57,8 @@ class Application < ApplicationRecord
   validates :user_id,
             uniqueness: {
               scope: :course_cohort_id,
-              conditions: -> { where.not(status: [REJECTED]) },
               message: "/ Course Cohort already exists for user",
-            }, unless: -> { rejected_status? }
+            }
 
   validate :ensure_valid_status_transition, if: -> { status_changed? && not_admin_user? }
   validates :funded_place, inclusion: { in: [true, false] }, if: :validate_funded_place?
