@@ -17,9 +17,10 @@ class SessionWizardController < PublicPagesController
       @wizard.save!
 
       if @wizard.finished?
-        admin_id = @form.admin.id
+        admin = @form.admin
+        admin.update!(last_signed_in_at: Time.zone.now.utc)
         reset_session
-        session["admin_id"] = admin_id
+        session["admin_id"] = admin.id
         session["admin_sign_in_at"] = Time.zone.now.utc
         redirect_to admin_path
       else

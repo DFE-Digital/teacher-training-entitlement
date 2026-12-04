@@ -29,6 +29,14 @@ RSpec.describe SessionWizardController do
         expect(session["admin_id"]).to be_present
       end
 
+      it "records the sign-in time" do
+        session["session_store"] = { "email" => admin.email }
+
+        expect {
+          patch :update, params: { step: "sign-in-code", session_wizard: { code: "ABCD2345" } }
+        }.to change { admin.reload.last_signed_in_at }.from(nil)
+      end
+
       it "changes the session to prevent fixation attack" do
         allow(controller).to receive(:reset_session)
 
@@ -69,6 +77,10 @@ RSpec.describe SessionWizardController do
 
       it "does not sign in" do
         expect(session["admin_id"]).to be_nil
+      end
+
+      it "does not record a sign-in time" do
+        expect(admin.reload.last_signed_in_at).to be_nil
       end
 
       it "keeps the valid code" do
