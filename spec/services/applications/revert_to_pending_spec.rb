@@ -6,6 +6,52 @@ RSpec.describe Applications::RevertToPending, type: :model do
 
   subject(:instance) { described_class.new(application:, admin_user:) }
 
+  describe "#call with a supplied reason" do
+    subject(:instance) { described_class.new(application:, reason: "accepted_by_error") }
+
+    it "records the supplied reason" do
+      instance.call
+
+      expect(application.state_changes.where(event: Application::PENDING).last.reason).to eq("accepted_by_error")
+    end
+  end
+
+  describe "reason validation" do
+    subject(:instance) { described_class.new(application:, reason:, reason_required:) }
+
+    let(:reason_required) { true }
+
+    context "with an unlisted reason" do
+      let(:reason) { "provider-error" }
+
+      it "is invalid and does not revert" do
+        expect(instance.call).to be(false)
+        expect(instance.errors[:reason]).to be_present
+        expect(application.reload.status).to eq("accepted")
+      end
+    end
+
+    context "with no reason when required" do
+      let(:reason) { nil }
+
+      it { is_expected.to be_invalid }
+    end
+
+    context "with no reason when not required" do
+      let(:reason) { nil }
+      let(:reason_required) { false }
+
+      it { is_expected.to be_valid }
+    end
+
+    context "with an unlisted reason when not required" do
+      let(:reason) { "provider-error" }
+      let(:reason_required) { false }
+
+      it { is_expected.to be_invalid }
+    end
+  end
+
   describe "#valid?" do
     context "with status attribute" do
       subject { instance.tap(&:valid?).errors.messages[:status] }

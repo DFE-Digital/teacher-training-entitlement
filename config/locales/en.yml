@@ -515,6 +515,8 @@ en:
           <<: *shared_change_funding_eligibility
         applications/revert_to_pending:
           attributes:
+            reason:
+              invalid_reason: A valid reason must be provided (accepted_by_error or rejected_by_error)
             status:
               inclusion: Cannot revert application to pending for this application's status
             base:

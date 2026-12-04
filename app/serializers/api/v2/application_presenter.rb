@@ -43,12 +43,13 @@ module API
         assignment.current? ? application.status : Application::REASSIGNED
       end
 
-      # The rejection or deferral reason, only while the presented status matches (so never
+      # The rejection, deferral or withdrawal reason, only while the presented status matches (so never
       # for previous providers); other status reasons are not yet sourced.
       def status_reason
         case status
         when Application::REJECTED then application.reason_for_rejection
         when Application::DEFERRED then application.deferred_event&.reason
+        when Application::WITHDRAWN then application.withdrawn_event&.reason
         end
       end
 
