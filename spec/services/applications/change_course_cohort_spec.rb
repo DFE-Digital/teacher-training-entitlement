@@ -3,7 +3,8 @@ require "rails_helper"
 RSpec.describe Applications::ChangeCourseCohort, type: :model do
   subject(:service) { described_class.new(application:, course_cohort: target_course_cohort) }
 
-  let(:application) { create(:application, :accepted, course_cohort:) }
+  let(:lead_provider) { create(:lead_provider) }
+  let(:application) { create(:application, :accepted, course_cohort:, lead_provider:) }
   let(:course_cohort) { create(:course_cohort, course:, cohort:) }
   let(:course) { create(:course) }
   let(:cohort) { create(:cohort, :current) }
@@ -11,7 +12,8 @@ RSpec.describe Applications::ChangeCourseCohort, type: :model do
   let(:target_course_cohort) do
     create(:course_cohort,
            course: target_course,
-           cohort: target_cohort)
+           cohort: target_cohort,
+           lead_provider:)
   end
 
   let(:target_course) { course }
@@ -44,6 +46,31 @@ RSpec.describe Applications::ChangeCourseCohort, type: :model do
       let(:target_course) { create(:course, name: "other course") }
 
       it { expect { service.call }.not_to change(application, :course_cohort) }
+    end
+
+    context "when the application's lead provider does not deliver the target course cohort" do
+      let(:target_course_cohort) { create(:course_cohort, course:, cohort: target_cohort, lead_provider: create(:lead_provider)) }
+
+      before { target_course_cohort.update!(training_starts_at: 1.day.from_now) }
+
+      it { expect { service.call }.not_to change(application, :course_cohort) }
+
+      it "reports the provider is not delivering" do
+        service.call
+
+        expect(service.errors.full_messages.to_sentence).to include(
+          "lead_provider not delivering #{course.name} for #{target_course_cohort.term_identifier} - #{target_course_cohort.academic_year}",
+        )
+      end
+    end
+
+    context "when the target course cohort is nil" do
+      let(:target_course_cohort) { nil }
+
+      it "is invalid without raising" do
+        expect(service.call).to be(false)
+        expect(service.errors[:course_cohort]).to be_present
+      end
     end
 
     context "when target course cohort is already in training" do

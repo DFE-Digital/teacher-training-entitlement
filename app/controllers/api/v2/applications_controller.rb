@@ -13,11 +13,11 @@ module API
                       :teacher_trn, :teacher_ecf_id, :email, :updated_since
       allowed_sorts(*Applications::Query::SORT_FIELDS, default: "updated_at")
 
-      single_resource_actions :show, :accept, :reject, :defer, :resume, :withdraw, :revert_to_pending
+      single_resource_actions :show, :accept, :reject, :defer, :resume, :withdraw, :revert_to_pending, :change
 
       before_action :requested_includes
-      before_action :resource_attributes, only: %i[accept reject defer resume withdraw revert_to_pending]
-      before_action :ensure_current_provider, only: %i[accept reject defer resume withdraw revert_to_pending]
+      before_action :resource_attributes, only: %i[accept reject defer resume withdraw revert_to_pending change]
+      before_action :ensure_current_provider, only: %i[accept reject defer resume withdraw revert_to_pending change]
       before_action :requested_sort, :page_size, only: :index
 
       def index
@@ -63,6 +63,15 @@ module API
 
       def revert_to_pending
         perform ::Applications::RevertToPending.new(application: current_assignment.application, reason:, reason_required: true)
+      end
+
+      def change
+        perform ::Applications::ChangeAttribute.new(
+          application: current_assignment.application,
+          attribute: params[:attribute],
+          funding: funded_place,
+          term: resource_attributes[:term],
+        )
       end
 
     private

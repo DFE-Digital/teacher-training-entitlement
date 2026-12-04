@@ -7,6 +7,7 @@ namespace :v2, defaults: { format: :json } do
       put :resume
       put :withdraw
       put "revert-to-pending", action: :revert_to_pending
+      put "change/:attribute", action: :change
     end
   end
 
