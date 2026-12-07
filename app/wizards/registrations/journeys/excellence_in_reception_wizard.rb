@@ -149,7 +149,8 @@ module Registrations
                          "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.yes"),
                          "value" => Institution::ENGLAND_SUBDIVISION_CODE,
                        },
-                       { "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.no"), "value" => Institution::OTHER },
+                       { "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.no"),
+                         "value" => Institution::OTHER },
                      ]
 
       configure_step :work_setting,
