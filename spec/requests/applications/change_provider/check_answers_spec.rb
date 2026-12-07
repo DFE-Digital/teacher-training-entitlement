@@ -48,6 +48,21 @@ RSpec.describe "Applications::ChangeProvider::CheckAnswers", type: :request do
     end
   end
 
+  describe "when the user does not own the application" do
+    let(:user) { create(:user) }
+    let(:session_provider_id) { new_provider.id }
+
+    it "does not render the check answers page" do
+      get url
+      expect(response).to redirect_to(applications_path)
+    end
+
+    it "does not change the application provider" do
+      expect { post url }.not_to(change { application.reload.lead_provider_id })
+      expect(response).to redirect_to(applications_path)
+    end
+  end
+
   describe "POST /applications/:application_id/change-provider/check-answers" do
     context "with valid provider_id in the session" do
       let(:session_provider_id) { new_provider.id }

@@ -32,6 +32,20 @@ RSpec.describe "Applications::ChangeProvider::Providers", type: :request do
     end
   end
 
+  describe "when the user does not own the application" do
+    let(:user) { create(:user) }
+
+    it "redirects GET to the applications page" do
+      get url
+      expect(response).to redirect_to(applications_path)
+    end
+
+    it "redirects POST to the applications page" do
+      post url, params: { form: { provider_id: another_provider.id } }
+      expect(response).to redirect_to(applications_path)
+    end
+  end
+
   describe "POST /applications/:application_id/change-provider/providers" do
     context "with blank provider_id" do
       it "redirects to providers path and shows an error" do
