@@ -31,7 +31,7 @@ RSpec.describe "API V2 applications sorting and cursor pagination", type: :reque
   # Sets every timestamp the effective updated_at is built from.
   def set_times(application, created_at:, updated_at:)
     application.update_columns(created_at:, updated_at:)
-    application.user.update_columns(significantly_updated_at: updated_at)
+    application.teacher.update_columns(significantly_updated_at: updated_at)
     application.application_lead_providers.update_all(updated_at:)
     application.institution&.update_columns(updated_at:)
   end
@@ -56,7 +56,7 @@ RSpec.describe "API V2 applications sorting and cursor pagination", type: :reque
     end
 
     it "uses the teacher's change in the updated_at sort" do
-      second_created.user.update_columns(significantly_updated_at: base_time + 4.hours)
+      second_created.teacher.update_columns(significantly_updated_at: base_time + 4.hours)
       list
 
       expect(ids).to eq([third_created, first_created, second_created].map(&:ecf_id))
