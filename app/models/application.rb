@@ -197,8 +197,10 @@ class Application < ApplicationRecord
     funding_eligibility unless eligible_for_funding?
   end
 
+  # It does not look up the uplift percentage, so it is cheap when listing applications.
+  # The percentage is only needed to work out the value of a declaration.
   def funding_uplift_eligible?
-    eligible_for_funding? && uplift_percentage.present?
+    eligible_for_funding? && uplift_eligible?
   end
 
   # uplift_eligible is locked when the application is created: the institution was one of the

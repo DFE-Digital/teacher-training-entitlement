@@ -503,14 +503,8 @@ RSpec.describe Application do
     let(:funding_eligibility) { :funded }
     let(:uplift_eligible) { true }
     let(:institution) { create(:institution) }
-    let(:contract_lead_provider) { application.lead_provider }
-    let(:uplift_percentage) { 0.15 }
 
-    before do
-      create(:contract_year, :generic, course: application.course, lead_provider: contract_lead_provider, uplift_percentage:)
-    end
-
-    context "when funded, uplift eligible and the provider has an uplift percentage" do
+    context "when funded and uplift eligible" do
       it { is_expected.to be_funding_uplift_eligible }
     end
 
@@ -530,18 +524,6 @@ RSpec.describe Application do
       let(:uplift_eligible) { false }
 
       before { create(:course_uplift_institution, course: application.course, institution:) }
-
-      it { is_expected.not_to be_funding_uplift_eligible }
-    end
-
-    context "when the provider has no uplift percentage" do
-      let(:uplift_percentage) { nil }
-
-      it { is_expected.not_to be_funding_uplift_eligible }
-    end
-
-    context "when only another provider has an uplift percentage" do
-      let(:contract_lead_provider) { create(:lead_provider) }
 
       it { is_expected.not_to be_funding_uplift_eligible }
     end
