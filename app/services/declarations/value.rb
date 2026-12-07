@@ -6,7 +6,8 @@ module Declarations
   #
   #   contract_value = teacher funding * milestone payment percentage
   #   uplift_value   = contract_value * uplift percentage of the application (from its lead provider)
-  #                    (0 when the application is not funding uplift eligible)
+  #                    (0 when the application is not funding uplift eligible, or its lead
+  #                    provider has no uplift percentage)
   #   value          = contract_value + uplift_value
   #
   # Each part is rounded to pence. Applications without a funded place are worth 0.
@@ -30,7 +31,10 @@ module Declarations
     def uplift_value
       return 0 unless application.funding_uplift_eligible?
 
-      (contract_value * application.uplift_percentage).round(2)
+      uplift_percentage = application.uplift_percentage
+      return 0 if uplift_percentage.nil?
+
+      (contract_value * uplift_percentage).round(2)
     end
 
     def value

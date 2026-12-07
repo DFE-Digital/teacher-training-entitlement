@@ -9,10 +9,11 @@ RSpec.describe Declarations::Value do
   let(:course_cohort) { course_cohort_provider.course_cohort }
   let(:lead_provider) { course_cohort_provider.lead_provider }
   let(:teacher_funding) { 1000 }
+  let(:uplift_eligible) { true }
   let(:uplift_percentage) { 0.1 }
   let(:milestone) { course_milestone(course_cohort.course, :completed) } # pays 40%
   let(:application) do
-    create(:application, :accepted, :with_funded_place, course_cohort:, lead_provider:, uplift_eligible: true)
+    create(:application, :accepted, :with_funded_place, course_cohort:, lead_provider:, uplift_eligible:)
   end
 
   before do
@@ -26,6 +27,14 @@ RSpec.describe Declarations::Value do
   end
 
   context "when the application is not funding uplift eligible" do
+    let(:uplift_eligible) { false }
+
+    it "has no uplift" do
+      expect(attributes).to eq(contract_value: 400, uplift_value: 0, value: 400)
+    end
+  end
+
+  context "when the lead provider has no uplift percentage" do
     let(:uplift_percentage) { nil }
 
     it "has no uplift" do
