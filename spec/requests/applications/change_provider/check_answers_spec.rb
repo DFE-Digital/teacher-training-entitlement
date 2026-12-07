@@ -48,6 +48,15 @@ RSpec.describe "Applications::ChangeProvider::CheckAnswers", type: :request do
     end
   end
 
+  describe "when the session provider is not offered for the application's course cohort" do
+    let(:session_provider_id) { create(:lead_provider).id }
+
+    it "redirects to the start page without changing the provider" do
+      expect { post url }.not_to(change { application.reload.lead_provider_id })
+      expect(response).to redirect_to(application_change_provider_start_index_path(application.ecf_id))
+    end
+  end
+
   describe "when the user does not own the application" do
     let(:user) { create(:user) }
     let(:session_provider_id) { new_provider.id }
