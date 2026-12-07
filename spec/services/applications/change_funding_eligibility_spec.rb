@@ -115,10 +115,6 @@ RSpec.describe Applications::ChangeFundingEligibility, type: :model do
     end
 
     context "when the application is uplift eligible" do
-      before do
-        create(:contract_year, :generic, course: application.course, lead_provider: application.lead_provider, uplift_percentage: 0.15)
-      end
-
       context "when it is marked as eligible" do
         let(:eligible_for_funding) { true }
         let(:application) { create(:application, :accepted, funding_eligibility: :ineligible_setting, uplift_eligible: true) }

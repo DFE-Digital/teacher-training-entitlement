@@ -148,8 +148,6 @@ RSpec.feature "Listing and viewing applications", type: :feature do
     [uplift_application, other_application].each { |application| application.update!(funding_eligibility: "funded") }
     uplift_application.update!(uplift_eligible: true)
 
-    create(:contract_year, :generic, course: uplift_application.course, lead_provider: uplift_application.lead_provider, uplift_percentage: 0.15)
-
     visit(admin_application_path(uplift_application))
 
     within(".govuk-summary-card", text: "Funding eligibility") do |summary_card|
