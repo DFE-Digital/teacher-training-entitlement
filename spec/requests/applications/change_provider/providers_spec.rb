@@ -33,7 +33,7 @@ RSpec.describe "Applications::ChangeProvider::Providers", type: :request do
   end
 
   describe "when the user does not own the application" do
-    let(:user) { create(:user) }
+    let(:teacher) { create(:teacher) }
 
     it "redirects GET to the applications page" do
       get url
