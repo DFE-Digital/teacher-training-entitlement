@@ -57,7 +57,7 @@ RSpec.describe "Applications::ChangeProvider::CheckAnswers", type: :request do
     end
   end
 
-  describe "when the user does not own the application" do
+  describe "when the teacher does not own the application" do
     let(:teacher) { create(:teacher) }
     let(:session_provider_id) { new_provider.id }
 
