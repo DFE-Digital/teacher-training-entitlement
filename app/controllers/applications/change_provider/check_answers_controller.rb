@@ -42,7 +42,7 @@ module Applications
       def new_provider
         return nil if new_provider_id.blank?
 
-        @new_provider ||= LeadProvider.find(new_provider_id)
+        @new_provider ||= application.course_cohort.lead_providers.find_by(id: new_provider_id)
       end
 
       def new_provider_id
