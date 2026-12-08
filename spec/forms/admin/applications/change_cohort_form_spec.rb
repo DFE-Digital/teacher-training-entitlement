@@ -33,7 +33,7 @@ RSpec.describe Admin::Applications::ChangeCohortForm, type: :model do
 
   describe "#disabled_cohort_ids" do
     it "returns the IDs of cohorts the user has already applied to" do
-      create(:application, user: application.user, course_cohort: new_course_cohort)
+      create(:application, teacher: application.teacher, course_cohort: new_course_cohort)
 
       expect(service.disabled_cohort_ids).to include(new_course_cohort.id)
     end

@@ -22,7 +22,7 @@ module Admin
       def disabled_cohort_ids
         @disabled_cohort_ids ||=
           Application
-            .where(user_id: application.user_id)
+            .where(teacher_id: application.teacher_id)
             .where.not(id: application.id)
             .pluck(:course_cohort_id)
       end

@@ -37,7 +37,7 @@ RSpec.describe Applications::ChangeCohort, type: :service do
     context "when the user already has an application in the new cohort" do
       let(:new_cohort) { create(:cohort, registration_starts_at: Date.new(2026, 4, 1)) }
       let(:existing_application) do
-        create(:application, user: application.user, course_cohort: service.course_cohort)
+        create(:application, teacher: application.teacher, course_cohort: service.course_cohort)
       end
 
       before do

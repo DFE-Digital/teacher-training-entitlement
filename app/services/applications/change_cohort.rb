@@ -47,7 +47,7 @@ module Applications
       return unless course_cohort
 
       existing_application = Application
-        .where(user_id: @application.user_id, course_cohort_id: course_cohort.id)
+        .where(teacher_id: @application.teacher_id, course_cohort_id: course_cohort.id)
         .where.not(id: @application.id)
         .exists?
 

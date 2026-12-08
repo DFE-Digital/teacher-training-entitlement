@@ -289,7 +289,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
     other_course_cohort = create(:course_cohort, cohort: create(:cohort, registration_starts_at: 2.years.from_now.to_date.beginning_of_month))
     create(:course_cohort, cohort: future_cohort)
     application = create(:application, course_cohort: create(:course_cohort, cohort: Cohort.first))
-    create(:application, user: application.user, course_cohort: other_course_cohort)
+    create(:application, teacher: application.teacher, course_cohort: other_course_cohort)
 
     visit admin_application_path(application)
 
