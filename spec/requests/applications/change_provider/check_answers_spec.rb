@@ -58,7 +58,7 @@ RSpec.describe "Applications::ChangeProvider::CheckAnswers", type: :request do
   end
 
   describe "when the user does not own the application" do
-    let(:user) { create(:user) }
+    let(:teacher) { create(:teacher) }
     let(:session_provider_id) { new_provider.id }
 
     it "does not render the check answers page" do
