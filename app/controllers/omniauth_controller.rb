@@ -78,7 +78,7 @@ private
   def after_sign_in_path_for(teacher)
     if request.env["omniauth.params"] &&
         request.env["omniauth.params"]["request_email_updates"] == "true"
-      new_email_update_path
+      return new_email_update_path
     end
 
     # Not ideal but probs OK for now.
