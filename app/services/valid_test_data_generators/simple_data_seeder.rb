@@ -209,8 +209,8 @@ module ValidTestDataGenerators
     end
 
     def create_application!(course_cohort:, index:, name:, email:, institution_id:, work_setting:, funded:, status:)
-      user = User.find_or_initialize_by(email:)
-      user.update!(
+      teacher = Teacher.find_or_initialize_by(email:)
+      teacher.update!(
         full_name: name,
         trn: "777000#{index}",
         date_of_birth: Date.new(1990, 1, index),
@@ -218,7 +218,7 @@ module ValidTestDataGenerators
         trn_lookup_status: "Found",
       )
 
-      application = Application.find_or_initialize_by(user:, course_cohort:)
+      application = Application.find_or_initialize_by(teacher:, course_cohort:)
       reset_application!(application)
       application.update!(
         institution_id:,
