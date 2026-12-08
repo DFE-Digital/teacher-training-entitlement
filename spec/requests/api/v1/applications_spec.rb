@@ -449,7 +449,7 @@ RSpec.describe "Application endpoints", type: :request do
 
     it_behaves_like "an API update endpoint"
 
-    context "when the application can be reverted" do
+    context "when the application is accepted" do
       before do
         api_put(revert_to_pending_api_v1_application_path(ecf_id: resource.ecf_id))
       end
@@ -468,7 +468,28 @@ RSpec.describe "Application endpoints", type: :request do
       end
     end
 
-    context "when the application is not accepted" do
+    context "when the application is rejected" do
+      let(:resource) { create(:application, :rejected, course_cohort:, lead_provider: current_lead_provider) }
+
+      before do
+        api_put(revert_to_pending_api_v1_application_path(ecf_id: resource.ecf_id))
+      end
+
+      it_behaves_like "a successful api call"
+
+      it "reverts the application to pending" do
+        expect(resource.reload.status).to eq(Application::PENDING)
+      end
+
+      it "creates a pending event" do
+        pending_event = resource.application_events.find { |event| event.event == Application::PENDING }
+        expect(pending_event).not_to be_nil
+        expect(pending_event.metadata&.symbolize_keys).to eq(reason: "Reverted by lead provider API call")
+        expect(pending_event.lead_provider).to eq(current_lead_provider)
+      end
+    end
+
+    context "when the application is pending" do
       let(:resource) { create(:application, :pending, course_cohort:, lead_provider: current_lead_provider) }
       let(:error_message) { I18n.t("activemodel.errors.models.applications/revert_to_pending.attributes.status.inclusion") }
       let(:expected_response) do

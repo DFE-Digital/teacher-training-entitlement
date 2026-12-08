@@ -43,9 +43,10 @@ module API
         assignment.current? ? application.status : Application::REASSIGNED
       end
 
-      # Not yet sourced.
+      # The rejection reason, only while the presented status is rejected (so never for
+      # previous providers); other status reasons are not yet sourced.
       def status_reason
-        nil
+        application.reason_for_rejection if status == Application::REJECTED
       end
 
       def course
@@ -80,7 +81,7 @@ module API
       end
 
       def teacher
-        application.user
+        application.teacher
       end
 
       def teacher_id

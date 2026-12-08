@@ -14,6 +14,10 @@ en:
   invalid_participant_id_filter: "The filter '#/participant_id' must be a comma-delimited list of valid UUIDs"
   invalid_filter: "The filter '#/%{attribute}' contains an unsupported value"
   blank_filter_value: "The filter '#/%{attribute}' must not contain empty values"
+  invalid_request_data: "The request body must contain a data object"
+  invalid_request_type: "The data type must be 'application'"
+  invalid_request_attributes: "The data object must contain an attributes object"
+  unsupported_status_reason: "The status_reason must be one of: %{reasons}"
   unsupported_include: "The include path(s) %{paths} are not supported"
   invalid_include_format: "The include parameter must be a single comma-separated list of relationship paths"
   blank_include_path: "The include parameter must not contain empty paths"
@@ -401,7 +405,7 @@ en:
               taken: ECF ID must be unique
             payment_date:
               invalid: must be on or after the deadline date
-        user:
+        teacher:
           attributes:
             full_name:
               blank: Enter a full name
@@ -624,8 +628,8 @@ en:
               incorrect: Code is not correct. Please try again
         participants/change_trn:
           attributes:
-            user:
-              blank: User not found
+            teacher:
+              blank: Teacher not found
         declarations/statement_attacher:
           attributes:
             declaration:

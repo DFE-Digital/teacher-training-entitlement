@@ -8,7 +8,7 @@ class Application < ApplicationRecord
 
   has_paper_trail meta: { note: :version_note }
 
-  belongs_to :user
+  belongs_to :teacher
   belongs_to :course_cohort
   belongs_to :institution, optional: true
 
@@ -19,10 +19,10 @@ class Application < ApplicationRecord
   # Convenience methods to access the institutionable through institution
   # Rails delegated_type provides #school, #private_childcare_provider, #local_authority on Institution
   delegate :school, :private_childcare_provider, :local_authority, to: :institution, allow_nil: true
-  # Work/notification email for the application; for now the user's email.
-  delegate :email, to: :user
+  # Work/notification email for the application; for now the teacher's email.
+  delegate :email, to: :teacher
 
-  has_many :participant_id_changes, through: :user
+  has_many :participant_id_changes, through: :teacher
   has_many :application_events
   has_many :state_changes
   has_many :notifications
@@ -48,16 +48,16 @@ class Application < ApplicationRecord
   scope :not_rejected, -> { where.not(status: REJECTED) }
   scope :previous_valid_applications, -> { where(status: [PENDING, ACCEPTED, STARTED, DEFERRED]) }
   # Matches the value returned by #email; switch both together when the email moves to its own column.
-  scope :with_email, ->(emails) { where(user_id: User.where(email: emails).select(:id)) }
+  scope :with_email, ->(emails) { where(teacher_id: Teacher.where(email: emails).select(:id)) }
 
   attr_accessor :version_note, :admin_user, :assignment
 
   validates :ecf_id, uniqueness: { case_sensitive: false }
 
-  validates :user_id,
+  validates :teacher_id,
             uniqueness: {
               scope: :course_cohort_id,
-              message: "/ Course Cohort already exists for user",
+              message: "/ Course Cohort already exists for teacher",
             }
 
   validate :ensure_valid_status_transition, if: -> { status_changed? && not_admin_user? }

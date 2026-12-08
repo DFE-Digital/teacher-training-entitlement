@@ -6,15 +6,18 @@ module API
       include Sorting
       include Pagination
 
+      REQUEST_TYPE = "application".freeze
+
       allowed_includes "teacher", "contract", "outcome", "surveys", "expected_declarations"
       allowed_filters :course, :term, :academic_year, :funding_eligible, :funding_uplift,
                       :teacher_trn, :teacher_ecf_id, :email, :updated_since
       allowed_sorts(*Applications::Query::SORT_FIELDS, default: "updated_at")
 
-      # Validate the include list (and, for the index, sort and page) before any query or
-      # association traversal. Show rejects the list-only parameters.
-      single_resource_actions :show
+      single_resource_actions :show, :accept, :reject
+
       before_action :requested_includes
+      before_action :resource_attributes, only: %i[accept reject]
+      before_action :ensure_current_provider, only: %i[accept reject]
       before_action :requested_sort, :page_size, only: :index
 
       def index
@@ -38,7 +41,42 @@ module API
         )
       end
 
+      def accept
+        perform ::Applications::Accept.new(application: current_assignment.application, funded_place:)
+      end
+
+      def reject
+        perform ::Applications::Reject.new(application: current_assignment.application, reason:)
+      end
+
     private
+
+      # Providers that were never assigned get a 404; former providers get a 403.
+      def ensure_current_provider
+        raise ForbiddenError unless current_assignment.current?
+      end
+
+      def current_assignment
+        @current_assignment ||= current_lead_provider
+          .application_lead_providers
+          .includes(
+            application: [:teacher,
+                          :institution,
+                          { course_cohort: %i[course cohort] }],
+          )
+          .where(application: { ecf_id: params[:id] })
+          .order(current: :desc, updated_at: :desc, id: :desc)
+          .first!
+      end
+
+      def funded_place
+        funding = resource_attributes[:funding]
+        funding[:confirmed] if funding.is_a?(ActionController::Parameters)
+      end
+
+      def reason
+        resource_attributes[:status_reason]
+      end
 
       def applications_query
         return Applications::Query.new(lead_provider: current_lead_provider) unless action_name == "index"

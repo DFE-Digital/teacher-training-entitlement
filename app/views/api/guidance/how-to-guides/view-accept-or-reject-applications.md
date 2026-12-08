@@ -161,13 +161,13 @@ Successful requests will return a response body including updates to the `status
 
 See the ['Reject an application' endpoint documentation](/api/docs/v1#/Applications/put_api_v1_applications__id__reject) for more information.
 
-## Revert an accepted application to pending
+## Revert an accepted or rejected application to pending
 
 ```
 PUT /api/v1/applications/{id}/revert-to-pending
 ```
 
-Providers can **revert an accepted application to pending** if they need to change the outcome of an application they have accepted. Once the application is pending, the provider can accept or reject it again.
+Providers can **revert an accepted or rejected application to pending** if they need to change the outcome of an application. Once the application is pending, the provider can accept or reject it again.
 
 Reasons to revert an application include (but are not limited to):
 
@@ -178,7 +178,7 @@ The request parameter must include the `id` of the corresponding application. Th
 
 Providers should note that:
 
-* only applications with the `status` `accepted` can be reverted. Any other status returns a `422 Unprocessable Content` error
+* only applications with the `status` `accepted` or `rejected` can be reverted. Any other status returns a `422 Unprocessable Content` error
 * the `funded_place` value is cleared (set to `null`). Providers must set it again when they accept the application
 * the application cannot be reverted if it has any declarations, unless every declaration has the state `voided` or `ineligible`. Providers must void any declarations before reverting the application
 * providers cannot revert an application that has been reassigned to another provider

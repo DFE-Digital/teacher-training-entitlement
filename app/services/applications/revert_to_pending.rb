@@ -42,8 +42,7 @@ module Applications
     end
 
     def application_revertable
-      return if application.accepted_status?
-      return if admin_user && application.rejected_status?
+      return if application.accepted_status? || application.rejected_status?
 
       errors.add(:status, :inclusion)
     end
