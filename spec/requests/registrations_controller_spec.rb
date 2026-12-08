@@ -1,13 +1,13 @@
 require "rails_helper"
 
 RSpec.describe "Registrations", type: :request do
-  let(:user) { create(:user) }
+  let(:teacher) { create(:teacher) }
 
   before do
     create(:course_cohort)
     allow_any_instance_of(ApplicationController)
       .to receive(:session)
-      .and_return({ user_id: user.id })
+      .and_return({ teacher_id: teacher.id })
   end
 
   describe "GET /registrations/course-selection/start" do

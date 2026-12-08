@@ -229,9 +229,6 @@ module ValidTestDataGenerators
         ecf_id: SecureRandom.uuid,
         registration_data: {
           "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
-          "teacher_catchment_country" => "United Kingdom of Great Britain and Northern Ireland",
-          "teacher_catchment_iso_country_code" => Institution::UK_COUNTRY_CODE,
-          "works_in_school" => work_setting == Institution::STATE_FUNDED_INSTITUTION,
           "work_setting" => work_setting,
         },
         training_starts_at: course_cohort.training_starts_at,

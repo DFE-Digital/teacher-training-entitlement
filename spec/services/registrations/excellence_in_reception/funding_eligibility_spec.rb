@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Registrations::ExcellenceInReception::FundingEligibility do
   subject(:service) { described_class.new(wizard:) }
 
-  let(:user) { create(:user) }
+  let(:teacher) { create(:teacher) }
   let(:institution) { create(:institution) }
   let(:store_data) do
     {
@@ -14,7 +14,7 @@ RSpec.describe Registrations::ExcellenceInReception::FundingEligibility do
   let(:teacher_catchment) { Institution::ENGLAND_SUBDIVISION_CODE }
   let(:institution_id) { institution.id }
   let(:state_store) { double(read: store_data) }
-  let(:wizard) { double(state_store:, current_user: user) }
+  let(:wizard) { double(state_store:, current_user: teacher) }
 
   describe "#call" do
     before do
@@ -34,7 +34,7 @@ RSpec.describe Registrations::ExcellenceInReception::FundingEligibility do
 
     context "when the applicant was previously funded" do
       before do
-        create(:application, :accepted, :eligible_for_funding, user:, course: Course.reception)
+        create(:application, :accepted, :eligible_for_funding, teacher:, course: Course.reception)
       end
 
       it "stores the previously funded result" do

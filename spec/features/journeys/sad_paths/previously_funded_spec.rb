@@ -23,7 +23,7 @@ RSpec.feature "Previously funded participant", type: :feature do
            funded_place: true)
 
     page.set_rack_session(
-      "user_id" => user.id,
+      "teacher_id" => teacher.id,
       "registrations" => {
         "course_cohort_ecf_id" => course_cohort.ecf_id,
         "lead_provider_id" => lead_provider.id,
