@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Registrations::ApplicationCreation do
   subject(:service) { described_class.new(wizard:) }
 
-  let(:user) { create(:user, ecf_id: nil) }
+  let(:teacher) { create(:teacher, ecf_id: nil) }
   let(:lead_provider) { create(:lead_provider) }
   let(:course_cohort) do
     create(:course_cohort, course: Course.reception, cohort: create(:cohort, :current), lead_provider:)
@@ -20,12 +20,12 @@ RSpec.describe Registrations::ApplicationCreation do
       "funding_eligibility_result" => "funded",
       "generated_confirmation_code" => "confirmation-code",
       "check_your_answers_and_submit" => "should not be saved",
-      "current_user_id" => user.id,
+      "current_user_id" => teacher.id,
       "answer" => "value",
     }
   end
   let(:state_store) { double(read: store_data, write: nil) }
-  let(:wizard) { double(current_user: user, state_store:, data: { steps: { start: store_data } }) }
+  let(:wizard) { double(current_user: teacher, state_store:, data: { steps: { start: store_data } }) }
 
   before do
     allow(state_store).to receive(:write)
@@ -35,7 +35,7 @@ RSpec.describe Registrations::ApplicationCreation do
   end
 
   it "creates the application from the selected registration data" do
-    application = user.applications.sole
+    application = teacher.applications.sole
 
     expect(application).to have_attributes(
       course_cohort:,
@@ -77,7 +77,7 @@ RSpec.describe Registrations::ApplicationCreation do
     end
 
     it "keeps the funding choice and does not associate an out-of-catchment institution" do
-      application = user.applications.sole
+      application = teacher.applications.sole
 
       expect(application).to have_attributes(
         institution: nil,
@@ -93,7 +93,7 @@ RSpec.describe Registrations::ApplicationCreation do
     end
 
     it "does not associate the selected institution" do
-      expect(user.applications.sole.institution).to be_nil
+      expect(teacher.applications.sole.institution).to be_nil
     end
   end
 end

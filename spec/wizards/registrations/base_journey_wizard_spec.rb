@@ -53,7 +53,7 @@ end
 
 RSpec.describe Registrations::BaseJourneyWizard do
   let(:course) { build(:course, identifier: "test-course", name: "Test course") }
-  let(:current_user) { build(:user) }
+  let(:current_user) { build(:teacher) }
   let(:session) { {} }
   let(:wizard) do
     BaseJourneyWizardSpecSupport::Wizard.new(
