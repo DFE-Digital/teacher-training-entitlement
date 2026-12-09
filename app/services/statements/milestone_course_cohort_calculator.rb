@@ -18,7 +18,7 @@ module Statements
         outstanding:,
         value:,
         expected_value: value_of(expected, value),
-        received_value: value_of(received, value),
+        received_value: declarations_value(value),
       }
     end
 
@@ -90,6 +90,14 @@ module Statements
       expected
         .where.not(id: received.pluck(:application_id))
         .order(created_at: :desc)
+    end
+
+    # Each declaration stores its own value (contract value + uplift value), so
+    # uplifted declarations are worth more than the milestone value.
+    def declarations_value(value)
+      return unless value
+
+      received.sum(:value)
     end
 
     def value_of(scope, value)
