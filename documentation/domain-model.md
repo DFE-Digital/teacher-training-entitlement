@@ -137,6 +137,8 @@ erDiagram
     string type
     datetime updated_at
     decimal value
+    decimal contract_value
+    decimal uplift_value
   }
   Declaration }o--|| Application : belongs_to
   Declaration }o--|| LeadProvider : belongs_to

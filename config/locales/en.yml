@@ -342,6 +342,9 @@ en:
                 be specified for Applications from outside of England
               duplicate_delivery_partner: The property '#/secondary_delivery_partner_id'
                 cannot have the same value as the property '#/delivery_partner_id'
+            value:
+              does_not_match_parts: The value must be the contract value plus
+                the uplift value
         lead_provider:
           attributes:
             ecf_id:

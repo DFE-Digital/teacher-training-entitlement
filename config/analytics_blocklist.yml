@@ -85,6 +85,8 @@
   - updated_at
   :declarations:
   - value
+  - contract_value
+  - uplift_value
   :application_lead_providers:
   - created_at
   - updated_at
