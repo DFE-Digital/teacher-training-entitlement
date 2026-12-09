@@ -530,6 +530,7 @@ en:
               schedule_not_found: There is no schedule for the current course in the
                 specified cohort
               declarations_present: Cannot change cohort for an application with declarations
+              application_already_exists: This user already has an application for the selected cohort
             course_cohort:
               not_found: Cannot find course cohort for give new cohort/course
             application:
