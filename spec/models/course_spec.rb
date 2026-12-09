@@ -30,6 +30,26 @@ RSpec.describe Course do
     end
   end
 
+  describe "#uplift_institution?" do
+    subject(:course) { create(:course) }
+
+    let(:institution) { create(:institution) }
+
+    before { create(:course_uplift_institution, course:, institution:) }
+
+    it "is true for an uplift institution of the course" do
+      expect(course.uplift_institution?(institution)).to be(true)
+    end
+
+    it "is false for another institution" do
+      expect(course.uplift_institution?(create(:institution))).to be(false)
+    end
+
+    it "is false without an institution" do
+      expect(course.uplift_institution?(nil)).to be(false)
+    end
+  end
+
   describe "validations" do
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_uniqueness_of(:identifier).with_message("Identifier already exists, enter a unique one") }

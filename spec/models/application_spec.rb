@@ -496,4 +496,69 @@ RSpec.describe Application do
       expect(build(:application, funding_eligibility: :previously_funded).funding_ineligible_reason).to eq("previously_funded")
     end
   end
+
+  describe "#funding_uplift_eligible?" do
+    subject(:application) { create(:application, funding_eligibility:, uplift_eligible:, institution:) }
+
+    let(:funding_eligibility) { :funded }
+    let(:uplift_eligible) { true }
+    let(:institution) { create(:institution) }
+
+    context "when funded and uplift eligible" do
+      it { is_expected.to be_funding_uplift_eligible }
+    end
+
+    context "when the institution is not an uplift institution of the course any more" do
+      before { create(:course_uplift_institution, course: application.course) }
+
+      it { is_expected.to be_funding_uplift_eligible }
+    end
+
+    context "when not eligible for funding" do
+      let(:funding_eligibility) { :ineligible_setting }
+
+      it { is_expected.not_to be_funding_uplift_eligible }
+    end
+
+    context "when not uplift eligible, even if the institution is an uplift institution now" do
+      let(:uplift_eligible) { false }
+
+      before { create(:course_uplift_institution, course: application.course, institution:) }
+
+      it { is_expected.not_to be_funding_uplift_eligible }
+    end
+  end
+
+  describe "#uplift_percentage" do
+    subject(:application) { create(:application, uplift_eligible:) }
+
+    let(:uplift_eligible) { true }
+
+    before do
+      create(:contract_year, :generic, course: application.course, lead_provider: application.lead_provider, uplift_percentage: 0.15)
+    end
+
+    it "is the uplift percentage of the current lead provider" do
+      expect(application.uplift_percentage).to eq(0.15)
+    end
+
+    context "when not uplift eligible" do
+      let(:uplift_eligible) { false }
+
+      it { expect(application.uplift_percentage).to be_nil }
+    end
+
+    context "when the lead provider changes" do
+      let(:new_lead_provider) { create(:lead_provider) }
+
+      before do
+        create(:contract_year, :generic, course: application.course, lead_provider: new_lead_provider, uplift_percentage: 0.2)
+        application.change_provider!(to: new_lead_provider)
+      end
+
+      it "is the uplift percentage of the new lead provider" do
+        expect(application.reload.uplift_percentage).to eq(0.2)
+      end
+    end
+  end
 end

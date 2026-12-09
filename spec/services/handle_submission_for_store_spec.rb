@@ -107,6 +107,7 @@ RSpec.describe HandleSubmissionForStore do
           "notes" => nil,
           "institution_id" => school.institution.id,
           "training_starts_at" => course_cohort.training_starts_at.to_s,
+          "uplift_eligible" => false,
           "teacher_id" => teacher.id,
         })
       end
@@ -148,6 +149,30 @@ RSpec.describe HandleSubmissionForStore do
         it "saves the funding choice to school on the application" do
           subject.call
           expect(teacher.applications.first.reload.funding_choice).to eq "school"
+        end
+      end
+    end
+
+    context "when the course has uplift institutions" do
+      let(:institution) { private_childcare_provider.institution }
+
+      context "when the institution is an uplift institution of the course" do
+        before { create(:course_uplift_institution, course:, institution:) }
+
+        it "locks the application as uplift eligible" do
+          subject.call
+
+          expect(teacher.applications.last).to be_uplift_eligible
+        end
+      end
+
+      context "when the institution is not an uplift institution of the course" do
+        before { create(:course_uplift_institution, course:) }
+
+        it "does not lock the application as uplift eligible" do
+          subject.call
+
+          expect(teacher.applications.last).not_to be_uplift_eligible
         end
       end
     end
