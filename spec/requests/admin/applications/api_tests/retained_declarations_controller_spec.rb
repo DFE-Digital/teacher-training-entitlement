@@ -9,7 +9,7 @@ RSpec.describe Admin::Applications::APITests::RetainedDeclarationsController, ty
 
   let(:lead_provider) { create(:lead_provider) }
   let(:application) { create(:application, :started, lead_provider:) }
-  let!(:delivery_partner) { create(:delivery_partner, lead_providers: { application.cohort => lead_provider }) }
+  let!(:delivery_partner) { create(:delivery_partner, lead_providers: { application.registration_period => lead_provider }) }
   let(:api_response) { instance_double(HTTParty::Response, code: 200, parsed_response: { "message" => "ok" }) }
   let(:retained_declaration) { instance_double(::APITests::RetainedDeclaration, call: api_response) }
 

@@ -8,10 +8,10 @@ class Crons::NotifyCourseCohortAvailableJob < CronJob
   def perform
     # Job specific to NPD early years course
     course_cohort = CourseCohort
-                      .includes(:course, :cohort)
+                      .includes(:course, :registration_period)
                       .find_by(
                         course: { identifier: Course::TTE_EARLY_YEARS },
-                        cohort: { registration_starts_at: Date.current },
+                        registration_periods: { registration_starts_at: Date.current },
                       )
 
     return unless course_cohort

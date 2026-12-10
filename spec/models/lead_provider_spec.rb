@@ -34,7 +34,7 @@ RSpec.describe LeadProvider do
 
     context "when the course has several course cohorts" do
       let(:other_cohort) { create(:cohort, registration_starts_at: Date.new(2024, 5, 1)) }
-      let(:other_course_cohort_same_course) { create(:course_cohort, course:, cohort: other_cohort) }
+      let(:other_course_cohort_same_course) { create(:course_cohort, course:, registration_period: other_cohort) }
 
       before { create(:course_cohort_provider, course_cohort: other_course_cohort_same_course, lead_provider:) }
 
@@ -47,7 +47,7 @@ RSpec.describe LeadProvider do
     context "when the lead provider has no course cohort provider for the cohort" do
       subject { lead_provider.delivery_partners_for_course_cohort(course_cohort: course_cohort_without_provider) }
 
-      let(:course_cohort_without_provider) { create(:course_cohort, course:, cohort: create(:cohort, registration_starts_at: Date.new(2024, 5, 1))) }
+      let(:course_cohort_without_provider) { create(:course_cohort, course:, registration_period: create(:cohort, registration_starts_at: Date.new(2024, 5, 1))) }
 
       before { course_cohort_without_provider.course_cohort_providers.delete_all }
 
@@ -65,8 +65,8 @@ RSpec.describe LeadProvider do
     let!(:delivery_partner) { create(:delivery_partner, lead_providers: { course => lead_provider }) }
 
     before do
-      create(:course_cohort, course:, cohort: cohort_2024, lead_provider:)
-      create(:course_cohort, course:, cohort: cohort_2023, lead_provider:)
+      create(:course_cohort, course:, registration_period: cohort_2024, lead_provider:)
+      create(:course_cohort, course:, registration_period: cohort_2023, lead_provider:)
     end
 
     it "maps each delivery partner to its provided academic years" do
@@ -77,7 +77,7 @@ RSpec.describe LeadProvider do
       let(:other_course) { create(:course) }
 
       before do
-        create(:course_cohort, course: other_course, cohort: cohort_2023, lead_provider:)
+        create(:course_cohort, course: other_course, registration_period: cohort_2023, lead_provider:)
         create(:delivery_partnership, delivery_partner:, course: other_course, lead_provider:)
       end
 
@@ -90,7 +90,7 @@ RSpec.describe LeadProvider do
       let(:unprovided_course) { create(:course) }
       let!(:unprovided_partner) { create(:delivery_partner, lead_providers: { unprovided_course => lead_provider }) }
 
-      before { create(:course_cohort, course: unprovided_course, cohort: cohort_2023, lead_provider: create(:lead_provider)) }
+      before { create(:course_cohort, course: unprovided_course, registration_period: cohort_2023, lead_provider: create(:lead_provider)) }
 
       it "omits the partner from the map" do
         expect(years_by_partner).not_to have_key(unprovided_partner.id)
@@ -102,7 +102,7 @@ RSpec.describe LeadProvider do
       let(:other_course) { create(:course) }
       let!(:other_partner) { create(:delivery_partner, lead_providers: { other_course => lead_provider }) }
 
-      before { create(:course_cohort, course: other_course, cohort: cohort_2023, lead_provider: other_lead_provider) }
+      before { create(:course_cohort, course: other_course, registration_period: cohort_2023, lead_provider: other_lead_provider) }
 
       it "excludes the other lead provider's cohorts" do
         expect(years_by_partner).not_to have_key(other_partner.id)

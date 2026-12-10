@@ -1,18 +1,9 @@
 class RegistrationPeriod < ApplicationRecord
-  # model_name is overridden below, so the table name must be explicit
-  self.table_name = "registration_periods"
-
-  # Keeps the admin routes, form params and i18n keys that still use "cohort"
-  def self.model_name
-    ActiveModel::Name.new(self, nil, "Cohort")
-  end
-
   before_validation :set_identifier
   before_validation :set_description, on: :create
 
-  has_many :course_cohorts, foreign_key: :cohort_id, inverse_of: :cohort, dependent: :destroy
+  has_many :course_cohorts, foreign_key: :cohort_id, inverse_of: :registration_period, dependent: :destroy
   has_many :courses, through: :course_cohorts
-  has_many :schedules, through: :course_cohorts
 
   validates :start_year,
             presence: true,

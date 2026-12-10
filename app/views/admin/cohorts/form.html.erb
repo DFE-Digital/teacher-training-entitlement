@@ -12,7 +12,7 @@
   <% end %>
 </h1>
 
-<%= form_with model: [:admin, @cohort] do |f| %>
+<%= form_with model: @cohort, scope: :cohort, url: (@cohort.persisted? ? admin_cohort_path(@cohort) : admin_cohorts_path) do |f| %>
   <%= f.govuk_error_summary %>
   <%= f.govuk_text_field :description %>
 

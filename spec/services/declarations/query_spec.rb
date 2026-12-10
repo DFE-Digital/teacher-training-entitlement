@@ -131,7 +131,7 @@ RSpec.describe Declarations::Query do
         let(:cohort_2025) { create(:cohort, registration_starts_at: Date.new(2025, 4, 1)) }
 
         def create_declaration_for_cohort(cohort)
-          course_cohort = create(:course_cohort, course: create(:course), cohort:)
+          course_cohort = create(:course_cohort, course: create(:course), registration_period: cohort)
           milestone = course_milestone(course_cohort.course)
           create(:declaration, course_cohort:, milestone:)
         end

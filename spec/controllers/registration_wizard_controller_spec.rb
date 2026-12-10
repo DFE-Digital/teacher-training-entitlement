@@ -68,7 +68,7 @@ RSpec.describe RegistrationWizardController do
     end
 
     context "when application already submitted for course" do
-      let!(:application) { create(:application, :accepted, course:, cohort: course_cohort.cohort, teacher: current_teacher) }
+      let!(:application) { create(:application, :accepted, course:, cohort: course_cohort.registration_period, teacher: current_teacher) }
       let(:step) { nil }
 
       before do

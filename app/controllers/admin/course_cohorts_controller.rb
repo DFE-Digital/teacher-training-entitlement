@@ -6,9 +6,9 @@ class Admin::CourseCohortsController < AdminController
 
   def index
     @resources = Course
-                   .includes(:applications, course_cohorts: :cohort)
+                   .includes(:applications, course_cohorts: :registration_period)
                    .order(name: :asc)
-    @resources.merge!(Course.where(course_cohorts: { cohort: @current_cohort })) if @current_cohort
+    @resources.merge!(Course.where(course_cohorts: { registration_period: @current_cohort })) if @current_cohort
     @resources.merge!(Course.where(course_cohorts: { academic_year: @current_academic_year })) if @current_academic_year
   end
 
@@ -44,7 +44,7 @@ class Admin::CourseCohortsController < AdminController
     if @form.valid? && service.valid?
       service.call
       flash[:success] = "Course added to registration period"
-      redirect_to cohort_admin_course_cohort_path(@course, service.course_cohort.cohort)
+      redirect_to cohort_admin_course_cohort_path(@course, service.course_cohort.registration_period)
     else
       @form.add_service_errors(service.errors)
       render :new, status: :unprocessable_content

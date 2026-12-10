@@ -9,7 +9,7 @@ RSpec.describe API::DeclarationSerializer, type: :serializer do
   end
 
   let(:application) { create(:application, :accepted, :for_cohort_starting_on, registration_starts_at: Date.new(2021, 4, 1)) }
-  let(:cohort) { application.cohort }
+  let(:cohort) { application.registration_period }
   let(:lead_provider) { application.lead_provider }
   let(:delivery_partner) do
     create(:delivery_partner, lead_providers: { cohort => lead_provider })

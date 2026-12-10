@@ -10,7 +10,7 @@ RSpec.describe HandleSubmissionForStore do
   let(:cohort) { create(:cohort, :current) }
   let(:course) { Course.reception }
   let(:lead_provider) { LeadProvider.all.sample }
-  let!(:course_cohort) { create(:course_cohort, course:, cohort:) }
+  let!(:course_cohort) { create(:course_cohort, course:, registration_period: cohort) }
 
   let(:store) do
     {

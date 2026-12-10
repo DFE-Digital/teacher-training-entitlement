@@ -27,7 +27,7 @@ module Statements
           next if filters[:declaration_type] && declaration_type != filters[:declaration_type]
 
           applications = milestone_scope
-                           .fetch(scope).includes(course_cohort: :cohort)
+                           .fetch(scope).includes(course_cohort: :registration_period)
                            .to_a
 
           applications = applications.select { _1.teacher.full_name =~ re } if filters[:teacher_name]

@@ -257,7 +257,7 @@ RSpec.describe "API V2 application accept and reject endpoints", type: :request 
       context "when the teacher has another pending application" do
         let(:trn) { nil }
 
-        before { create(:application, teacher: application.teacher, course_cohort: create(:course_cohort, course: application.course, cohort: create(:cohort, :next)), lead_provider: current_lead_provider) }
+        before { create(:application, teacher: application.teacher, course_cohort: create(:course_cohort, course: application.course, registration_period: create(:cohort, :next)), lead_provider: current_lead_provider) }
 
         it "keeps the refresh token" do
           reject

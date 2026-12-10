@@ -4,7 +4,7 @@ RSpec.describe Declaration, type: :model do
   subject(:declaration) { build(:declaration, application:, delivery_partner: nil) }
 
   let(:application) { create(:application, :accepted, course_cohort:) }
-  let(:course_cohort) { create(:course_cohort, cohort:) }
+  let(:course_cohort) { create(:course_cohort, registration_period: cohort) }
   let(:cohort) { create(:cohort, registration_starts_at: Date.new(2023, 4, 1)) }
 
   describe "associations" do
@@ -30,7 +30,7 @@ RSpec.describe Declaration, type: :model do
 
       let(:application) { create(:application, :accepted) }
       let(:lead_provider) { application.lead_provider }
-      let(:cohort) { application.cohort }
+      let(:cohort) { application.registration_period }
       let(:milestone) { course_milestone(course_cohort.course, :started) }
       let(:primary_partner) { create(:delivery_partner, name: "Delivery Partner #{SecureRandom.uuid}", lead_providers: { cohort => lead_provider }) }
       let(:secondary_partner) { create(:delivery_partner, name: "Delivery Partner #{SecureRandom.uuid}", lead_providers: { cohort => lead_provider }) }
@@ -112,10 +112,10 @@ RSpec.describe Declaration, type: :model do
 
       let(:lead_provider) { create(:lead_provider) }
       let :delivery_partner do
-        create :delivery_partner, name: "Delivery Partner #{SecureRandom.uuid}", lead_providers: { application.cohort => lead_provider }
+        create :delivery_partner, name: "Delivery Partner #{SecureRandom.uuid}", lead_providers: { application.registration_period => lead_provider }
       end
       let :second_partner do
-        create :delivery_partner, name: "Delivery Partner #{SecureRandom.uuid}", lead_providers: { application.cohort => application.lead_provider }
+        create :delivery_partner, name: "Delivery Partner #{SecureRandom.uuid}", lead_providers: { application.registration_period => application.lead_provider }
       end
       let :old_cohort_partner do
         create :delivery_partner, name: "Delivery Partner #{SecureRandom.uuid}", lead_providers: {
@@ -158,7 +158,7 @@ RSpec.describe Declaration, type: :model do
         let(:lead_provider) { create(:lead_provider) }
         let(:application) { create(:application, :accepted, course_cohort:, lead_provider:) }
         let(:cohort) { create(:cohort, registration_starts_at: Date.new(cohort_start_year, 4, 1)) }
-        let(:course_cohort) { create(:course_cohort, cohort:) }
+        let(:course_cohort) { create(:course_cohort, registration_period: cohort) }
         let(:milestone) do
           course_cohort.course.milestones.find_or_create_by!(declaration_type: Milestone::STARTED) do |record|
             record.acceptance_window_start_offset = 0
@@ -220,7 +220,7 @@ RSpec.describe Declaration, type: :model do
       context "with existing declarations" do
         let(:cohort_start_year) { described_class::DELIVER_PARTNER_REQUIRED_FROM }
         let(:cohort) { create(:cohort, registration_starts_at: Date.new(cohort_start_year, 4, 1)) }
-        let(:course_cohort) { create(:course_cohort, cohort:) }
+        let(:course_cohort) { create(:course_cohort, registration_period: cohort) }
         let(:milestone) do
           course_cohort.course.milestones.find_or_create_by!(declaration_type: Milestone::STARTED) do |record|
             record.acceptance_window_start_offset = 0
@@ -634,7 +634,7 @@ RSpec.describe Declaration, type: :model do
         create(:declaration,
                :completed,
                :payable,
-               application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, cohort: cohort_not_requiring_delivery_partner), lead_provider:),
+               application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, registration_period: cohort_not_requiring_delivery_partner), lead_provider:),
                lead_provider:,
                delivery_partner: nil)
       end
@@ -643,7 +643,7 @@ RSpec.describe Declaration, type: :model do
           create(:declaration,
                  :completed,
                  :payable,
-                 application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, cohort: cohort_not_requiring_delivery_partner), lead_provider:),
+                 application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, registration_period: cohort_not_requiring_delivery_partner), lead_provider:),
                  lead_provider:,
                  delivery_partner: nil)
         end
@@ -653,7 +653,7 @@ RSpec.describe Declaration, type: :model do
         # Not a completed declaration.
         create(:declaration,
                :payable,
-               application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, cohort: cohort_not_requiring_delivery_partner), lead_provider:),
+               application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, registration_period: cohort_not_requiring_delivery_partner), lead_provider:),
                lead_provider:,
                delivery_partner: nil,
                declaration_type: "retained-1")
@@ -663,7 +663,7 @@ RSpec.describe Declaration, type: :model do
         create(:declaration,
                :completed,
                :payable,
-               application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, cohort: cohort_not_requiring_delivery_partner), lead_provider: other_lead_provider),
+               application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, registration_period: cohort_not_requiring_delivery_partner), lead_provider: other_lead_provider),
                lead_provider: other_lead_provider,
                delivery_partner: nil)
 
@@ -672,7 +672,7 @@ RSpec.describe Declaration, type: :model do
         create(:declaration,
                :completed,
                :payable,
-               application: create(:application, :accepted, course_cohort: create(:course_cohort, course: other_course, cohort: cohort_not_requiring_delivery_partner), lead_provider:),
+               application: create(:application, :accepted, course_cohort: create(:course_cohort, course: other_course, registration_period: cohort_not_requiring_delivery_partner), lead_provider:),
                lead_provider:,
                delivery_partner: nil)
 
@@ -680,7 +680,7 @@ RSpec.describe Declaration, type: :model do
         Declaration.states.keys.excluding(Declaration::BILLABLE_STATES + Declaration::VOIDABLE_STATES).each do |state|
           create(:declaration,
                  :completed,
-                 application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, cohort: cohort_not_requiring_delivery_partner), lead_provider:),
+                 application: create(:application, :accepted, course_cohort: create(:course_cohort, course:, registration_period: cohort_not_requiring_delivery_partner), lead_provider:),
                  lead_provider:,
                  delivery_partner: nil,
                  state:)
@@ -701,7 +701,7 @@ RSpec.describe Declaration, type: :model do
 
       let(:declarations) do
         described_class.states.keys.map do |state|
-          application = create(:application, course_cohort: create(:course_cohort, cohort: cohort_not_requiring_delivery_partner))
+          application = create(:application, course_cohort: create(:course_cohort, registration_period: cohort_not_requiring_delivery_partner))
 
           create(:declaration, application:, state:, delivery_partner: nil)
         end
@@ -784,7 +784,7 @@ RSpec.describe Declaration, type: :model do
       let(:course_identifier) { course.identifier }
       let(:declaration) do
         create(:declaration,
-               application: create(:application, course_cohort: create(:course_cohort, course:, cohort: cohort_not_requiring_delivery_partner)),
+               application: create(:application, course_cohort: create(:course_cohort, course:, registration_period: cohort_not_requiring_delivery_partner)),
                delivery_partner: nil)
       end
 
@@ -794,7 +794,7 @@ RSpec.describe Declaration, type: :model do
           next unless course
 
           create(:declaration,
-                 application: create(:application, course_cohort: create(:course_cohort, course:, cohort: cohort_not_requiring_delivery_partner)),
+                 application: create(:application, course_cohort: create(:course_cohort, course:, registration_period: cohort_not_requiring_delivery_partner)),
                  delivery_partner: nil)
         end
       end
@@ -857,12 +857,12 @@ RSpec.describe Declaration, type: :model do
     let :lead_provider do
       create :lead_provider, delivery_partners: {
         course_cohort => twenty_three_partner,
-        create(:course_cohort, course: create(:course), cohort: create(:cohort, registration_starts_at: Date.new(2024, 4, 1))) => twenty_four_partner,
+        create(:course_cohort, course: create(:course), registration_period: create(:cohort, registration_starts_at: Date.new(2024, 4, 1))) => twenty_four_partner,
       }
     end
 
     let(:twenty_three) { create(:cohort, registration_starts_at: Date.new(2023, 4, 1)) }
-    let(:course_cohort) { create(:course_cohort, cohort: twenty_three) }
+    let(:course_cohort) { create(:course_cohort, registration_period: twenty_three) }
     let(:milestone) do
       course_cohort.course.milestones.find_or_create_by!(declaration_type: Milestone::STARTED) do |record|
         record.acceptance_window_start_offset = 0

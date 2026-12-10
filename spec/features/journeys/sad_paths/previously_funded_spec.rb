@@ -11,7 +11,7 @@ RSpec.feature "Previously funded participant", type: :feature do
 
   before do
     previous_cohort = create(:cohort, registration_starts_at: 1.year.ago, registration_ends_at: 6.months.ago)
-    previous_course_cohort = create(:course_cohort, course: course_cohort.course, cohort: previous_cohort)
+    previous_course_cohort = create(:course_cohort, course: course_cohort.course, registration_period: previous_cohort)
 
     create(:application,
            :completed,

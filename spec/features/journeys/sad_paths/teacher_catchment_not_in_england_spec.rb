@@ -26,7 +26,7 @@ RSpec.feature "Sad journey", :with_default_lead_provider, type: :feature do
     end
 
     expect_page_to_have(path: "/registration/course-start-date", submit_form: true) do
-      page.choose(course_cohort.cohort.name, visible: :all)
+      page.choose(course_cohort.registration_period.name, visible: :all)
     end
 
     expect_page_to_have(path: "/registration/choose-your-provider", submit_form: true) do

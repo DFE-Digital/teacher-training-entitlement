@@ -24,7 +24,7 @@ module Applications
 
   private
 
-    delegate :cohort, to: :application
+    delegate :registration_period, to: :application
 
     def accepted_application
       return if application.accepted_status?
@@ -41,7 +41,7 @@ module Applications
 
     def cohort_has_funding_cap
       return if errors.any?
-      return if cohort.funding_cap?
+      return if registration_period.funding_cap?
 
       errors.add(:application, :cohort_does_not_accept_capping)
     end

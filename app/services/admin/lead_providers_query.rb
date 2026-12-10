@@ -2,7 +2,7 @@ module Admin
   class LeadProvidersQuery
     def initialize(cohort: nil, academic_year: nil)
       @search_scope = if cohort
-                        { cohort: }
+                        { registration_period: cohort }
                       elsif academic_year
                         { academic_year: }
                       end
@@ -19,8 +19,8 @@ module Admin
 
       @resources = scope.map do |resource|
         applications = resource.applications.select do |application|
-          next true if @search_scope[:cohort] && application.course_cohort.cohort_id == @search_scope[:cohort].id
-          next true if @search_scope[:cohort] && application.course_cohort.academic_year == @search_scope[:academic_year]
+          next true if @search_scope[:registration_period] && application.course_cohort.cohort_id == @search_scope[:registration_period].id
+          next true if @search_scope[:registration_period] && application.course_cohort.academic_year == @search_scope[:academic_year]
 
           true
         end

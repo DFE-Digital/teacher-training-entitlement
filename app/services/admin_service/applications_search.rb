@@ -22,7 +22,7 @@ private
         :lead_provider,
         :current_application_lead_provider,
         application_lead_providers: %i[lead_provider],
-        course_cohort: %i[course cohort],
+        course_cohort: %i[course registration_period],
       )
       .merge(application_filter_scope)
   end

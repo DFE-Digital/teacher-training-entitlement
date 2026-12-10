@@ -14,7 +14,7 @@ module Admin
       service.call
       if service.errors.blank?
         flash[:success] = "Course providers updated"
-        redirect_to cohort_admin_course_cohort_path(@course_cohort.course, @course_cohort.cohort)
+        redirect_to cohort_admin_course_cohort_path(@course_cohort.course, @course_cohort.registration_period)
       else
         @course_cohort = service.course_cohort
         @selected_lead_providers = service.selected_lead_providers

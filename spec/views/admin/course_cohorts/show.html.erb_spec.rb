@@ -6,7 +6,7 @@ RSpec.describe "admin/course_cohorts/show.html.erb", type: :view do
   let(:admin) { create(:admin, super_admin: true) }
   let(:cohort) { create(:cohort) }
   let(:course) { create(:course) }
-  let(:course_cohort) { create(:course_cohort, cohort:, course:) }
+  let(:course_cohort) { create(:course_cohort, registration_period: cohort, course:) }
   let(:lead_provider) { create(:lead_provider) }
   let(:generic_contract_year) do
     create(

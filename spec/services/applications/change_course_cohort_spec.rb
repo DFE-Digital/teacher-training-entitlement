@@ -4,14 +4,14 @@ RSpec.describe Applications::ChangeCourseCohort, type: :model do
   subject(:service) { described_class.new(application:, course_cohort: target_course_cohort) }
 
   let(:application) { create(:application, :accepted, course_cohort:) }
-  let(:course_cohort) { create(:course_cohort, course:, cohort:) }
+  let(:course_cohort) { create(:course_cohort, course:, registration_period: cohort) }
   let(:course) { create(:course) }
   let(:cohort) { create(:cohort, :current) }
 
   let(:target_course_cohort) do
     create(:course_cohort,
            course: target_course,
-           cohort: target_cohort)
+           registration_period: target_cohort)
   end
 
   let(:target_course) { course }

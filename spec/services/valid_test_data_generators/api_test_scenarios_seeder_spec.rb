@@ -211,15 +211,15 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           primary_cohort = RegistrationPeriod.find_by(registration_starts_at: registration_start_dates[0])
           secondary_cohort = RegistrationPeriod.find_by(registration_starts_at: registration_start_dates[2])
 
-          expect(CourseCohort.find_by(course:, cohort: primary_cohort)).to be_present
-          expect(CourseCohort.find_by(course:, cohort: secondary_cohort)).to be_present
+          expect(CourseCohort.find_by(course:, registration_period: primary_cohort)).to be_present
+          expect(CourseCohort.find_by(course:, registration_period: secondary_cohort)).to be_present
         end
 
         it "creates started and completed milestones on the course cohorts" do
           seeder.call
 
           course = Course.find_by!(identifier: "tte-early-years")
-          course_cohorts = CourseCohort.joins(:cohort).where(course:, registration_periods: { registration_starts_at: registration_start_dates })
+          course_cohorts = CourseCohort.joins(:registration_period).where(course:, registration_periods: { registration_starts_at: registration_start_dates })
 
           expect(course_cohorts.map { |course_cohort| course_cohort.milestones.pluck(:declaration_type) })
             .to all(match_array(%w[started completed]))
@@ -241,8 +241,8 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           course = Course.find_by!(identifier: "tte-early-years")
           primary_cohort = RegistrationPeriod.find_by!(registration_starts_at: registration_start_dates[0])
           secondary_cohort = RegistrationPeriod.find_by!(registration_starts_at: registration_start_dates[2])
-          primary_course_cohort = CourseCohort.find_by!(course:, cohort: primary_cohort)
-          secondary_course_cohort = CourseCohort.find_by!(course:, cohort: secondary_cohort)
+          primary_course_cohort = CourseCohort.find_by!(course:, registration_period: primary_cohort)
+          secondary_course_cohort = CourseCohort.find_by!(course:, registration_period: secondary_cohort)
 
           expect(lead_provider.updateable_applications.where(course_cohort: primary_course_cohort).count).to eq(11)
           expect(lead_provider.updateable_applications.where(course_cohort: secondary_course_cohort).count).to eq(1)
@@ -252,7 +252,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           seeder.call
 
           course = Course.find_by!(identifier: "tte-early-years")
-          course_cohorts = CourseCohort.joins(:cohort).where(course:, registration_periods: { registration_starts_at: registration_start_dates })
+          course_cohorts = CourseCohort.joins(:registration_period).where(course:, registration_periods: { registration_starts_at: registration_start_dates })
 
           expect(course_cohorts).to all(
             have_attributes(

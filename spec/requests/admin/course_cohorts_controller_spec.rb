@@ -35,7 +35,7 @@ RSpec.describe Admin::CourseCohortsController, :ecf_api_disabled, type: :request
   context "when logged in as super admin" do
     before { sign_in_as_admin(super_admin: true) }
 
-    let(:course_cohort) { create(:course_cohort, cohort:, course:, lead_provider:) }
+    let(:course_cohort) { create(:course_cohort, registration_period: cohort, course:, lead_provider:) }
 
     describe "#show" do
       before do
@@ -46,7 +46,7 @@ RSpec.describe Admin::CourseCohortsController, :ecf_api_disabled, type: :request
       it { is_expected.to have_http_status :success }
 
       it "links back" do
-        expect(response.body).to include(%(href="#{cohort_admin_course_cohorts_path(course_cohort.cohort)}"))
+        expect(response.body).to include(%(href="#{cohort_admin_course_cohorts_path(course_cohort.registration_period)}"))
       end
 
       it "shows the cohort name" do
@@ -204,7 +204,7 @@ RSpec.describe Admin::CourseCohortsController, :ecf_api_disabled, type: :request
   context "when logged in as normal admin" do
     before { sign_in_as_admin }
 
-    let(:course_cohort) { create(:course_cohort, cohort:, course:, lead_provider:) }
+    let(:course_cohort) { create(:course_cohort, registration_period: cohort, course:, lead_provider:) }
 
     shared_examples "inaccessible to normal admins" do
       it { is_expected.to redirect_to sign_in_path }
@@ -238,7 +238,7 @@ RSpec.describe Admin::CourseCohortsController, :ecf_api_disabled, type: :request
   end
 
   context "when not logged in" do
-    let(:course_cohort) { create(:course_cohort, cohort:, course:, lead_provider:) }
+    let(:course_cohort) { create(:course_cohort, registration_period: cohort, course:, lead_provider:) }
 
     describe "#show" do
       before { get cohort_admin_course_cohort_path(course_cohort.course, cohort) }

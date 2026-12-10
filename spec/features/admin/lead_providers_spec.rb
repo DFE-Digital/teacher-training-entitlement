@@ -4,7 +4,7 @@ RSpec.feature "Listing and viewing course providers", type: :feature do
   include Helpers::AdminLogin
 
   let(:cohort) { create(:cohort, start_year: Date.current.year) }
-  let(:course_cohort) { create(:course_cohort, cohort:, academic_year: cohort.start_year) }
+  let(:course_cohort) { create(:course_cohort, registration_period: cohort, academic_year: cohort.start_year) }
   let(:contracts) { create_list(:course_cohort_provider, 5, course_cohort:) }
   let(:providers) { contracts.map(&:lead_provider) }
   let!(:delivery_partner) do

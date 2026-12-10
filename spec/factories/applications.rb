@@ -10,12 +10,12 @@ FactoryBot.define do
     transient do
       lead_provider { nil }
       course { Course.find_by(identifier: Course::IDENTIFIERS.first) || create(Course::IDENTIFIERS.first.to_sym) }
-      cohort { course_cohort.cohort }
+      cohort { course_cohort.registration_period }
     end
 
-    course_cohort { course.course_cohorts.last || create(:course_cohort, course:, cohort:) }
+    course_cohort { course.course_cohorts.last || create(:course_cohort, course:, registration_period: cohort) }
     funding_choice { Application.funding_choices.keys.first }
-    funded_place { course_cohort.cohort.funding_cap ? FundingEligibility::FUNDED_ELIGIBILITY_RESULT.to_s == funding_eligibility.to_s : nil }
+    funded_place { course_cohort.registration_period.funding_cap ? FundingEligibility::FUNDED_ELIGIBILITY_RESULT.to_s == funding_eligibility.to_s : nil }
 
     after(:create) do |application, evaluator|
       lead_provider = evaluator.lead_provider || LeadProvider.first || create(:lead_provider)
@@ -42,7 +42,7 @@ FactoryBot.define do
       end
 
       cohort { create(:cohort, registration_starts_at:) }
-      course_cohort { create(:course_cohort, course:, cohort:) }
+      course_cohort { create(:course_cohort, course:, registration_period: cohort) }
     end
 
     trait :with_school do
@@ -80,7 +80,7 @@ FactoryBot.define do
 
     trait :eligible_for_funded_place do
       eligible_for_funding
-      funded_place { course_cohort.cohort.funding_cap ? true : nil }
+      funded_place { course_cohort.registration_period.funding_cap ? true : nil }
     end
 
     trait :with_funded_place do
@@ -98,8 +98,8 @@ FactoryBot.define do
 
       after(:create) do |application|
         course = application.course.rebranded_alternative_courses.first
-        previous_registration_starts_at = application.cohort.registration_starts_at.prev_month
-        previous_registration_starts_at = application.cohort.registration_starts_at.next_month if previous_registration_starts_at.year < 2021
+        previous_registration_starts_at = application.registration_period.registration_starts_at.prev_month
+        previous_registration_starts_at = application.registration_period.registration_starts_at.next_month if previous_registration_starts_at.year < 2021
 
         previous_cohort = RegistrationPeriod.find_by(registration_starts_at: previous_registration_starts_at) ||
           create(
@@ -108,8 +108,8 @@ FactoryBot.define do
             registration_starts_at: previous_registration_starts_at,
           )
 
-        if previous_cohort == application.cohort
-          registration_starts_at = application.cohort.registration_starts_at.prev_year
+        if previous_cohort == application.registration_period
+          registration_starts_at = application.registration_period.registration_starts_at.prev_year
           previous_cohort = create(:cohort, :with_funding_cap,
                                    start_year: registration_starts_at.year,
                                    registration_starts_at:)

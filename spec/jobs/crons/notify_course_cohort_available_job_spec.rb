@@ -4,7 +4,7 @@ RSpec.describe Crons::NotifyCourseCohortAvailableJob, type: :job do
   describe "#perform" do
     before do
       cc = create(:course_cohort)
-      cc.cohort.update!(registration_starts_at: Date.current)
+      cc.registration_period.update!(registration_starts_at: Date.current)
     end
 
     context "when teacher is registered for npd notification" do

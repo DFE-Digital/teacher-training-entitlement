@@ -17,7 +17,7 @@ RSpec.describe Application do
       create(
         :course_cohort,
         course: create(:course),
-        cohort: create(:cohort, registration_starts_at: Date.new(2027, 1, 1)),
+        registration_period: create(:cohort, registration_starts_at: Date.new(2027, 1, 1)),
         training_starts_at: Date.new(2027, 3, 1),
       )
     end
@@ -166,7 +166,7 @@ RSpec.describe Application do
 
     context "when the cohort does not have a funding cap" do
       let(:cohort) { create(:cohort, :without_funding_cap, registration_starts_at: Date.new(2024, 5, 1)) }
-      let(:course_cohort) { create(:course_cohort, cohort:) }
+      let(:course_cohort) { create(:course_cohort, registration_period: cohort) }
 
       subject { build(:application, :accepted, course_cohort:) }
 

@@ -43,7 +43,7 @@ namespace :declarations do
     ]
 
     course_setups = courses.map do |course|
-      course_cohort = CourseCohort.find_or_create_by!(course:, cohort:) do |record|
+      course_cohort = CourseCohort.find_or_create_by!(course:, registration_period: cohort) do |record|
         record.academic_year = started_on.year
         record.ecf_id = SecureRandom.uuid
       end

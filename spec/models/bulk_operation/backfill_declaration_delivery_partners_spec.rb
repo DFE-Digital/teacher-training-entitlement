@@ -86,7 +86,7 @@ RSpec.describe BulkOperation::BackfillDeclarationDeliveryPartners, type: :model 
   describe "#run!" do
     let(:lead_provider) { LeadProvider.first }
     let(:cohort) { create(:cohort, registration_starts_at: Date.new(2023, 4, 1)) }
-    let(:course_cohort) { create(:course_cohort, cohort:) }
+    let(:course_cohort) { create(:course_cohort, registration_period: cohort) }
     let(:milestone) { course_milestone(course_cohort.course, :started) }
     let(:bulk_operation) { create(:backfill_declaration_delivery_partners_bulk_operation, admin: create(:admin)) }
     let(:instance) { described_class.new(bulk_operation:) }

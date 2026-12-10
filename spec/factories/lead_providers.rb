@@ -14,7 +14,7 @@ FactoryBot.define do
       partnerships = if evaluator.delivery_partners.is_a?(Hash)
                        evaluator.delivery_partners
                      elsif evaluator.delivery_partners&.any?
-                       { create(:course_cohort, cohort: create(:cohort, :current)) => evaluator.delivery_partners }
+                       { create(:course_cohort, registration_period: create(:cohort, :current)) => evaluator.delivery_partners }
                      else
                        {}
                      end

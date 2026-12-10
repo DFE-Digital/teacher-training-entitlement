@@ -13,7 +13,7 @@ FactoryBot.define do
       partnerships = if evaluator.lead_providers.is_a?(Hash)
                        evaluator.lead_providers
                      elsif evaluator.lead_providers&.any?
-                       { create(:course_cohort, cohort: create(:cohort, :current)) => evaluator.lead_providers }
+                       { create(:course_cohort, registration_period: create(:cohort, :current)) => evaluator.lead_providers }
                      else
                        {}
                      end

@@ -27,8 +27,8 @@ RSpec.describe Admin::Finance::StatementsController, type: :request do
     let!(:statement_b) { create(:statement, lead_provider: filter_lead_provider, start_date: Date.new(2023, 11, 1)) }
 
     before do
-      create(:declaration, :started, statement: statement_a, course_cohort: create(:course_cohort, cohort: cohort_a))
-      create(:declaration, :started, statement: statement_b, course_cohort: create(:course_cohort, cohort: cohort_b))
+      create(:declaration, :started, statement: statement_a, course_cohort: create(:course_cohort, registration_period: cohort_a))
+      create(:declaration, :started, statement: statement_b, course_cohort: create(:course_cohort, registration_period: cohort_b))
     end
 
     subject do

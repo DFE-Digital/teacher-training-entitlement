@@ -22,13 +22,13 @@ module Applications
     end
 
     def course_cohort
-      @course_cohort ||= CourseCohort.find_by(cohort: @new_cohort, course: @application.course)
+      @course_cohort ||= CourseCohort.find_by(registration_period: @new_cohort, course: @application.course)
     end
 
   private
 
     def different_cohort
-      add_error(:base, :must_be_different) if @new_cohort.id == @application.cohort.id
+      add_error(:base, :must_be_different) if @new_cohort.id == @application.registration_period.id
     end
 
     def declarations_present

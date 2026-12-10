@@ -27,7 +27,7 @@ module Applications
 
   private
 
-    delegate :cohort, :teacher, :lead_provider, to: :application
+    delegate :registration_period, :teacher, :lead_provider, to: :application
 
     def not_already_accepted
       return if application.blank?
@@ -43,7 +43,7 @@ module Applications
 
     def accept_application!
       opts = { status: Application::ACCEPTED }
-      opts[:funded_place] = funded_place if cohort.funding_cap?
+      opts[:funded_place] = funded_place if registration_period.funding_cap?
 
       application.transition_status!(Application::ACCEPTED, **opts)
 
@@ -52,7 +52,7 @@ module Applications
 
     def eligible_for_funded_place
       return if errors.any?
-      return unless cohort.funding_cap?
+      return unless registration_period.funding_cap?
 
       if funded_place && !application.eligible_for_funding
         errors.add(:application, :not_eligible_for_funded_place)
@@ -70,7 +70,7 @@ module Applications
     end
 
     def validate_funded_place?
-      errors.blank? && cohort.funding_cap?
+      errors.blank? && registration_period.funding_cap?
     end
   end
 end

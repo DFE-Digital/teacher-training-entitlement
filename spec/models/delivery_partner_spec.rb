@@ -148,8 +148,8 @@ RSpec.describe DeliveryPartner, type: :model do
     let(:other_cohort) { create :cohort, registration_starts_at: Date.new(2024, 5, 1) }
 
     before do
-      create(:course_cohort, course:, cohort:, lead_provider:)
-      create(:course_cohort, course:, cohort: other_cohort, lead_provider:)
+      create(:course_cohort, course:, registration_period: cohort, lead_provider:)
+      create(:course_cohort, course:, registration_period: other_cohort, lead_provider:)
     end
 
     it "returns every course cohort of courses the partner delivers for the lead provider" do
@@ -161,7 +161,7 @@ RSpec.describe DeliveryPartner, type: :model do
     end
 
     context "when the lead provider has no course cohort provider for one of the course's cohorts" do
-      let(:uncontracted_course_cohort) { CourseCohort.find_by!(course:, cohort: other_cohort) }
+      let(:uncontracted_course_cohort) { CourseCohort.find_by!(course:, registration_period: other_cohort) }
 
       before do
         CourseCohortProvider.where(course_cohort: uncontracted_course_cohort, lead_provider:).delete_all

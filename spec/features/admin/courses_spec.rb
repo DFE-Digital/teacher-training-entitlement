@@ -26,15 +26,15 @@ RSpec.feature "Listing and viewing courses", type: :feature do
       visit(admin_course_cohorts_path)
 
       course = Course.order(name: :asc).first
-      course_cohort = course.course_cohorts.max_by { |cc| cc.cohort.registration_starts_at }
+      course_cohort = course.course_cohorts.max_by { |cc| cc.registration_period.registration_starts_at }
 
-      click_link(course_cohort.cohort.description)
+      click_link(course_cohort.registration_period.description)
       click_link(course.name)
 
       expect(page).to have_css("h1", text: course.name)
 
       within(".govuk-summary-list", match: :first) do |summary_list|
-        expect(summary_list).to have_summary_item("Registration period", course_cohort.cohort.registration_period)
+        expect(summary_list).to have_summary_item("Registration period", course_cohort.registration_period.registration_period)
         expect(summary_list).to have_summary_item("Identifier", course.identifier)
         expect(summary_list).to have_summary_item("Term", course_cohort.term_identifier)
         expect(summary_list).to have_summary_item("Group", course.course_group)
@@ -42,7 +42,7 @@ RSpec.feature "Listing and viewing courses", type: :feature do
       end
 
       expect(page).to have_css("h2", text: "Providers")
-      expect(page).to have_current_path(cohort_admin_course_cohort_path(course, course_cohort.cohort))
+      expect(page).to have_current_path(cohort_admin_course_cohort_path(course, course_cohort.registration_period))
     end
 
     scenario "filtering courses by academic year" do
@@ -51,13 +51,13 @@ RSpec.feature "Listing and viewing courses", type: :feature do
       cohort_2025 = create(:cohort, registration_starts_at: Date.new(2025, 10, 1))
 
       course_2026_a = build(:course, name: "Course 2026 A").tap(&:save!)
-      create(:course_cohort, course: course_2026_a, cohort: cohort_2026_october, academic_year: 2026)
+      create(:course_cohort, course: course_2026_a, registration_period: cohort_2026_october, academic_year: 2026)
 
       course_2026_b = build(:course, name: "Course 2026 B").tap(&:save!)
-      create(:course_cohort, course: course_2026_b, cohort: cohort_2026_february, academic_year: 2026)
+      create(:course_cohort, course: course_2026_b, registration_period: cohort_2026_february, academic_year: 2026)
 
       course_2025 = build(:course, name: "Course 2025").tap(&:save!)
-      create(:course_cohort, course: course_2025, cohort: cohort_2025, academic_year: 2025)
+      create(:course_cohort, course: course_2025, registration_period: cohort_2025, academic_year: 2025)
 
       visit(admin_course_cohorts_path)
 
@@ -72,7 +72,7 @@ RSpec.feature "Listing and viewing courses", type: :feature do
 
   def create_course_with_current_cohort(name:)
     course = build(:course, name:).tap(&:save!)
-    create(:course_cohort, course:, cohort: current_cohort)
+    create(:course_cohort, course:, registration_period: current_cohort)
     course
   end
 end

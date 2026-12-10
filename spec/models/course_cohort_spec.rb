@@ -5,7 +5,7 @@ RSpec.describe CourseCohort do
 
   describe "relationships" do
     it { is_expected.to belong_to(:course) }
-    it { is_expected.to belong_to(:cohort) }
+    it { is_expected.to belong_to(:registration_period) }
     it { is_expected.to have_many(:course_cohort_providers).dependent(:destroy) }
     it { is_expected.to have_many(:lead_providers).through(:course_cohort_providers) }
     it { is_expected.to have_many(:active_delivery_partnerships).through(:course) }
@@ -16,7 +16,7 @@ RSpec.describe CourseCohort do
   end
 
   describe "validations" do
-    subject(:course_cohort) { build(:course_cohort, cohort:, academic_year:) }
+    subject(:course_cohort) { build(:course_cohort, registration_period: cohort, academic_year:) }
 
     let(:cohort) { build(:cohort, registration_starts_at: Date.new(2027, 9, 1)) }
     let(:academic_year) { 2027 }
@@ -104,7 +104,7 @@ RSpec.describe CourseCohort do
     let(:course_cohort) do
       create(
         :course_cohort,
-        cohort: create(:cohort, registration_starts_at: Date.new(2028, 3, 1)),
+        registration_period: create(:cohort, registration_starts_at: Date.new(2028, 3, 1)),
         academic_year: nil,
         term_identifier: nil,
       )

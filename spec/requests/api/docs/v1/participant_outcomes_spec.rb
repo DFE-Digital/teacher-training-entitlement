@@ -7,7 +7,7 @@ RSpec.describe "Participant Outcomes endpoint", openapi_spec: "v1/swagger.yaml",
   let(:course_group) { CourseGroup.find_by(name: "reception") || create(:course_group, name: "reception") }
   let(:course) { create(:course, :npd_eirt) }
   let(:cohort) { create(:cohort, :current, funding_cap: true) }
-  let(:course_cohort) { create(:course_cohort, course:, cohort:) }
+  let(:course_cohort) { create(:course_cohort, course:, registration_period: cohort) }
   let(:application) do
     create(
       :application,

@@ -175,6 +175,8 @@ en:
     formats:
       admin: "%R on %d/%m/%Y"
   activerecord:
+    models:
+      registration_period: Cohort
     attributes:
       application:
       statement:
@@ -224,7 +226,7 @@ en:
             email:
               <<: *email
               too_long: Email must be shorter than %{count} characters
-        cohort:
+        registration_period:
           attributes:
             description:
               blank: Enter a description for the cohort

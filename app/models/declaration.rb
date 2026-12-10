@@ -19,7 +19,7 @@ class Declaration < ApplicationRecord
   belongs_to :clawback_declaration, optional: true
   belongs_to :paid_declaration, class_name: "Declaration", optional: true
   has_one :course_cohort, through: :application
-  has_one :cohort, through: :course_cohort, class_name: "RegistrationPeriod"
+  has_one :registration_period, through: :course_cohort
   has_many :outcomes, dependent: :destroy
 
   delegate :course, :teacher, to: :application

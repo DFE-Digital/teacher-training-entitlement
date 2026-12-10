@@ -9,7 +9,7 @@ RSpec.describe Course do
     it { is_expected.to have_many(:delivery_partners).through(:active_delivery_partnerships) }
     it { is_expected.to have_many(:course_cohorts) }
     it { is_expected.to have_many(:course_cohort_providers).through(:course_cohorts) }
-    it { is_expected.to have_many(:cohorts).through(:course_cohorts) }
+    it { is_expected.to have_many(:registration_periods).through(:course_cohorts) }
     it { is_expected.to have_many(:applications).through(:course_cohorts) }
     it { is_expected.to have_many(:contract_years) }
     it { is_expected.to have_many(:lead_provider_profiles) }

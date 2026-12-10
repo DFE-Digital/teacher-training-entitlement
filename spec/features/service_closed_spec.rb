@@ -27,7 +27,7 @@ RSpec.feature "Service is closed", type: :feature do
     page.click_button("Start now")
 
     expect(page).to have_text("Course start")
-    page.choose(course_cohort.cohort.name, visible: :all)
+    page.choose(course_cohort.registration_period.name, visible: :all)
 
     # Registration is now closed
     close_registration!

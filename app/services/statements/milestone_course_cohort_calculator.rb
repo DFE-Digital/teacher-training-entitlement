@@ -79,7 +79,7 @@ module Statements
       statement
         .declarations
         .billable
-        .includes(application: :teacher, course_cohort: :cohort)
+        .includes(application: :teacher, course_cohort: :registration_period)
         .where(milestone:, application: { funded_place: })
         .order(created_at: :desc)
     end

@@ -45,7 +45,7 @@ RSpec.feature "Recording audit trail via papertrail", :revisit, :versioning, typ
       APIToken.create_with_known_token!(raw_token, lead_provider:)
       create(:schedule, :tte_reception_autumn,
              course_group: application.course.course_group,
-             cohort: application.cohort)
+             cohort: application.registration_period)
 
       post accept_api_v1_application_path(application.ecf_id), headers:
     end
