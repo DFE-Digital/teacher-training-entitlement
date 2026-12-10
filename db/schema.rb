@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_114001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_114002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -556,6 +556,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_114001) do
     t.index ["one_login_subject"], name: "index_trn_requests_on_one_login_subject", unique: true
     t.index ["refresh_token_updated_at"], name: "index_trn_requests_on_refresh_token_updated_at"
     t.index ["teacher_id"], name: "index_trn_requests_on_teacher_id", unique: true
+  end
+
+  create_table "trs_webhook_messages", force: :cascade do |t|
+    t.string "message_id", null: false
+    t.string "message_type", null: false
+    t.string "message_source"
+    t.datetime "sent_at", null: false
+    t.jsonb "message", null: false
+    t.string "status", default: "pending", null: false
+    t.text "status_comment"
+    t.datetime "processed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_id"], name: "index_trs_webhook_messages_on_message_id", unique: true
   end
 
   create_table "versions", force: :cascade do |t|
