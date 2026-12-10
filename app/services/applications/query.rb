@@ -53,7 +53,7 @@ module Applications
     def where_cohort_start_year_in(cohort_start_years)
       return if ignore?(filter: cohort_start_years)
 
-      scope.merge!(Application.joins(course_cohort: :cohort).where(cohorts: { start_year: extract_conditions(cohort_start_years) }))
+      scope.merge!(Application.joins(course_cohort: :cohort).where(registration_periods: { start_year: extract_conditions(cohort_start_years) }))
     end
 
     def where_updated_since(updated_since)

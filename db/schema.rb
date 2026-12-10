@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -160,22 +160,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.datetime "created_at", null: false
     t.string "email"
     t.datetime "updated_at", null: false
-  end
-
-  create_table "cohorts", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "description", limit: 50, null: false
-    t.uuid "ecf_id"
-    t.boolean "funding_cap", default: false, null: false
-    t.string "identifier", null: false
-    t.date "registration_ends_at"
-    t.date "registration_starts_at"
-    t.integer "start_year", null: false
-    t.datetime "updated_at", null: false
-    t.index ["description"], name: "index_cohorts_on_description", unique: true
-    t.index ["ecf_id"], name: "index_cohorts_on_ecf_id", unique: true
-    t.index ["identifier"], name: "index_cohorts_on_identifier", unique: true
-    t.index ["start_year"], name: "index_cohorts_on_start_year"
   end
 
   create_table "contract_years", force: :cascade do |t|
@@ -440,6 +424,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.index ["email"], name: "index_registration_interests_on_email", unique: true
   end
 
+  create_table "registration_periods", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description", limit: 50, null: false
+    t.uuid "ecf_id"
+    t.boolean "funding_cap", default: false, null: false
+    t.string "identifier", null: false
+    t.date "registration_ends_at"
+    t.date "registration_starts_at"
+    t.integer "start_year", null: false
+    t.datetime "updated_at", null: false
+    t.index ["description"], name: "index_registration_periods_on_description", unique: true
+    t.index ["ecf_id"], name: "index_registration_periods_on_ecf_id", unique: true
+    t.index ["identifier"], name: "index_registration_periods_on_identifier", unique: true
+    t.index ["start_year"], name: "index_registration_periods_on_start_year"
+  end
+
   create_table "reports", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "data"
@@ -556,16 +556,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
   add_foreign_key "contract_years", "lead_providers"
   add_foreign_key "course_cohort_providers", "course_cohorts"
   add_foreign_key "course_cohort_providers", "lead_providers"
-  add_foreign_key "course_cohorts", "cohorts"
   add_foreign_key "course_cohorts", "courses"
   add_foreign_key "course_uplift_institutions", "courses"
   add_foreign_key "course_uplift_institutions", "institutions"
+  add_foreign_key "course_cohorts", "registration_periods", column: "cohort_id"
   add_foreign_key "declarations", "applications"
-  add_foreign_key "declarations", "cohorts"
   add_foreign_key "declarations", "declarations", column: "superseded_by_id"
   add_foreign_key "declarations", "delivery_partners"
   add_foreign_key "declarations", "delivery_partners", column: "secondary_delivery_partner_id"
   add_foreign_key "declarations", "lead_providers"
+  add_foreign_key "declarations", "registration_periods", column: "cohort_id"
   add_foreign_key "delivery_partnerships", "courses"
   add_foreign_key "delivery_partnerships", "delivery_partners"
   add_foreign_key "delivery_partnerships", "lead_providers"

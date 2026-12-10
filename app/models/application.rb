@@ -13,7 +13,7 @@ class Application < ApplicationRecord
   belongs_to :institution, optional: true
 
   has_one :course, through: :course_cohort
-  has_one :cohort, through: :course_cohort
+  has_one :cohort, through: :course_cohort, class_name: "RegistrationPeriod"
   has_many :milestones, through: :course_cohort
 
   # Convenience methods to access the institutionable through institution

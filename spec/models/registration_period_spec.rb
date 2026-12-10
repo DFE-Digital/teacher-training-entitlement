@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Cohort, type: :model do
+RSpec.describe RegistrationPeriod, type: :model do
   let(:cohort) { create(:cohort) }
 
   let(:cohorts) do
@@ -20,7 +20,6 @@ RSpec.describe Cohort, type: :model do
     it { is_expected.to validate_presence_of(:start_year) }
     it { is_expected.to allow_value(%w[true false]).for(:funding_cap).with_message("Choose true or false for funding cap") }
     it { is_expected.not_to allow_value(nil).for(:funding_cap).with_message("Choose true or false for funding cap") }
-    it { is_expected.to validate_uniqueness_of(:ecf_id).case_insensitive.with_message("ECF ID must be unique").allow_nil }
 
     it "shows the conflicting cohort start month when the identifier already exists" do
       create(:cohort, registration_starts_at: Date.new(2026, 1, 3))

@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :cohort do
+  factory :cohort, class: "RegistrationPeriod" do
     registration_starts_at { 1.week.ago.to_date.beginning_of_month }
     registration_ends_at { registration_starts_at.advance(months: 2) }
     funding_cap { true }
