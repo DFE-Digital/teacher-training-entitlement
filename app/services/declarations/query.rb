@@ -63,7 +63,7 @@ module Declarations
       scope.merge!(
         Declaration
           .joins(application: { course_cohort: :cohort })
-          .where(cohorts: { start_year: extract_conditions(cohort_start_years) }),
+          .where(registration_periods: { start_year: extract_conditions(cohort_start_years) }),
       )
     end
 
