@@ -27,6 +27,16 @@ RSpec.feature "admin management", type: :feature do
     then_the_admin_record_should_have_been_deleted_for(full_name: "Person who shall be deleted")
   end
 
+  scenario "showing when admins last signed in" do
+    admin_with_sign_in = create(:admin, full_name: "Admin with sign-in", last_signed_in_at: Time.zone.parse("2026-02-03 15:04"))
+    admin_without_sign_in = create(:admin, full_name: "Admin without sign-in")
+
+    given_i_am_on_the_admin_index
+
+    expect(admin_row(admin_with_sign_in)).to have_text("3 Feb 2026 3:04pm")
+    expect(admin_row(admin_without_sign_in)).to have_text("Not recorded")
+  end
+
   def given_i_am_on_the_admin_index
     visit(admin_settings_admins_path)
   end
@@ -68,6 +78,10 @@ RSpec.feature "admin management", type: :feature do
     row = page.find(:xpath, "//td[text()='#{full_name}']/..")
 
     row.find("a", text: "Delete").click
+  end
+
+  def admin_row(admin)
+    page.find(:xpath, "//td[text()='#{admin.full_name}']/..")
   end
 
   def then_the_admin_record_should_have_been_deleted_for(full_name:)

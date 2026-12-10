@@ -107,6 +107,7 @@
   - otp_hash
   - super_admin
   - updated_at
+  - last_signed_in_at
   :adjustments:
   - id
   - amount
