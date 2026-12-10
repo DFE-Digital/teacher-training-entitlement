@@ -342,6 +342,9 @@ en:
                 be specified for Applications from outside of England
               duplicate_delivery_partner: The property '#/secondary_delivery_partner_id'
                 cannot have the same value as the property '#/delivery_partner_id'
+            value:
+              does_not_match_parts: The value must be the contract value plus
+                the uplift value
         lead_provider:
           attributes:
             ecf_id:
@@ -405,7 +408,7 @@ en:
               taken: ECF ID must be unique
             payment_date:
               invalid: must be on or after the deadline date
-        user:
+        teacher:
           attributes:
             full_name:
               blank: Enter a full name
@@ -530,6 +533,7 @@ en:
               schedule_not_found: There is no schedule for the current course in the
                 specified cohort
               declarations_present: Cannot change cohort for an application with declarations
+              application_already_exists: This user already has an application for the selected cohort
             course_cohort:
               not_found: Cannot find course cohort for give new cohort/course
             application:
@@ -627,8 +631,8 @@ en:
               incorrect: Code is not correct. Please try again
         participants/change_trn:
           attributes:
-            user:
-              blank: User not found
+            teacher:
+              blank: Teacher not found
         declarations/statement_attacher:
           attributes:
             declaration:

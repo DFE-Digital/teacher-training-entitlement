@@ -63,8 +63,8 @@ RSpec.describe Applications::ChangeFundingEligibility, type: :model do
       it do
         aggregate_failures do
           expect(GenericMailer).to receive(:with).with(
-            to: application.user.email,
-            full_name: application.user.full_name,
+            to: application.teacher.email,
+            full_name: application.teacher.full_name,
             provider_name: application.lead_provider.name,
             course_name: application.course.name,
             ecf_id: application.ecf_id,
@@ -110,6 +110,32 @@ RSpec.describe Applications::ChangeFundingEligibility, type: :model do
           expect(subject.errors).to be_blank
           expect(application.reload.eligible_for_funding).to be_truthy
           expect(application.funding_eligibility).to eq("funded")
+        end
+      end
+    end
+
+    context "when the application is uplift eligible" do
+      context "when it is marked as eligible" do
+        let(:eligible_for_funding) { true }
+        let(:application) { create(:application, :accepted, funding_eligibility: :ineligible_setting, uplift_eligible: true) }
+
+        it "is funding uplift eligible" do
+          service.call
+
+          expect(application.reload).to be_funding_uplift_eligible
+        end
+      end
+
+      context "when it is marked as ineligible" do
+        let(:eligible_for_funding) { false }
+        let(:application) { create(:application, :pending, :eligible_for_funding, funded_place: false, uplift_eligible: true) }
+
+        it "is not funding uplift eligible but stays uplift eligible" do
+          service.call
+
+          application.reload
+          expect(application).not_to be_funding_uplift_eligible
+          expect(application).to be_uplift_eligible
         end
       end
     end

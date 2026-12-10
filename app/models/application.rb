@@ -8,7 +8,7 @@ class Application < ApplicationRecord
 
   has_paper_trail meta: { note: :version_note }
 
-  belongs_to :user
+  belongs_to :teacher
   belongs_to :course_cohort
   belongs_to :institution, optional: true
 
@@ -19,10 +19,10 @@ class Application < ApplicationRecord
   # Convenience methods to access the institutionable through institution
   # Rails delegated_type provides #school, #private_childcare_provider, #local_authority on Institution
   delegate :school, :private_childcare_provider, :local_authority, to: :institution, allow_nil: true
-  # Work/notification email for the application; for now the user's email.
-  delegate :email, to: :user
+  # Work/notification email for the application; for now the teacher's email.
+  delegate :email, to: :teacher
 
-  has_many :participant_id_changes, through: :user
+  has_many :participant_id_changes, through: :teacher
   has_many :application_events
   has_many :state_changes
   has_many :notifications
@@ -48,18 +48,17 @@ class Application < ApplicationRecord
   scope :not_rejected, -> { where.not(status: REJECTED) }
   scope :previous_valid_applications, -> { where(status: [PENDING, ACCEPTED, STARTED, DEFERRED]) }
   # Matches the value returned by #email; switch both together when the email moves to its own column.
-  scope :with_email, ->(emails) { where(user_id: User.where(email: emails).select(:id)) }
+  scope :with_email, ->(emails) { where(teacher_id: Teacher.where(email: emails).select(:id)) }
 
   attr_accessor :version_note, :admin_user, :assignment
 
   validates :ecf_id, uniqueness: { case_sensitive: false }
 
-  validates :user_id,
+  validates :teacher_id,
             uniqueness: {
               scope: :course_cohort_id,
-              conditions: -> { where.not(status: [REJECTED]) },
-              message: "/ Course Cohort already exists for user",
-            }, unless: -> { rejected_status? }
+              message: "/ Course Cohort already exists for teacher",
+            }
 
   validate :ensure_valid_status_transition, if: -> { status_changed? && not_admin_user? }
   validates :funded_place, inclusion: { in: [true, false] }, if: :validate_funded_place?
@@ -196,6 +195,22 @@ class Application < ApplicationRecord
 
   def funding_ineligible_reason
     funding_eligibility unless eligible_for_funding?
+  end
+
+  # It does not look up the uplift percentage, so it is cheap when listing applications.
+  # The percentage is only needed to work out the value of a declaration.
+  def funding_uplift_eligible?
+    eligible_for_funding? && uplift_eligible?
+  end
+
+  # uplift_eligible is locked when the application is created: the institution was one of the
+  # course uplift institutions. The percentage is saved on the generic contract year (no academic
+  # year) of the course and the current lead provider.
+  def uplift_percentage
+    return unless uplift_eligible?
+    return if course.nil? || lead_provider.nil?
+
+    course.contract_years.generic.find_by(lead_provider:)&.uplift_percentage
   end
 
   def transition_status!(status, reason: nil, metadata: {}, **attributes)

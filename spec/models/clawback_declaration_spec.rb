@@ -4,6 +4,7 @@ RSpec.describe ClawbackDeclaration, type: :model do
   subject(:clawback_declaration) { build(:clawback_declaration) }
 
   it { is_expected.to validate_presence_of(:paid_declaration) }
+  it { is_expected.to validate_numericality_of(:value).is_less_than_or_equal_to(0).allow_nil }
 
   describe "enums" do
     it {

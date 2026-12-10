@@ -24,7 +24,7 @@ on:
       - '**'  # Runs on every branch
 
 env:
-  RUBY_VERSION: '3.4.12'
+  RUBY_VERSION: '3.4.13'
   NODE_VERSION: '24.13.0'
   code-coverage-artifact-name: code_coverage_${{github.run_number}}
   unit-tests-artifact-name: unit_tests_${{github.run_number}}

@@ -49,7 +49,7 @@ RSpec.describe "API V2 application accept and reject endpoints", type: :request 
         accept(query: "?include=teacher")
 
         expect(json["included"].map { |r| r.slice("type", "id") }).to eq(
-          [{ "type" => "teacher", "id" => application.user.trn.presence || application.user.ecf_id }],
+          [{ "type" => "teacher", "id" => application.teacher.trn.presence || application.teacher.ecf_id }],
         )
       end
     end
@@ -232,7 +232,7 @@ RSpec.describe "API V2 application accept and reject endpoints", type: :request 
     end
 
     context "with refresh tokens" do
-      before { application.user.update!(trn:, refresh_token: "token", refresh_token_updated_at: Time.current) }
+      before { application.teacher.update!(trn:, refresh_token: "token", refresh_token_updated_at: Time.current) }
 
       context "when the teacher has no TRN and no other pending application" do
         let(:trn) { nil }
@@ -240,7 +240,7 @@ RSpec.describe "API V2 application accept and reject endpoints", type: :request 
         it "clears the refresh token" do
           reject
 
-          expect(application.user.reload.refresh_token).to be_nil
+          expect(application.teacher.reload.refresh_token).to be_nil
         end
       end
 
@@ -250,19 +250,19 @@ RSpec.describe "API V2 application accept and reject endpoints", type: :request 
         it "keeps the refresh token" do
           reject
 
-          expect(application.user.reload.refresh_token).to eq("token")
+          expect(application.teacher.reload.refresh_token).to eq("token")
         end
       end
 
       context "when the teacher has another pending application" do
         let(:trn) { nil }
 
-        before { create(:application, user: application.user, course_cohort: create(:course_cohort, course: application.course, cohort: create(:cohort, :next)), lead_provider: current_lead_provider) }
+        before { create(:application, teacher: application.teacher, course_cohort: create(:course_cohort, course: application.course, cohort: create(:cohort, :next)), lead_provider: current_lead_provider) }
 
         it "keeps the refresh token" do
           reject
 
-          expect(application.user.reload.refresh_token).to eq("token")
+          expect(application.teacher.reload.refresh_token).to eq("token")
         end
       end
     end

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe API::V2::Applications::OutcomesQuery do
   let(:lead_provider) { create(:lead_provider) }
   let(:application) { create(:application, lead_provider:) }
-  let(:declaration) { create(:declaration, :completed, :payable, application:, lead_provider:, user: application.user) }
+  let(:declaration) { create(:declaration, :completed, :payable, application:, lead_provider:, teacher: application.teacher) }
 
   def result
     described_class.new(lead_provider:, application_ids: [application.id]).call
@@ -25,14 +25,14 @@ RSpec.describe API::V2::Applications::OutcomesQuery do
 
   it "ignores outcomes of other providers' declarations" do
     other = create(:lead_provider)
-    other_declaration = create(:declaration, :completed, :payable, application:, lead_provider: other, user: application.user)
+    other_declaration = create(:declaration, :completed, :payable, application:, lead_provider: other, teacher: application.teacher)
     create(:outcome, declaration: other_declaration)
 
     expect(result).to be_empty
   end
 
   it "ignores non-completed declarations" do
-    started = create(:declaration, :started, :payable, application:, lead_provider:, user: application.user)
+    started = create(:declaration, :started, :payable, application:, lead_provider:, teacher: application.teacher)
     create(:outcome, declaration: started)
 
     expect(result).to be_empty

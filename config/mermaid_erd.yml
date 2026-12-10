@@ -4,13 +4,14 @@ only:
   - Schedule
   - CourseCohort
   - CourseCohortProvider
+  - CourseUpliftInstitution
   - Institution
   - School
   - PrivateChildcareProvider
   - LeadProvider
   - DeliveryPartnership
   - DeliveryPartner
-  - User
+  - Teacher
   - ApplicationLeadProvider
   - Application
   - ApplicationEvent

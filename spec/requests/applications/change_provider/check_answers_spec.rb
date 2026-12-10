@@ -4,9 +4,9 @@ RSpec.describe "Applications::ChangeProvider::CheckAnswers", type: :request do
   let(:application) { create(:application) }
   let(:provider_before_changed) { application.lead_provider }
   let(:new_provider) { create(:lead_provider) }
-  let(:user) { application.user }
+  let(:teacher) { application.teacher }
   let(:url) { "/applications/#{application.ecf_id}/change-provider/check-answers" }
-  let(:session) { { user_id: user.id, change_provider: { provider_id: session_provider_id } } }
+  let(:session) { { teacher_id: teacher.id, change_provider: { provider_id: session_provider_id } } }
   let(:session_provider_id) { nil }
 
   before do
@@ -48,6 +48,30 @@ RSpec.describe "Applications::ChangeProvider::CheckAnswers", type: :request do
     end
   end
 
+  describe "when the session provider is not offered for the application's course cohort" do
+    let(:session_provider_id) { create(:lead_provider).id }
+
+    it "redirects to the start page without changing the provider" do
+      expect { post url }.not_to(change { application.reload.lead_provider_id })
+      expect(response).to redirect_to(application_change_provider_start_index_path(application.ecf_id))
+    end
+  end
+
+  describe "when the user does not own the application" do
+    let(:teacher) { create(:teacher) }
+    let(:session_provider_id) { new_provider.id }
+
+    it "does not render the check answers page" do
+      get url
+      expect(response).to redirect_to(applications_path)
+    end
+
+    it "does not change the application provider" do
+      expect { post url }.not_to(change { application.reload.lead_provider_id })
+      expect(response).to redirect_to(applications_path)
+    end
+  end
+
   describe "POST /applications/:application_id/change-provider/check-answers" do
     context "with valid provider_id in the session" do
       let(:session_provider_id) { new_provider.id }
@@ -59,7 +83,7 @@ RSpec.describe "Applications::ChangeProvider::CheckAnswers", type: :request do
 
           post url
           aggregate_failures do
-            last_application = user.applications.reload.last
+            last_application = teacher.applications.reload.last
             expect(last_application).not_to be(application)
 
             expect(response).to redirect_to(application_change_provider_check_answers_path(application.ecf_id))
@@ -71,7 +95,7 @@ RSpec.describe "Applications::ChangeProvider::CheckAnswers", type: :request do
       end
 
       context "when changing provider succeeds" do
-        it "creates updates the application provider and redirects to user registrations path" do
+        it "creates updates the application provider and redirects to teacher registrations path" do
           post url
 
           aggregate_failures do

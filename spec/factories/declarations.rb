@@ -1,14 +1,14 @@
 FactoryBot.define do
   factory :declaration do
     transient do
-      user { create(:user) }
+      teacher { create(:teacher) }
       course { nil }
       course_cohort { course ? create(:course_cohort, course:) : create(:course_cohort) }
       paid_statement { nil }
       contract { nil }
     end
 
-    application { Application.has_been_accepted.find_by(user:, course_cohort:) || association(:application, :accepted, user:, course_cohort:) }
+    application { Application.has_been_accepted.find_by(teacher:, course_cohort:) || association(:application, :accepted, teacher:, course_cohort:) }
     lead_provider { application&.lead_provider || create(:lead_provider) }
     milestone do
       (application&.course || course_cohort.course).milestones.find_or_create_by!(declaration_type:) do |record|
@@ -29,8 +29,13 @@ FactoryBot.define do
     value do
       if application&.funded_place && milestone&.payment_percentage
         (contract&.teacher_funding || 100) * milestone.payment_percentage
+      else
+        0
       end
     end
+    # By default all the value is contract value, with no uplift.
+    contract_value { value }
+    uplift_value { 0 }
     statement do
       if application && lead_provider && LeadProvider.exists?(lead_provider.id)
         Statement.current(lead_provider:, course_group: application.course.course_group).first ||

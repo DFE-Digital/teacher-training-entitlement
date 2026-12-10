@@ -132,15 +132,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.string "notes"
     t.enum "status", enum_type: "application_statuses"
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
+    t.bigint "teacher_id", null: false
     t.date "training_starts_at"
     t.jsonb "registration_data", default: {}, null: false
+    t.boolean "uplift_eligible", default: false, null: false
     t.index ["course_cohort_id"], name: "index_applications_on_course_cohort_id"
     t.index ["ecf_id"], name: "index_applications_on_ecf_id", unique: true
     t.index ["institution_id"], name: "index_applications_on_institution_id"
     t.index ["status"], name: "index_applications_on_status"
-    t.index ["user_id", "course_cohort_id"], name: "index_applications_on_user_id_and_course_cohort_id", unique: true
-    t.index ["user_id"], name: "index_applications_on_user_id"
+    t.index ["teacher_id", "course_cohort_id"], name: "index_applications_on_teacher_id_and_course_cohort_id", unique: true
+    t.index ["teacher_id"], name: "index_applications_on_teacher_id"
   end
 
   create_table "bulk_operations", force: :cascade do |t|
@@ -189,6 +190,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.decimal "service_fee"
     t.decimal "teacher_funding"
     t.datetime "updated_at", null: false
+    t.decimal "uplift_percentage", precision: 10, scale: 4
     t.index ["course_id"], name: "index_contract_years_on_course_id"
     t.index ["lead_provider_id", "course_id", "academic_year"], name: "idx_on_lead_provider_id_course_id_academic_year_c921fdb2b9", unique: true
     t.index ["lead_provider_id"], name: "index_contract_years_on_lead_provider_id"
@@ -219,6 +221,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.index ["course_id", "cohort_id"], name: "index_course_cohorts_on_course_id_and_cohort_id", unique: true
     t.index ["course_id"], name: "index_course_cohorts_on_course_id"
     t.index ["ecf_id"], name: "index_course_cohorts_on_ecf_id", unique: true
+  end
+
+  create_table "course_uplift_institutions", force: :cascade do |t|
+    t.bigint "course_id", null: false
+    t.bigint "institution_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["course_id", "institution_id"], name: "idx_on_course_id_institution_id_43571902cd", unique: true
+    t.index ["institution_id"], name: "index_course_uplift_institutions_on_institution_id"
   end
 
   create_table "courses", force: :cascade do |t|
@@ -255,7 +266,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.bigint "superseded_by_id"
     t.string "type"
     t.datetime "updated_at", null: false
-    t.decimal "value"
+    t.decimal "value", default: "0.0", null: false
+    t.decimal "contract_value", default: "0.0", null: false
+    t.decimal "uplift_value", default: "0.0", null: false
     t.index ["application_id", "milestone_id", "type"], name: "index_declarations_on_application_id_and_milestone_id", unique: true, where: "(state = ANY (ARRAY['eligible'::declaration_states, 'payable'::declaration_states, 'paid'::declaration_states, 'submitted'::declaration_states]))"
     t.index ["application_id"], name: "index_declarations_on_application_id"
     t.index ["clawback_declaration_id"], name: "index_declarations_on_clawback_declaration_id"
@@ -402,11 +415,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.uuid "from_participant_id", null: false
     t.uuid "to_participant_id", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
+    t.bigint "teacher_id", null: false
     t.index ["ecf_id"], name: "index_participant_id_changes_on_ecf_id", unique: true
     t.index ["from_participant_id"], name: "index_participant_id_changes_on_from_participant_id"
+    t.index ["teacher_id"], name: "index_participant_id_changes_on_teacher_id"
     t.index ["to_participant_id"], name: "index_participant_id_changes_on_to_participant_id"
-    t.index ["user_id"], name: "index_participant_id_changes_on_user_id"
   end
 
   create_table "private_childcare_providers", force: :cascade do |t|
@@ -482,7 +495,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.index ["lead_provider_id"], name: "index_statements_on_lead_provider_id"
   end
 
-  create_table "users", force: :cascade do |t|
+  create_table "teachers", force: :cascade do |t|
     t.boolean "active_alert", default: false
     t.datetime "archived_at"
     t.string "archived_email"
@@ -495,7 +508,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.string "feature_flag_id"
     t.text "full_name"
     t.text "national_insurance_number"
-    t.boolean "notify_user_for_future_reg", default: false
+    t.boolean "notify_teacher_for_future_reg", default: false
     t.string "one_login_id"
     t.string "preferred_name"
     t.string "provider"
@@ -508,14 +521,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
     t.datetime "trn_requested_at"
     t.datetime "updated_at", null: false
     t.datetime "updated_from_tra_at", precision: nil
-    t.index ["created_at"], name: "index_users_on_created_at"
-    t.index ["ecf_id"], name: "index_users_on_ecf_id", unique: true
-    t.index ["email"], name: "index_users_on_email", unique: true
-    t.index ["one_login_id"], name: "index_users_on_one_login_id", unique: true
-    t.index ["provider"], name: "index_users_on_provider"
-    t.index ["refresh_token_updated_at"], name: "index_users_on_refresh_token_updated_at"
-    t.index ["significantly_updated_at"], name: "index_users_on_significantly_updated_at"
-    t.index ["trn"], name: "index_users_on_trn"
+    t.index ["created_at"], name: "index_teachers_on_created_at"
+    t.index ["ecf_id"], name: "index_teachers_on_ecf_id", unique: true
+    t.index ["email"], name: "index_teachers_on_email", unique: true
+    t.index ["one_login_id"], name: "index_teachers_on_one_login_id", unique: true
+    t.index ["provider"], name: "index_teachers_on_provider"
+    t.index ["refresh_token_updated_at"], name: "index_teachers_on_refresh_token_updated_at"
+    t.index ["significantly_updated_at"], name: "index_teachers_on_significantly_updated_at"
+    t.index ["trn"], name: "index_teachers_on_trn"
   end
 
   create_table "versions", force: :cascade do |t|
@@ -538,13 +551,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
   add_foreign_key "application_events", "applications"
   add_foreign_key "application_events", "lead_providers"
   add_foreign_key "applications", "institutions"
-  add_foreign_key "applications", "users"
+  add_foreign_key "applications", "teachers"
   add_foreign_key "contract_years", "courses"
   add_foreign_key "contract_years", "lead_providers"
   add_foreign_key "course_cohort_providers", "course_cohorts"
   add_foreign_key "course_cohort_providers", "lead_providers"
   add_foreign_key "course_cohorts", "cohorts"
   add_foreign_key "course_cohorts", "courses"
+  add_foreign_key "course_uplift_institutions", "courses"
+  add_foreign_key "course_uplift_institutions", "institutions"
   add_foreign_key "declarations", "applications"
   add_foreign_key "declarations", "cohorts"
   add_foreign_key "declarations", "declarations", column: "superseded_by_id"
@@ -556,6 +571,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_145000) do
   add_foreign_key "delivery_partnerships", "lead_providers"
   add_foreign_key "milestones", "courses"
   add_foreign_key "outcomes", "declarations"
-  add_foreign_key "participant_id_changes", "users"
+  add_foreign_key "participant_id_changes", "teachers"
   add_foreign_key "statements", "lead_providers"
 end

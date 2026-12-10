@@ -19,7 +19,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
     expect(page).to have_css("h1", text: "Applications")
 
     applications_in_order.limit(applications_per_page).each do |application|
-      expect(page).to have_text(application.user.full_name)
+      expect(page).to have_text(application.teacher.full_name)
       expect(page).to have_text(application.institution.name)
       expect(page).to have_link("View", href: admin_application_path(application))
     end
@@ -46,7 +46,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
     expect(page).to have_select("Application status", selected: "Deferred")
     expect(page).to have_css("table.govuk-table tbody tr", count: 1)
-    expect(page).to have_text(application.user.full_name)
+    expect(page).to have_text(application.teacher.full_name)
     expect(page).to have_link("View", href: admin_application_path(application))
   end
 
@@ -60,7 +60,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
     expect(page).to have_select("Application status", selected: "Accepted")
     expect(page).to have_css("table.govuk-table tbody tr", count: 1)
-    expect(page).to have_text(application.user.full_name)
+    expect(page).to have_text(application.teacher.full_name)
     expect(page).to have_link("View", href: admin_application_path(application))
   end
 
@@ -74,7 +74,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
     click_on cohort.description
 
     expect(page).to have_css("table.govuk-table tbody tr", count: 1)
-    expect(page).to have_text(application.user.full_name)
+    expect(page).to have_text(application.teacher.full_name)
     expect(page).to have_link("View", href: admin_application_path(application))
   end
 
@@ -88,7 +88,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
     expect(page).to have_select("Work setting", selected: "A school")
     expect(page).to have_css("table.govuk-table tbody tr", count: 1)
-    expect(page).to have_text(application.user.full_name)
+    expect(page).to have_text(application.teacher.full_name)
     expect(page).to have_link("View", href: admin_application_path(application))
   end
 
@@ -106,13 +106,13 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
     expect(page).to have_css(
       ".govuk-caption-m",
-      text: "#{application.user.full_name}, #{application.course.name}, #{application.created_at.to_date.to_fs(:govuk_short)}",
+      text: "#{application.teacher.full_name}, #{application.course.name}, #{application.created_at.to_date.to_fs(:govuk_short)}",
     )
     expect(page).to have_css("h1", text: "Application details")
     expect(page).to have_css("h2", text: "Overview")
 
     within(summary_lists[0]) do |summary_list|
-      expect(summary_list).to have_summary_item("Name", application.user.full_name)
+      expect(summary_list).to have_summary_item("Name", application.teacher.full_name)
       expect(summary_list).to have_summary_item("Application ID", application.ecf_id)
       expect(summary_list).to have_summary_item("Course", application.course.name)
       expect(summary_list).to have_summary_item("Course identifier", application.course.identifier)
@@ -126,6 +126,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
     within(summary_lists[1]) do |summary_list|
       expect(summary_list).to have_summary_item("Eligible for funding", "Yes")
+      expect(summary_list).to have_summary_item("Uplift incentive", "No")
       expect(summary_list).to have_summary_item("Funded place", "Yes")
       expect(summary_list).to have_summary_item("Status code", application.funding_eligibility.titleize)
       expect(summary_list).to have_summary_item("Schedule cohort", application.cohort.name)
@@ -142,27 +143,45 @@ RSpec.feature "Listing and viewing applications", type: :feature do
     end
   end
 
-  scenario "viewing participant details" do
-    user = applications_in_order.first.user
-    visit(admin_application_path(applications_in_order.first))
+  scenario "viewing the uplift incentive for a course with uplift details" do
+    uplift_application, other_application = applications_in_order.first(2)
+    [uplift_application, other_application].each { |application| application.update!(funding_eligibility: "funded") }
+    uplift_application.update!(uplift_eligible: true)
 
-    expect(page).to have_text(user.full_name)
+    visit(admin_application_path(uplift_application))
+
+    within(".govuk-summary-card", text: "Funding eligibility") do |summary_card|
+      expect(summary_card).to have_summary_item("Uplift incentive", "Yes")
+    end
+
+    visit(admin_application_path(other_application))
+
+    within(".govuk-summary-card", text: "Funding eligibility") do |summary_card|
+      expect(summary_card).to have_summary_item("Uplift incentive", "No")
+    end
   end
 
-  scenario "viewing user details" do
+  scenario "viewing participant details" do
+    teacher = applications_in_order.first.teacher
+    visit(admin_application_path(applications_in_order.first))
+
+    expect(page).to have_text(teacher.full_name)
+  end
+
+  scenario "viewing teacher details" do
     application = create(:application, :accepted)
 
     visit admin_application_path(application)
 
     within(".govuk-summary-card", text: "Overview") do
       within(".govuk-summary-list__row", text: "Name") do
-        expect(page).to have_text(application.user.full_name)
-        click_link("View user")
+        expect(page).to have_text(application.teacher.full_name)
+        click_link("View teacher")
       end
     end
 
-    expect(page).to have_current_path(admin_user_path(application.user))
-    expect(page).to have_css("h1", text: application.user.full_name)
+    expect(page).to have_current_path(admin_teacher_path(application.teacher))
+    expect(page).to have_css("h1", text: application.teacher.full_name)
 
     within(".govuk-summary-card", text: application.course.name) do
       click_link("View full application")
@@ -171,7 +190,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
     expect(page).to have_current_path(admin_application_path(application))
 
     within(first(".govuk-summary-list__row", text: "Name")) do
-      expect(page).to have_text(application.user.full_name)
+      expect(page).to have_text(application.teacher.full_name)
     end
   end
 
@@ -259,13 +278,13 @@ RSpec.feature "Listing and viewing applications", type: :feature do
       click_link("Change")
     end
 
-    expect(page).to have_css("h1", text: "Is #{application.user.full_name} eligible for funding?")
+    expect(page).to have_css("h1", text: "Is #{application.teacher.full_name} eligible for funding?")
     expect(page.find_field("No", visible: :all)).to be_checked
     choose "Yes", visible: :all
 
     perform_enqueued_jobs { click_button "Continue" }
 
-    expect_mail_to_have_been_sent(to: application.user.email, template_id: GenericMailer::TEMPLATE_ID)
+    expect_mail_to_have_been_sent(to: application.teacher.email, template_id: GenericMailer::TEMPLATE_ID)
 
     expect(page).to have_css("h1", text: "Application details")
     expect(page).to have_content("Funding eligibility has been changed to ‘Yes’")
@@ -274,7 +293,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
       click_link("Change")
     end
 
-    expect(page).to have_css("h1", text: application.user.full_name)
+    expect(page).to have_css("h1", text: application.teacher.full_name)
     choose "No", visible: :all
     click_button "Continue"
 
@@ -286,10 +305,10 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
   scenario "changing schedule cohort" do
     future_cohort = create(:cohort, registration_starts_at: 3.years.from_now.to_date.beginning_of_month)
-    course_cohort = create(:course_cohort, cohort: Cohort.first)
-    create(:course_cohort, course: course_cohort.course, cohort: future_cohort)
-    create(:cohort, registration_starts_at: 2.years.from_now.to_date.beginning_of_month)
-    application = create(:application, course_cohort:)
+    other_course_cohort = create(:course_cohort, cohort: create(:cohort, registration_starts_at: 2.years.from_now.to_date.beginning_of_month))
+    create(:course_cohort, cohort: future_cohort)
+    application = create(:application, course_cohort: create(:course_cohort, cohort: Cohort.first))
+    create(:application, teacher: application.teacher, course_cohort: other_course_cohort)
 
     visit admin_application_path(application)
 
@@ -299,8 +318,14 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
     expect(page).to have_css("h1", text: "Choose a cohort")
 
+    expect(page).to have_text("Cohorts with an existing application are disabled")
+    expect(page).to have_css("input[value='#{other_course_cohort.id}'][disabled]")
+
     click_button "Continue"
     expect(page).to have_css(".govuk-error-message", text: "Choose a cohort")
+    first_enabled_radio = find("input[name='form[course_cohort_id]']:not([disabled])", visible: :all)
+    error_link = find(".govuk-error-summary a", text: "Choose a cohort")
+    expect(error_link[:href]).to eq("##{first_enabled_radio[:id]}")
 
     choose future_cohort.name, visible: :all
     click_button "Continue"

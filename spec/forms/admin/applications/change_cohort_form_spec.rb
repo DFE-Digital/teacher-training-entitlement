@@ -30,4 +30,16 @@ RSpec.describe Admin::Applications::ChangeCohortForm, type: :model do
       expect(service.course_cohort_options.map(&:id).sort).to eq(course.course_cohorts.map(&:id).excluding(application.course_cohort_id).sort)
     end
   end
+
+  describe "#disabled_cohort_ids" do
+    it "returns the IDs of cohorts the user has already applied to" do
+      create(:application, teacher: application.teacher, course_cohort: new_course_cohort)
+
+      expect(service.disabled_cohort_ids).to include(new_course_cohort.id)
+    end
+
+    it "does not include the current application's cohort ID" do
+      expect(service.disabled_cohort_ids).not_to include(application.course_cohort_id)
+    end
+  end
 end

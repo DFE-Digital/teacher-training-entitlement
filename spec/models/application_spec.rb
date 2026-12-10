@@ -4,9 +4,9 @@ RSpec.describe Application do
   subject(:application) { create(:application) }
 
   describe "relationships" do
-    it { is_expected.to belong_to(:user) }
+    it { is_expected.to belong_to(:teacher) }
     it { is_expected.to belong_to(:institution).optional }
-    it { is_expected.to have_many(:participant_id_changes).through(:user) }
+    it { is_expected.to have_many(:participant_id_changes).through(:teacher) }
     it { is_expected.to have_many(:state_changes) }
     it { is_expected.to have_many(:declarations) }
   end
@@ -107,6 +107,37 @@ RSpec.describe Application do
     end
 
     it {
+      expect(subject).to validate_uniqueness_of(:teacher_id)
+        .scoped_to(:course_cohort_id)
+        .with_message("/ Course Cohort already exists for teacher")
+    }
+
+    it "rejects an application when an existing application for that cohort is rejected" do
+      existing_application = create(:application, :rejected)
+      duplicate_application = build(
+        :application,
+        teacher: existing_application.teacher,
+        course_cohort: existing_application.course_cohort,
+      )
+
+      expect(duplicate_application).not_to be_valid
+      expect(duplicate_application.errors.details[:teacher_id]).to include(a_hash_including(error: :taken))
+    end
+
+    it "rejects a duplicate application when the new application is rejected" do
+      existing_application = create(:application)
+      duplicate_application = build(
+        :application,
+        :rejected,
+        teacher: existing_application.teacher,
+        course_cohort: existing_application.course_cohort,
+      )
+
+      expect(duplicate_application).not_to be_valid
+      expect(duplicate_application.errors.details[:teacher_id]).to include(a_hash_including(error: :taken))
+    end
+
+    it {
       expect(subject).to validate_uniqueness_of(:ecf_id)
         .case_insensitive
         .with_message("ECF ID must be unique")
@@ -160,10 +191,10 @@ RSpec.describe Application do
   end
 
   describe "#email" do
-    it "returns the user's email" do
+    it "returns the teacher's email" do
       application = build(:application)
 
-      expect(application.email).to eq(application.user.email)
+      expect(application.email).to eq(application.teacher.email)
     end
   end
 
@@ -273,29 +304,29 @@ RSpec.describe Application do
     end
   end
 
-  describe "updating the user when application changes" do
+  describe "updating the teacher when application changes" do
     let!(:old_datetime) { 6.months.ago }
-    let(:user) { create(:user, updated_at: old_datetime) }
-    let(:application) { create(:application, :pending, user:) }
+    let(:teacher) { create(:teacher, updated_at: old_datetime) }
+    let(:application) { create(:application, :pending, teacher:) }
 
     context "when application is updated" do
       before do
         travel_to(old_datetime) do
-          user
+          teacher
           application
         end
       end
 
       context "when status is changed" do
-        it "does not update user.updated_at" do
+        it "does not update teacher.updated_at" do
           freeze_time do
-            expect(user.updated_at).to be_within(1.second).of(old_datetime)
+            expect(teacher.updated_at).to be_within(1.second).of(old_datetime)
             expect(application.updated_at).to be_within(1.second).of(old_datetime)
 
             application.rejected_status!
 
             expect(application.updated_at).to eq(Time.zone.now)
-            expect(user.reload.updated_at).to be_within(1.second).of(old_datetime)
+            expect(teacher.reload.updated_at).to be_within(1.second).of(old_datetime)
           end
         end
       end
@@ -463,6 +494,71 @@ RSpec.describe Application do
 
     it "is the funding_eligibility otherwise" do
       expect(build(:application, funding_eligibility: :previously_funded).funding_ineligible_reason).to eq("previously_funded")
+    end
+  end
+
+  describe "#funding_uplift_eligible?" do
+    subject(:application) { create(:application, funding_eligibility:, uplift_eligible:, institution:) }
+
+    let(:funding_eligibility) { :funded }
+    let(:uplift_eligible) { true }
+    let(:institution) { create(:institution) }
+
+    context "when funded and uplift eligible" do
+      it { is_expected.to be_funding_uplift_eligible }
+    end
+
+    context "when the institution is not an uplift institution of the course any more" do
+      before { create(:course_uplift_institution, course: application.course) }
+
+      it { is_expected.to be_funding_uplift_eligible }
+    end
+
+    context "when not eligible for funding" do
+      let(:funding_eligibility) { :ineligible_setting }
+
+      it { is_expected.not_to be_funding_uplift_eligible }
+    end
+
+    context "when not uplift eligible, even if the institution is an uplift institution now" do
+      let(:uplift_eligible) { false }
+
+      before { create(:course_uplift_institution, course: application.course, institution:) }
+
+      it { is_expected.not_to be_funding_uplift_eligible }
+    end
+  end
+
+  describe "#uplift_percentage" do
+    subject(:application) { create(:application, uplift_eligible:) }
+
+    let(:uplift_eligible) { true }
+
+    before do
+      create(:contract_year, :generic, course: application.course, lead_provider: application.lead_provider, uplift_percentage: 0.15)
+    end
+
+    it "is the uplift percentage of the current lead provider" do
+      expect(application.uplift_percentage).to eq(0.15)
+    end
+
+    context "when not uplift eligible" do
+      let(:uplift_eligible) { false }
+
+      it { expect(application.uplift_percentage).to be_nil }
+    end
+
+    context "when the lead provider changes" do
+      let(:new_lead_provider) { create(:lead_provider) }
+
+      before do
+        create(:contract_year, :generic, course: application.course, lead_provider: new_lead_provider, uplift_percentage: 0.2)
+        application.change_provider!(to: new_lead_provider)
+      end
+
+      it "is the uplift percentage of the new lead provider" do
+        expect(application.reload.uplift_percentage).to eq(0.2)
+      end
     end
   end
 end

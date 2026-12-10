@@ -7,6 +7,7 @@ module Applications
     validate :declarations_present
     validate :different_cohort
     validate :new_course_cohort
+    validate :new_application
 
     def initialize(application:, new_cohort:, override_declarations_check: false)
       @application = application
@@ -40,6 +41,17 @@ module Applications
       return if course_cohort
 
       add_error(:course_cohort, :not_found)
+    end
+
+    def new_application
+      return unless course_cohort
+
+      existing_application = Application
+        .where(teacher_id: @application.teacher_id, course_cohort_id: course_cohort.id)
+        .where.not(id: @application.id)
+        .exists?
+
+      add_error(:base, :application_already_exists) if existing_application
     end
 
     def add_error(group, key)

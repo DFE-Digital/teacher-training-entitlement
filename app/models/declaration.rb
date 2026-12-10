@@ -22,7 +22,7 @@ class Declaration < ApplicationRecord
   has_one :cohort, through: :course_cohort
   has_many :outcomes, dependent: :destroy
 
-  delegate :course, :user, to: :application
+  delegate :course, :teacher, to: :application
   delegate :identifier, to: :course, prefix: true
   delegate :name, to: :lead_provider, prefix: true
 
@@ -121,7 +121,9 @@ class Declaration < ApplicationRecord
             uniqueness: { scope: %i[application_id type], conditions: -> { where(state: UNIQUE_MILESTONE_STATES) } },
             if: -> { milestone_id.present? && state.in?(UNIQUE_MILESTONE_STATES) }
 
+  validates :value, :contract_value, :uplift_value, presence: true
   validates :value, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true, if: -> { type.blank? }
+  validate :value_matches_its_parts
   validate :delivery_partners_are_not_the_same, if: :delivery_partner
 
   def application_in_england?
@@ -138,7 +140,9 @@ class Declaration < ApplicationRecord
   end
 
   def void_declaration_value
-    self.value = nil
+    self.value = 0
+    self.contract_value = 0
+    self.uplift_value = 0
   end
 
   def clawback!
@@ -152,7 +156,9 @@ class Declaration < ApplicationRecord
       secondary_delivery_partner: secondary_delivery_partner,
       declaration_type: declaration_type,
       declaration_date: declaration_date,
-      value: value ? value * -1 : nil,
+      value: -value,
+      contract_value: -contract_value,
+      uplift_value: -uplift_value,
       state: :awaiting_clawback,
     )
     save!
@@ -231,5 +237,12 @@ private
     if delivery_partner == secondary_delivery_partner
       errors.add :secondary_delivery_partner_id, :duplicate_delivery_partner
     end
+  end
+
+  def value_matches_its_parts
+    return if [value, contract_value, uplift_value].any?(&:nil?)
+    return if value == contract_value + uplift_value
+
+    errors.add(:value, :does_not_match_parts)
   end
 end

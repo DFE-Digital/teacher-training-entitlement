@@ -3,13 +3,13 @@ require "rails_helper"
 RSpec.describe "Applications::ChangeProvider::Providers", type: :request do
   let(:application) { create(:application) }
   let(:another_provider) { create(:lead_provider) }
-  let(:user) { application.user }
+  let(:teacher) { application.teacher }
   let(:url) { "/applications/#{application.ecf_id}/change-provider/providers" }
 
   before do
     allow_any_instance_of(ApplicationController)
       .to receive(:session)
-      .and_return({ user_id: user.id })
+      .and_return({ teacher_id: teacher.id })
 
     create(:course_cohort, lead_provider: another_provider,
                            course: application.course,
@@ -29,6 +29,20 @@ RSpec.describe "Applications::ChangeProvider::Providers", type: :request do
         get url
         expect(response).to redirect_to(application_path(application.ecf_id))
       end
+    end
+  end
+
+  describe "when the user does not own the application" do
+    let(:teacher) { create(:teacher) }
+
+    it "redirects GET to the applications page" do
+      get url
+      expect(response).to redirect_to(applications_path)
+    end
+
+    it "redirects POST to the applications page" do
+      post url, params: { form: { provider_id: another_provider.id } }
+      expect(response).to redirect_to(applications_path)
     end
   end
 

@@ -10,8 +10,8 @@ private
   end
 
   def outcomes
-    user = User.find_by!(trn:)
-    user
+    teacher = Teacher.find_by!(trn:)
+    teacher
       .outcomes
       .passed_state
       .order(completion_date: :desc)
