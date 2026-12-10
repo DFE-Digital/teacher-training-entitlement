@@ -74,6 +74,15 @@ module Registrations
       state_store.write(preserved_state) if preserved_state.present?
     end
 
+    # Clear a configured shared step's saved answer before displaying it again.
+    def before_show!
+      step = current_step
+      return unless step.is_a?(Steps::Shared::Step) && step.clear_answer_before_show && step.answer_key.present?
+
+      clear_state_keys([step.answer_key])
+      step.step_answer = nil
+    end
+
     # Save and validate the current step, then clear dependent answers if its answer changed.
     def save_current_step
       step = current_step
@@ -170,6 +179,12 @@ module Registrations
         previous_steps = flow_path(current_step.step_id).take_while { |step_id| step_id != current_step.step_id }
         previous_steps.find { |step_id| !valid?(step_id) }&.to_s&.dasherize
       end
+    end
+
+    def next_step_redirect_target
+      return nil unless current_step.is_a?(Registrations::Steps::Shared::Step)
+
+      current_step.redirect_target
     end
 
   protected

@@ -21,9 +21,9 @@ RSpec.describe Registrations::Journeys::ExcellenceInReceptionWizard do
     end
 
     it "offers only providers available for the selected course cohort" do
-      expect(wizard.current_step.answers.map { |answer| answer.fetch("value") })
+      expect(wizard.current_step.answers.map { |answer| answer.fetch(:value) })
         .to contain_exactly(selected_provider.id.to_s, other_provider.id.to_s)
-      expect(wizard.current_step.answers.map { |answer| answer.fetch("value") }).not_to include(unavailable_provider.id.to_s)
+      expect(wizard.current_step.answers.map { |answer| answer.fetch(:value) }).not_to include(unavailable_provider.id.to_s)
     end
   end
 end

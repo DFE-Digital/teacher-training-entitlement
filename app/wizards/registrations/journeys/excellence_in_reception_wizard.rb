@@ -124,7 +124,7 @@ module Registrations
                      answers: lambda { |wizard|
                        course_cohort = wizard.course.course_cohorts.find_by(ecf_id: wizard.state_store["course_cohort_ecf_id"])
                        course_cohort&.lead_providers&.alphabetical&.map do |provider|
-                         { "name" => provider.name, "value" => provider.id.to_s }
+                         { name: provider.name, value: provider.id.to_s }
                        end || []
                      }
 
@@ -149,11 +149,11 @@ module Registrations
                      ],
                      answers: [
                        {
-                         "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.yes"),
-                         "value" => Institution::ENGLAND_SUBDIVISION_CODE,
+                         name: I18n.t("registrations.journeys.excellence_in_reception.answers.yes"),
+                         value: Institution::ENGLAND_SUBDIVISION_CODE,
                        },
-                       { "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.no"),
-                         "value" => Institution::OTHER },
+                       { name: I18n.t("registrations.journeys.excellence_in_reception.answers.no"),
+                         value: Institution::OTHER },
                      ]
 
       configure_step :work_setting,
@@ -180,17 +180,17 @@ module Registrations
                      ],
                      answers: [
                        {
-                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.answers.state_funded"),
-                         "value" => Institution::STATE_FUNDED_INSTITUTION,
+                         name: I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.answers.state_funded"),
+                         value: Institution::STATE_FUNDED_INSTITUTION,
                        },
                        {
-                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.answers.private"),
-                         "value" => Institution::PRIVATE_INSTITUTION,
+                         name: I18n.t("registrations.journeys.excellence_in_reception.steps.work_setting.answers.private"),
+                         value: Institution::PRIVATE_INSTITUTION,
                        },
                        {
-                         "name" => I18n.t("registrations.journeys.excellence_in_reception.answers.other"),
-                         "value" => Institution::OTHER,
-                         "divider" => I18n.t(
+                         name: I18n.t("registrations.journeys.excellence_in_reception.answers.other"),
+                         value: Institution::OTHER,
+                         divider: I18n.t(
                            "registrations.journeys.excellence_in_reception.steps.work_setting.answers.other_divider",
                          ),
                        },
@@ -233,21 +233,21 @@ module Registrations
                      ),
                      answers: [
                        {
-                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.school"),
-                         "value" => "school",
+                         name: I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.school"),
+                         value: "school",
                        },
                        {
-                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.trust"),
-                         "value" => "trust",
+                         name: I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.trust"),
+                         value: "trust",
                        },
                        {
-                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.self"),
-                         "value" => "self",
+                         name: I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.self"),
+                         value: "self",
                        },
                        {
-                         "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.another"),
-                         "value" => "another",
-                         "hint" => I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answer_hints.another"),
+                         name: I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answers.another"),
+                         value: "another",
+                         hint: I18n.t("registrations.journeys.excellence_in_reception.steps.funding_your_course.answer_hints.another"),
                        },
                      ]
 
@@ -255,14 +255,14 @@ module Registrations
                      title: I18n.t("registrations.journeys.excellence_in_reception.steps.share_provider.title"),
                      answer_key: :can_share_choices,
                      requires_answer: true,
-                     multiple_answers: false,
+                     clear_answer_before_show: true,
                      display_on_check_answers: false,
                      required_answer_message: I18n.t(
                        "registrations.journeys.excellence_in_reception.steps.share_provider.required_answer_message",
                      ),
                      answers: [{
-                       "name" => I18n.t("registrations.journeys.excellence_in_reception.steps.share_provider.answers.agree"),
-                       "value" => "1",
+                       name: I18n.t("registrations.journeys.excellence_in_reception.steps.share_provider.answers.agree"),
+                       value: "1",
                      }],
                      texts: [
                        {

@@ -8,6 +8,7 @@ module Registrations
         @steps_processor ||= DfE::Wizard::StepsProcessor::Graph.draw(self, predicate_caller: state_store) do |graph|
           graph.add_node :start, Steps::Shared::HtmlPartial
           graph.add_node :courses, Steps::Shared::RadioButtons
+
           graph.root :start
           graph.add_edge from: :start, to: :courses
         end
@@ -32,13 +33,13 @@ module Registrations
                          {
                            heading: I18n.t("registrations.journeys.course_selection.steps.courses.answer_groups.send"),
                            answers: Course.send_course_groups.displayable.map do |course|
-                             { "name" => course.name, "value" => course.identifier }
+                             { name: course.name, value: course.identifier }
                            end,
                          },
                          {
                            heading: I18n.t("registrations.journeys.course_selection.steps.courses.answer_groups.early_years"),
                            answers: Course.reception_course_groups.displayable.map do |course|
-                             { "name" => course.name, "value" => course.identifier }
+                             { name: course.name, value: course.identifier }
                            end,
                          },
                        ]
