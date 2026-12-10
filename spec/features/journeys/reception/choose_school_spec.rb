@@ -16,8 +16,10 @@ RSpec.feature "Reception journey workplace search", :no_js, :with_default_lead_p
     choose_work_setting("State-funded nursery, pre-school, school or academy trust")
 
     choose_school_path = "/registrations/reception/choose-school"
+    expect(page).to have_field("choose-school[step_answer]", disabled: true, visible: :all)
+
     expect_page_to_have(path: choose_school_path, submit_form: true) do
-      fill_in "choose-school[institution_search]", with: school.name
+      fill_in "choose-school[no_js_institution_search]", with: school.name
     end
 
     expect(page).to have_content(school.name)

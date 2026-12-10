@@ -121,8 +121,11 @@ module Registrations
                      required_answer_message: I18n.t(
                        "registrations.journeys.excellence_in_reception.steps.choose_your_provider.required_answer_message",
                      ),
-                     answers: lambda { |_wizard|
-                       LeadProvider.alphabetical.map { |provider| { "name" => provider.name, "value" => provider.id.to_s } }
+                     answers: lambda { |wizard|
+                       course_cohort = wizard.course.course_cohorts.find_by(ecf_id: wizard.state_store["course_cohort_ecf_id"])
+                       course_cohort&.lead_providers&.alphabetical&.map do |provider|
+                         { "name" => provider.name, "value" => provider.id.to_s }
+                       end || []
                      }
 
       configure_step :teacher_catchment,

@@ -10,10 +10,12 @@ RSpec.feature "Change workplace", type: :feature do
   let(:school) { create(:school, :with_address) }
 
   before do
+    course_cohort = reception_course_cohort
     page.set_rack_session(
       "teacher_id" => teacher.id,
       "registrations" => {
-        "course_cohort_ecf_id" => reception_course_cohort.ecf_id,
+        "course_cohort_ecf_id" => course_cohort.ecf_id,
+        "lead_provider_id" => course_cohort.lead_providers.first.id.to_s,
         "institution_id" => school.institution.id.to_s,
         "teacher_catchment" => Institution::ENGLAND_SUBDIVISION_CODE,
         "work_setting" => Institution::STATE_FUNDED_INSTITUTION,

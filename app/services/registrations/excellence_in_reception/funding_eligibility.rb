@@ -35,10 +35,12 @@ module Registrations
       def funding_eligibility_result
         state_store = wizard.state_store
         return Registrations::FundingEligibilityConstants::NOT_IN_ENGLAND if state_store["teacher_catchment"] == Institution::OTHER
-        return Registrations::FundingEligibilityConstants::PREVIOUSLY_FUNDED if previously_funded?
-        return Registrations::FundingEligibilityConstants::INELIGIBLE_SETTING if state_store["institution_id"].blank?
 
-        institution = Institution.find(state_store["institution_id"])
+        institution = Institution.find_by(id: state_store["institution_id"]) if state_store["institution_id"].present?
+        return Registrations::FundingEligibilityConstants::NOT_IN_ENGLAND if institution && !institution.in_england?
+        return Registrations::FundingEligibilityConstants::PREVIOUSLY_FUNDED if previously_funded?
+        return Registrations::FundingEligibilityConstants::INELIGIBLE_SETTING unless institution
+
         institution.eligible_establishment? ? Registrations::FundingEligibilityConstants::FUNDED : Registrations::FundingEligibilityConstants::INELIGIBLE_SETTING
       end
 
