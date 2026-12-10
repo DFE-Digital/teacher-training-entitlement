@@ -26,7 +26,7 @@ class Admin::CourseCohortsController < AdminController
   end
 
   def new
-    @cohort = Cohort.find(params[:cohort_id])
+    @cohort = RegistrationPeriod.find(params[:cohort_id])
     @form = CourseCohorts::SetupForm.new(cohort: @cohort)
   end
 
@@ -60,7 +60,7 @@ private
   end
 
   def form_context
-    { cohort: Cohort.find(params[:cohort_id]) }
+    { cohort: RegistrationPeriod.find(params[:cohort_id]) }
   end
 
   def course_cohort

@@ -198,18 +198,18 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
         end
 
         it "creates 2 cohorts" do
-          expect { seeder.call }.to change(Cohort, :count).by_at_least(2)
+          expect { seeder.call }.to change(RegistrationPeriod, :count).by_at_least(2)
 
-          expect(Cohort.find_by(registration_starts_at: registration_start_dates[0])).to be_present
-          expect(Cohort.find_by(registration_starts_at: registration_start_dates[2])).to be_present
+          expect(RegistrationPeriod.find_by(registration_starts_at: registration_start_dates[0])).to be_present
+          expect(RegistrationPeriod.find_by(registration_starts_at: registration_start_dates[2])).to be_present
         end
 
         it "creates 2 course_cohorts" do
           seeder.call
 
           course = Course.find_by!(identifier: "tte-early-years")
-          primary_cohort = Cohort.find_by(registration_starts_at: registration_start_dates[0])
-          secondary_cohort = Cohort.find_by(registration_starts_at: registration_start_dates[2])
+          primary_cohort = RegistrationPeriod.find_by(registration_starts_at: registration_start_dates[0])
+          secondary_cohort = RegistrationPeriod.find_by(registration_starts_at: registration_start_dates[2])
 
           expect(CourseCohort.find_by(course:, cohort: primary_cohort)).to be_present
           expect(CourseCohort.find_by(course:, cohort: secondary_cohort)).to be_present
@@ -239,8 +239,8 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           seeder.call
 
           course = Course.find_by!(identifier: "tte-early-years")
-          primary_cohort = Cohort.find_by!(registration_starts_at: registration_start_dates[0])
-          secondary_cohort = Cohort.find_by!(registration_starts_at: registration_start_dates[2])
+          primary_cohort = RegistrationPeriod.find_by!(registration_starts_at: registration_start_dates[0])
+          secondary_cohort = RegistrationPeriod.find_by!(registration_starts_at: registration_start_dates[2])
           primary_course_cohort = CourseCohort.find_by!(course:, cohort: primary_cohort)
           secondary_course_cohort = CourseCohort.find_by!(course:, cohort: secondary_cohort)
 
@@ -378,8 +378,8 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
         it "creates cohorts for the specified year" do
           seeder.call
 
-          expect(Cohort.find_by(registration_starts_at: registration_start_dates[0])).to be_present
-          expect(Cohort.find_by(registration_starts_at: registration_start_dates[2])).to be_present
+          expect(RegistrationPeriod.find_by(registration_starts_at: registration_start_dates[0])).to be_present
+          expect(RegistrationPeriod.find_by(registration_starts_at: registration_start_dates[2])).to be_present
         end
       end
     end

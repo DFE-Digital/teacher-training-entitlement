@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -427,7 +427,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
   create_table "registration_periods", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "description", limit: 50, null: false
-    t.uuid "ecf_id"
     t.boolean "funding_cap", default: false, null: false
     t.string "identifier", null: false
     t.date "registration_ends_at"
@@ -435,7 +434,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
     t.integer "start_year", null: false
     t.datetime "updated_at", null: false
     t.index ["description"], name: "index_registration_periods_on_description", unique: true
-    t.index ["ecf_id"], name: "index_registration_periods_on_ecf_id", unique: true
     t.index ["identifier"], name: "index_registration_periods_on_identifier", unique: true
     t.index ["start_year"], name: "index_registration_periods_on_start_year"
   end

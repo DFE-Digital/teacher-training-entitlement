@@ -7,7 +7,7 @@ RSpec.feature "Managing cohorts", :ecf_api_disabled, type: :feature do
   let(:admin) { create :admin }
   let(:cohort_registration_starts_at) { Date.new(2026, 4, 1) }
   let!(:cohort) do
-    Cohort.find_by(identifier: Cohort.identifier_for(start_year: 2026, registration_starts_at: cohort_registration_starts_at)) ||
+    RegistrationPeriod.find_by(identifier: RegistrationPeriod.identifier_for(start_year: 2026, registration_starts_at: cohort_registration_starts_at)) ||
       create(:cohort, registration_starts_at: cohort_registration_starts_at)
   end
 
@@ -24,8 +24,8 @@ RSpec.feature "Managing cohorts", :ecf_api_disabled, type: :feature do
   scenario "listing cohorts" do
     visit_index
 
-    expect(Cohort.count).to be_positive
-    expected = Cohort.order_by_latest.map do |c|
+    expect(RegistrationPeriod.count).to be_positive
+    expected = RegistrationPeriod.order_by_latest.map do |c|
       [
         c.description,
         c.registration_open? ? "Yes" : "No",
@@ -70,10 +70,10 @@ RSpec.feature "Managing cohorts", :ecf_api_disabled, type: :feature do
       end
 
       perform_enqueued_jobs do
-        expect { click_on "Create cohort" }.to change(Cohort, :count).by(1)
+        expect { click_on "Create cohort" }.to change(RegistrationPeriod, :count).by(1)
       end
 
-      cohort = Cohort.order(created_at: :desc, id: :desc).first
+      cohort = RegistrationPeriod.order(created_at: :desc, id: :desc).first
       expect(cohort.identifier).to eq("2029-march")
       expect(cohort.name).to eq("2029 to 2030")
       expect(cohort.description).to eq("2029 to 2030")
@@ -97,7 +97,7 @@ RSpec.feature "Managing cohorts", :ecf_api_disabled, type: :feature do
         fill_in "Month", with: "5"
         fill_in "Year", with: "2025"
       end
-      expect { click_on "Update cohort" }.not_to(change(Cohort, :count))
+      expect { click_on "Update cohort" }.not_to(change(RegistrationPeriod, :count))
       expect(page).to have_text("Registration period updated")
 
       cohort.reload
@@ -114,7 +114,7 @@ RSpec.feature "Managing cohorts", :ecf_api_disabled, type: :feature do
       navigate_to_cohort
       click_on delete_button_text
 
-      expect { click_on "Confirm" }.to change(Cohort, :count).by(-1)
+      expect { click_on "Confirm" }.to change(RegistrationPeriod, :count).by(-1)
     end
   end
 

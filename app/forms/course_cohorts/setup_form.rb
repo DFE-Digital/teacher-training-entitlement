@@ -18,7 +18,7 @@ module CourseCohorts
     validate :valid_training_starts_at
 
     def cohort_options
-      @cohorts = Cohort.where.not(id: course.course_cohorts.select(:cohort_id)).order(registration_starts_at: :desc)
+      @cohorts = RegistrationPeriod.where.not(id: course.course_cohorts.select(:cohort_id)).order(registration_starts_at: :desc)
     end
 
     def course_options
@@ -26,7 +26,7 @@ module CourseCohorts
     end
 
     def selected_cohort
-      cohort || Cohort.find_by(id: cohort_id)
+      cohort || RegistrationPeriod.find_by(id: cohort_id)
     end
 
     def selected_course

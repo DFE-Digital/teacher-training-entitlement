@@ -4,11 +4,11 @@ FactoryBot.define do
     registration_ends_at { registration_starts_at.advance(months: 2) }
     funding_cap { true }
     description { registration_starts_at.strftime("%B %Y") }
-    identifier { Cohort.identifier_for(start_year:, registration_starts_at:) }
+    identifier { RegistrationPeriod.identifier_for(start_year:, registration_starts_at:) }
     start_year { registration_starts_at.year }
 
     initialize_with do
-      Cohort.find_or_initialize_by(identifier:) do |cohort|
+      RegistrationPeriod.find_or_initialize_by(identifier:) do |cohort|
         cohort.assign_attributes(attributes)
       end
     end
