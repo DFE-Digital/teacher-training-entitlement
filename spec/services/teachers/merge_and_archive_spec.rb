@@ -88,6 +88,38 @@ RSpec.describe Teachers::MergeAndArchive do
           end
         end
       end
+
+      context "when the teacher to merge has a TrnRequest" do
+        let(:teacher_to_merge) { create(:teacher, :with_one_login_id, trn: nil) }
+        let!(:trn_request) { create(:trn_request, teacher: teacher_to_merge, one_login_subject: teacher_to_merge.one_login_id) }
+
+        context "when the teacher to keep has no TRN, no TrnRequest, and receives the One Login ID" do
+          subject { described_class.new(teacher_to_merge:, teacher_to_keep:, set_one_login_id: true).call(dry_run:) }
+
+          let(:teacher_to_keep) { create(:teacher, trn: nil, one_login_id: nil) }
+
+          it "moves the TrnRequest to the teacher to keep" do
+            subject
+            expect(trn_request.reload.teacher).to eq(teacher_to_keep)
+          end
+        end
+
+        context "when the teacher to keep has a different One Login ID" do
+          let(:teacher_to_keep) { create(:teacher, :with_one_login_id, trn: nil) }
+
+          it "destroys the merged teacher's TrnRequest" do
+            expect { subject }.to change(TrnRequest, :count).by(-1)
+            expect(TrnRequest.find_by(id: trn_request.id)).to be_nil
+          end
+        end
+
+        context "when the teacher to keep already has a TRN" do
+          it "destroys the merged teacher's TrnRequest" do
+            expect { subject }.to change(TrnRequest, :count).by(-1)
+            expect(TrnRequest.find_by(id: trn_request.id)).to be_nil
+          end
+        end
+      end
     end
 
     context "when dry run true" do

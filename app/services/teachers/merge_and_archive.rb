@@ -15,6 +15,7 @@ module Teachers
       logger.info "Dry Run" if dry_run
 
       ApplicationRecord.transaction do
+        move_trn_request(from_teacher: teacher_to_merge, to_teacher: teacher_to_keep)
         move_applications(from_teacher: teacher_to_merge, to_teacher: teacher_to_keep)
         move_participant_id_changes(from_teacher: teacher_to_merge, to_teacher: teacher_to_keep)
         teacher_to_keep.participant_id_changes.find_or_create_by!(from_participant_id: teacher_to_merge.ecf_id, to_participant_id: teacher_to_keep.ecf_id)
@@ -45,6 +46,21 @@ module Teachers
       if from_teacher.participant_id_changes.any?
         logger.info("Moving participant ID changes IDs=#{from_teacher.participant_id_changes.pluck(:id)} from teacher ID=#{from_teacher.id} to teacher ID=#{to_teacher.id}")
         from_teacher.participant_id_changes.update!(teacher: to_teacher)
+      end
+    end
+
+    def move_trn_request(from_teacher:, to_teacher:)
+      trn_request = from_teacher.trn_request
+      return unless trn_request
+
+      retained_one_login_id = to_teacher.one_login_id.presence || (from_teacher.one_login_id if set_one_login_id)
+
+      if to_teacher.trn.blank? && to_teacher.trn_request.nil? && trn_request.one_login_subject == retained_one_login_id
+        logger.info("Moving TRN request ID=#{trn_request.id} from teacher ID=#{from_teacher.id} to teacher ID=#{to_teacher.id}")
+        trn_request.update!(teacher: to_teacher)
+      else
+        logger.info("Destroying TRN request ID=#{trn_request.id} from teacher ID=#{from_teacher.id}")
+        trn_request.destroy!
       end
     end
   end

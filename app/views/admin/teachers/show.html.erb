@@ -55,7 +55,7 @@
           TRN
         </dt>
         <dd class="govuk-summary-list__value">
-          <%= @teacher.trn.presence || ("TRN Requested" if @teacher.trn_requested_at) %>
+          <%= @teacher.trn.presence || ("TRN Requested" if @teacher.trn_request&.activation_requested_at) %>
         </dd>
       </div>
       <div class="govuk-summary-list__row">

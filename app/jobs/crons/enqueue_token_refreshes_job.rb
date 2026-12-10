@@ -6,8 +6,8 @@ class Crons::EnqueueTokenRefreshesJob < CronJob
   sentry_monitor_check_ins slug: "enqueue-token-refreshes"
 
   def perform
-    Teacher.requiring_token_refresh.find_each do |teacher|
-      RefreshTeacherTokenJob.perform_later(teacher)
+    TrnRequest.requiring_token_refresh.find_each do |trn_request|
+      RefreshTeacherTokenJob.perform_later(trn_request)
     end
   end
 end

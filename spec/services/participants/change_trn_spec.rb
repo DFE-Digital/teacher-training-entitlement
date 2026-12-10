@@ -77,5 +77,22 @@ RSpec.describe Participants::ChangeTrn, type: :model do
         expect { subject }.to change(teacher, :trn_lookup_status).to(nil)
       end
     end
+
+    context "when the teacher has a pending TrnRequest" do
+      let(:teacher) { create(:teacher, :with_one_login_id, trn: nil) }
+      let!(:trn_request) { create(:trn_request, teacher:, refresh_token: "token", refresh_token_updated_at: 1.day.ago) }
+
+      it "completes the TrnRequest and clears its refresh token" do
+        freeze_time do
+          expect(subject).to be true
+          expect(teacher.reload.trn).to eq(trn)
+          expect(trn_request.reload).to have_attributes(
+            completed_at: Time.current,
+            refresh_token: nil,
+            refresh_token_updated_at: nil,
+          )
+        end
+      end
+    end
   end
 end

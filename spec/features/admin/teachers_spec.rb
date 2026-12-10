@@ -30,7 +30,8 @@ RSpec.feature "Teacher administration", type: :feature do
     end
 
     scenario "shows 'TRN Requested' when TRN has been requested" do
-      teacher.update!(trn: nil, trn_requested_at: 1.hour.ago)
+      teacher.update!(trn: nil)
+      create(:trn_request, teacher:, activation_requested_at: 1.hour.ago)
       visit admin_teacher_path(teacher)
 
       within(".govuk-summary-card", text: "Overview") do |summary_card|

@@ -27,7 +27,14 @@ module Teachers
 
       if teacher_matched_using_trn
         merge_and_archive_clashing_email_teacher(teacher_matched_using_trn)
-        teacher_matched_using_trn.update!(one_login_id:, provider: Omniauth::Strategies::TeacherAuth::NAME, email:, full_name:, feature_flag_id:)
+        update_teacher_and_sync_trn_request(
+          teacher_matched_using_trn,
+          one_login_id:,
+          provider: Omniauth::Strategies::TeacherAuth::NAME,
+          email:,
+          full_name:,
+          feature_flag_id:,
+        )
         merge_and_archive_other_teachers(teacher_matched_using_trn, matching_teachers[1..])
         return teacher_matched_using_trn
       end
@@ -36,12 +43,16 @@ module Teachers
 
       if teacher_matched_using_one_login_id
         merge_and_archive_clashing_email_teacher(teacher_matched_using_one_login_id)
-        teacher_matched_using_one_login_id.update!(teacher_attributes)
+        update_teacher_and_sync_trn_request(teacher_matched_using_one_login_id, teacher_attributes)
         return teacher_matched_using_one_login_id
       end
 
       merge_and_archive_clashing_email_teacher(nil)
-      create_teacher_with_provider_data
+      ApplicationRecord.transaction do
+        teacher = create_teacher_with_provider_data
+        sync_trn_request(teacher)
+        teacher
+      end
     end
 
     def matching_teachers
@@ -77,21 +88,64 @@ module Teachers
     end
 
     def teacher_attributes
-      attrs = { email:, trn:, full_name:, feature_flag_id: }
+      attrs = { email:, full_name:, feature_flag_id: }
+      attrs[:trn] = trn if trn.present?
+      attrs
+    end
 
+    def update_teacher_and_sync_trn_request(teacher, attrs)
+      ApplicationRecord.transaction do
+        if trn.present?
+          trn_request = find_open_trn_request(teacher)
+          trn_request&.lock!
+          teacher.update!(attrs)
+          trn_request&.complete!
+        else
+          teacher.trn_request&.lock!
+          teacher.update!(attrs)
+          open_or_refresh_trn_request(teacher)
+        end
+      end
+    end
+
+    def sync_trn_request(teacher)
       if trn.present?
-        attrs.merge!(
-          refresh_token: nil,
-          refresh_token_updated_at: nil,
-        )
+        trn_request = find_open_trn_request(teacher)
+        trn_request&.complete!
       else
-        attrs.merge!(
+        open_or_refresh_trn_request(teacher)
+      end
+    end
+
+    def find_open_trn_request(teacher)
+      TrnRequest.pending.find_by(one_login_subject: one_login_id) ||
+        teacher.trn_request&.then { |request| request if request.pending? }
+    end
+
+    def open_or_refresh_trn_request(teacher)
+      return if teacher.trn.present?
+
+      trn_request = teacher.trn_request
+      if trn_request
+        trn_request.with_lock do
+          return if trn_request.completed?
+
+          if refresh_token.present?
+            trn_request.update!(
+              refresh_token:,
+              refresh_token_updated_at: Time.current,
+            )
+          end
+        end
+      else
+        TrnRequest.joins(:teacher).where.not(teachers: { archived_at: nil }).find_by(one_login_subject: one_login_id)&.destroy!
+
+        teacher.create_trn_request!(
+          one_login_subject: one_login_id,
           refresh_token:,
-          refresh_token_updated_at: Time.current,
+          refresh_token_updated_at: (Time.current if refresh_token.present?),
         )
       end
-
-      attrs
     end
   end
 end

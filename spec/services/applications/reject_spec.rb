@@ -63,14 +63,15 @@ RSpec.describe Applications::Reject, type: :model do
     end
 
     context "when teacher has other pending applications" do
-      let(:teacher) { create(:teacher, trn: nil, refresh_token: "token", refresh_token_updated_at: Time.current) }
+      let(:teacher) { create(:teacher, :with_one_login_id, trn: nil) }
+      let!(:trn_request) { create(:trn_request, teacher:, refresh_token: "token", refresh_token_updated_at: Time.current) }
       let(:application) { create(:application, :pending, :for_cohort_starting_on, teacher:, registration_starts_at: Date.new(2021, 5, 1)) }
 
       before { create(:application, :pending, :for_cohort_starting_on, teacher:, registration_starts_at: Date.new(2021, 4, 1)) }
 
       it "does not clear the refresh token" do
         service.call
-        expect(teacher.reload.refresh_token).to eq("token")
+        expect(trn_request.reload.refresh_token).to eq("token")
       end
     end
   end

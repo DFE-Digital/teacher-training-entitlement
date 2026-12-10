@@ -95,12 +95,23 @@ RSpec.describe Applications::Accept, type: :model do
     end
 
     context "when teacher has no TRN" do
-      let(:teacher) { create(:teacher, trn: nil, refresh_token: "token") }
+      let(:teacher) { create(:teacher, :with_one_login_id, trn: nil) }
+      let!(:trn_request) { create(:trn_request, teacher:) }
       let(:application) { create(:application, lead_provider:, course_cohort:, funding_eligibility: :funded, teacher:) }
       let(:funded_place) { true }
 
-      it "enqueues RequestTrnJob" do
-        expect { service.call }.to have_enqueued_job(RequestTrnJob).with(teacher)
+      it "enqueues RequestTrnJob with the teacher's TrnRequest" do
+        expect { service.call }.to have_enqueued_job(RequestTrnJob).with(trn_request)
+      end
+    end
+
+    context "when teacher has no TRN and no pending TrnRequest" do
+      let(:teacher) { create(:teacher, :with_one_login_id, trn: nil) }
+      let(:application) { create(:application, lead_provider:, course_cohort:, funding_eligibility: :funded, teacher:) }
+      let(:funded_place) { true }
+
+      it "does not enqueue RequestTrnJob" do
+        expect { service.call }.not_to have_enqueued_job(RequestTrnJob)
       end
     end
 

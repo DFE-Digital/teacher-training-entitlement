@@ -30,6 +30,15 @@ RSpec.describe Teachers::Archiver do
       expect(application.reload.email).to eq("archived-test1@example.com")
     end
 
+    context "when the teacher has a TrnRequest" do
+      let!(:trn_request) { create(:trn_request, teacher:, one_login_subject: teacher.one_login_id) }
+
+      it "destroys the TrnRequest so the One Login subject is freed" do
+        expect { subject.archive! }.to change(TrnRequest, :count).by(-1)
+        expect(TrnRequest.find_by(id: trn_request.id)).to be_nil
+      end
+    end
+
     context "when already archived" do
       let(:teacher) { create(:teacher, :archived) }
 
