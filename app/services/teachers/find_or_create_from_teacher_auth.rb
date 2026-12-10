@@ -15,6 +15,14 @@ module Teachers
     attr_reader :one_login_id, :trn, :email, :full_name, :date_of_birth, :feature_flag_id, :refresh_token
 
     def call
+      find_or_create_teacher.tap do |teacher|
+        PaperTrail.request(whodunnit: "Public User #{teacher.id}") { teacher.copy_email_to_applications! }
+      end
+    end
+
+  private
+
+    def find_or_create_teacher
       teacher_matched_using_trn = matching_teachers.first
 
       if teacher_matched_using_trn
@@ -35,8 +43,6 @@ module Teachers
       merge_and_archive_clashing_email_teacher(nil)
       create_teacher_with_provider_data
     end
-
-  private
 
     def matching_teachers
       return [] if trn.blank?

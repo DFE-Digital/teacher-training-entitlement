@@ -78,6 +78,8 @@
   - teacher_funding
   - updated_at
   - uplift_percentage
+  :email_update_subscriptions:
+  - unsubscribe_key
   :closed_registration_users:
   - id
   - created_at

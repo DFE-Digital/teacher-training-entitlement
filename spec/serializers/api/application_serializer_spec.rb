@@ -180,9 +180,10 @@ RSpec.describe API::ApplicationSerializer, type: :serializer do
         expect(attributes["participant_id"]).to eq(teacher.ecf_id)
       end
 
-      it "serializes the `email`" do
-        teacher.email = "email@address.com"
-        expect(attributes["email"]).to eq(teacher.email)
+      it "serializes the application's `email` rather than the teacher's" do
+        application.email = "application@example.com"
+        teacher.email = "teacher@example.com"
+        expect(attributes["email"]).to eq("application@example.com")
       end
 
       it "serializes the `full_name`" do

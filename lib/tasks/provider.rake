@@ -61,6 +61,7 @@ namespace :provider do
 
       # Update the email
       if teacher.update!(email: new_email)
+        teacher.copy_email_to_applications!
         updated_count += 1
       else
         failed_count += 1

@@ -4,6 +4,7 @@ FactoryBot.define do
   factory :application do
     with_school
     teacher
+    email { teacher.email }
     status { :pending }
     ecf_id { SecureRandom.uuid }
 
