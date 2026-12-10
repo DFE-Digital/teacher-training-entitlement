@@ -101,7 +101,7 @@ FactoryBot.define do
         previous_registration_starts_at = application.cohort.registration_starts_at.prev_month
         previous_registration_starts_at = application.cohort.registration_starts_at.next_month if previous_registration_starts_at.year < 2021
 
-        previous_cohort = Cohort.find_by(registration_starts_at: previous_registration_starts_at) ||
+        previous_cohort = RegistrationPeriod.find_by(registration_starts_at: previous_registration_starts_at) ||
           create(
             :cohort,
             :with_funding_cap,

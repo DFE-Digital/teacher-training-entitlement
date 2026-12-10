@@ -19,6 +19,17 @@ erDiagram
     text ukprn
     datetime updated_at
   }
+  RegistrationPeriod {
+    integer id
+    datetime created_at
+    string description
+    boolean funding_cap
+    string identifier
+    date registration_ends_at
+    date registration_starts_at
+    integer start_year
+    datetime updated_at
+  }
   PrivateChildcareProvider {
     integer id
     datetime created_at
@@ -102,17 +113,6 @@ erDiagram
     text name
     integer position
     string short_code
-    datetime updated_at
-  }
-  RegistrationPeriod {
-    integer id
-    datetime created_at
-    string description
-    boolean funding_cap
-    string identifier
-    date registration_ends_at
-    date registration_starts_at
-    integer start_year
     datetime updated_at
   }
   Declaration {

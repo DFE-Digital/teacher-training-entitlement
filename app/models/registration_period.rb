@@ -7,9 +7,6 @@ class RegistrationPeriod < ApplicationRecord
     ActiveModel::Name.new(self, nil, "Cohort")
   end
 
-  # ecf_id is being dropped in a later deploy
-  self.ignored_columns += %w[ecf_id]
-
   before_validation :set_identifier
   before_validation :set_description, on: :create
 

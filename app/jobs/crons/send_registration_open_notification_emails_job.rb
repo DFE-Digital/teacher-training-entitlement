@@ -6,7 +6,7 @@ class Crons::SendRegistrationOpenNotificationEmailsJob < CronJob
   sentry_monitor_check_ins slug: "send-registration-open-notification-emails"
 
   def perform
-    Cohort.where(registration_starts_at: Time.zone.yesterday).find_each do |cohort|
+    RegistrationPeriod.where(registration_starts_at: Time.zone.yesterday).find_each do |cohort|
       eligible_applications(cohort).find_each do |application|
         next if already_notified?(application, cohort)
 

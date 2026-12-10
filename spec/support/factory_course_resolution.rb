@@ -10,7 +10,7 @@ module_function
       key
     when CourseCohort
       key.course
-    when Cohort
+    when RegistrationPeriod
       (CourseCohort.find_by(cohort: key) || FactoryBot.create(:course_cohort, cohort: key)).course
     else
       raise ArgumentError, "Cannot resolve course from #{key.inspect}"

@@ -3,18 +3,18 @@ class Admin::CohortsController < AdminController
   before_action :cohort, only: %i[show edit update destroy]
 
   def index
-    @pagy, @cohorts = pagy(Cohort.order_by_latest)
+    @pagy, @cohorts = pagy(RegistrationPeriod.order_by_latest)
   end
 
   def show; end
 
   def new
-    @cohort = Cohort.new
+    @cohort = RegistrationPeriod.new
     render :form
   end
 
   def create
-    @cohort = Cohort.new(cohort_params)
+    @cohort = RegistrationPeriod.new(cohort_params)
     if @cohort.save
       flash[:success] = "Registration period created"
       redirect_to action: :index
@@ -59,6 +59,6 @@ private
   end
 
   def cohort
-    @cohort ||= Cohort.find(params[:id])
+    @cohort ||= RegistrationPeriod.find(params[:id])
   end
 end

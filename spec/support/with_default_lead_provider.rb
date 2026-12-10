@@ -1,6 +1,6 @@
 RSpec.shared_context "with default lead provider", shared_context: :metadata do
   before do
-    cohort = Cohort.current
+    cohort = RegistrationPeriod.current
     lead_provider = LeadProvider.first || create(:lead_provider)
 
     course = Course.find_by(identifier: "npd-excellence-in-reception-teaching") || create(:course, :npd_eirt)

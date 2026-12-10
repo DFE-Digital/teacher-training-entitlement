@@ -9,7 +9,7 @@ namespace :declarations do
     ends_on = 2.months.from_now.to_date
     run_id = Time.zone.now.strftime("%Y%m%d%H%M%S")
 
-    cohort = Cohort.find_or_create_by!(registration_starts_at: started_on) do |record|
+    cohort = RegistrationPeriod.find_or_create_by!(registration_starts_at: started_on) do |record|
       record.description = "Declaration test #{started_on.to_fs(:db)}"
       record.registration_ends_at = ends_on
       record.funding_cap = false

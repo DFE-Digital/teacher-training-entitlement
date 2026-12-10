@@ -7,7 +7,7 @@ RSpec.describe RegistrationPeriod, type: :model do
     (2024..2026).to_a.shuffle.flat_map do |start_year|
       [5, 8].shuffle.map do |month|
         registration_starts_at = Date.new(start_year, month, 10)
-        exist = Cohort.find_by(identifier: Cohort.identifier_for(start_year:, registration_starts_at:))
+        exist = described_class.find_by(identifier: described_class.identifier_for(start_year:, registration_starts_at:))
         exist || create(:cohort, registration_starts_at:)
       end
     end
@@ -23,7 +23,7 @@ RSpec.describe RegistrationPeriod, type: :model do
 
     it "shows the conflicting cohort start month when the identifier already exists" do
       create(:cohort, registration_starts_at: Date.new(2026, 1, 3))
-      duplicate = Cohort.new(
+      duplicate = described_class.new(
         registration_starts_at: Date.new(2026, 1, 20),
         start_year: 2026,
         description: "Another January 2026 cohort",
@@ -94,7 +94,7 @@ RSpec.describe RegistrationPeriod, type: :model do
   describe ".prior_to" do
     subject { described_class.where(id: cohorts.map(&:id)).prior_to(cohort_2025).pluck(:identifier) }
 
-    let(:cohort_2025) { cohorts && Cohort.find_by!(identifier: "2025-august") }
+    let(:cohort_2025) { cohorts && described_class.find_by!(identifier: "2025-august") }
 
     it { is_expected.to match_array %w[2025-may 2024-may 2024-august] }
   end
@@ -105,7 +105,7 @@ RSpec.describe RegistrationPeriod, type: :model do
       _older_cohort = create(:cohort, registration_starts_at: Date.new(2021, 4, 10))
       _future_cohort = create(:cohort, registration_starts_at: Date.new(2023, 4, 10))
 
-      expect(Cohort.current(Date.new(2022, 4, 11))).to eq(current_cohort)
+      expect(described_class.current(Date.new(2022, 4, 11))).to eq(current_cohort)
     end
 
     it "includes the Cohort starting exactly on the current date" do
@@ -113,19 +113,19 @@ RSpec.describe RegistrationPeriod, type: :model do
       _older_cohort = create(:cohort, registration_starts_at: Date.new(2021, 4, 10))
       _future_cohort = create(:cohort, registration_starts_at: Date.new(2023, 4, 10))
 
-      expect(Cohort.current(Date.new(2022, 4, 10))).to eq(current_cohort)
+      expect(described_class.current(Date.new(2022, 4, 10))).to eq(current_cohort)
     end
 
     context "when there is no cohort for the current year" do
       before { travel_to(10.years.ago) }
 
       it "raises an error" do
-        expect { Cohort.current }.to raise_error(ActiveRecord::RecordNotFound)
+        expect { described_class.current }.to raise_error(ActiveRecord::RecordNotFound)
       end
     end
 
     context "when there are multiple cohorts for the past year" do
-      subject { Cohort.current(Date.new(2022, 4, 11)) }
+      subject { described_class.current(Date.new(2022, 4, 11)) }
 
       before { multiple_cohorts }
 

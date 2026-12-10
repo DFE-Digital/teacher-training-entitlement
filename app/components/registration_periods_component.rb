@@ -74,7 +74,7 @@ class RegistrationPeriodsComponent < BaseComponent
 private
 
   def academic_years
-    Cohort.all
+    RegistrationPeriod.all
       .group_by(&:start_year)
       .sort_by { |academic_year, _| academic_year }
       .reverse

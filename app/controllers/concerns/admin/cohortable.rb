@@ -11,7 +11,7 @@ module Admin
   protected
 
     def set_registration_periods
-      @current_cohort = params[:cohort_id].presence ? Cohort.find(params[:cohort_id]) : nil
+      @current_cohort = params[:cohort_id].presence ? RegistrationPeriod.find(params[:cohort_id]) : nil
       @current_academic_year = current_academic_year_param
     end
 

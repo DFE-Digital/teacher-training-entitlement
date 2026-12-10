@@ -7,7 +7,7 @@ RSpec.feature "Reopening Email Subscription Management", type: :feature do
 
   before do
     sign_in_as(super_admin)
-    Cohort.current
+    RegistrationPeriod.current
     create :teacher, email_updates_status: Teacher::EMAIL_NPD_REGISTRATION_OPEN, email: "example@example.org", full_name: "John Doe"
   end
 
