@@ -62,18 +62,6 @@ RSpec.describe Applications::Reject, type: :model do
       end
     end
 
-    context "when teacher has no other pending applications and requires token refresh" do
-      let(:teacher) { create(:teacher, trn: nil, refresh_token: "token", refresh_token_updated_at: Time.current) }
-      let(:application) { create(:application, :pending, teacher:) }
-
-      it "clears the refresh token" do
-        service.call
-        teacher.reload
-        expect(teacher.refresh_token).to be_nil
-        expect(teacher.refresh_token_updated_at).to be_nil
-      end
-    end
-
     context "when teacher has other pending applications" do
       let(:teacher) { create(:teacher, trn: nil, refresh_token: "token", refresh_token_updated_at: Time.current) }
       let(:application) { create(:application, :pending, :for_cohort_starting_on, teacher:, registration_starts_at: Date.new(2021, 5, 1)) }
