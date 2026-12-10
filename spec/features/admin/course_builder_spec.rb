@@ -302,12 +302,12 @@ RSpec.feature "Building a course", type: :feature do
       search_institutions("Sunny")
 
       expect(page).to have_css("label", text: sunny_school.name)
-      expect(page).not_to have_css("label", text: rainy_school.name)
+      expect(page).to have_no_css("label", text: rainy_school.name)
       find("label", text: sunny_school.name).click
       click_on "Continue"
 
       expect(page).to have_css("h1", text: "Check course configuration")
-      within(find("tr", text: "Uplift incentive")) do
+      within("tr", text: "Uplift incentive") do
         expect(page).to have_text("Uplift percentage: 15%")
         expect(page).to have_text(sunny_school.name)
       end
@@ -320,7 +320,7 @@ RSpec.feature "Building a course", type: :feature do
       expect(ContractYear.find_by!(course:, lead_provider:, academic_year: nil).uplift_percentage).to eq(BigDecimal("0.15"))
 
       visit admin_settings_course_path(course)
-      within(find(".govuk-summary-list__row", text: "Uplift incentive")) do
+      within(".govuk-summary-list__row", text: "Uplift incentive") do
         expect(page).to have_css(".govuk-summary-list__value", text: "Yes")
       end
       find("summary", text: "Uplift institutions").click
@@ -329,7 +329,7 @@ RSpec.feature "Building a course", type: :feature do
       end
 
       click_on "View details"
-      within(find(".govuk-summary-list__row", text: "Uplift percentage")) do
+      within(".govuk-summary-list__row", text: "Uplift percentage") do
         expect(page).to have_css(".govuk-summary-list__value", text: "15%")
       end
     end
@@ -340,7 +340,7 @@ RSpec.feature "Building a course", type: :feature do
       click_on "Continue"
 
       expect(page).to have_css("h1", text: "Check course configuration")
-      within(find("tr", text: "Uplift incentive")) do
+      within("tr", text: "Uplift incentive") do
         expect(page).to have_text("None")
       end
 
@@ -352,13 +352,13 @@ RSpec.feature "Building a course", type: :feature do
       expect(ContractYear.find_by!(course:, lead_provider:, academic_year: nil).uplift_percentage).to be_nil
 
       visit admin_settings_course_path(course)
-      within(find(".govuk-summary-list__row", text: "Uplift incentive")) do
+      within(".govuk-summary-list__row", text: "Uplift incentive") do
         expect(page).to have_css(".govuk-summary-list__value", text: "No")
       end
-      expect(page).not_to have_css("summary", text: "Uplift institutions")
+      expect(page).to have_no_css("summary", text: "Uplift institutions")
 
       click_on "View details"
-      within(find(".govuk-summary-list__row", text: "Uplift percentage")) do
+      within(".govuk-summary-list__row", text: "Uplift percentage") do
         expect(page).to have_css(".govuk-summary-list__value", text: "-")
       end
     end
@@ -388,7 +388,7 @@ RSpec.feature "Building a course", type: :feature do
       click_on "Continue"
 
       expect(page).to have_css("h1", text: "Check course configuration")
-      within(find("tr", text: "Uplift incentive")) do
+      within("tr", text: "Uplift incentive") do
         expect(page).to have_text(sunny_school.name)
         expect(page).to have_text(rainy_school.name)
       end
