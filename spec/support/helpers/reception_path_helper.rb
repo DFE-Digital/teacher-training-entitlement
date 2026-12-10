@@ -24,10 +24,22 @@ module Helpers
       end
     end
 
-    def choose_a_school(name:, **_options)
+    def choose_a_school(name:, js: false)
       institution = Institution.where("name ILIKE ?", "%#{name}%").first!
-      navigate_to_page(path: registration_step_path("choose-school"), submit_form: true) do
-        page.all("input[name='choose-school[step_answer]'], input[name='choose-school[institution_id]']", visible: :all).map { |field| field.set(institution.id) }
+
+      if js
+        expect_page_to_have(path: registration_step_path("choose-school"), submit_form: true) do
+          page.find("input[name='choose-school[step_answer]']", visible: :all).set(institution.id.to_s)
+        end
+        return
+      end
+
+      expect_page_to_have(path: registration_step_path("choose-school"), submit_form: true) do
+        page.fill_in("choose-school[no_js_institution_search]", with: name)
+      end
+
+      expect_page_to_have(path: registration_step_path("choose-school"), submit_form: true) do
+        page.choose(institution.name, visible: :all)
       end
     end
 

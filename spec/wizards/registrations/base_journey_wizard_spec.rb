@@ -25,6 +25,7 @@ module BaseJourneyWizardSpecSupport
                    answer_key: :start_answer,
                    requires_answer: true,
                    requires_authentication: false,
+                   answers: [{ name: "Yes", value: "yes" }, { name: "No", value: "no" }],
                    clear_keys_on_change: %i[dependent_answer],
                    services: [{ class_name: ->(_wizard) { RecordServiceCall }, execute_point: :after_update }]
 
@@ -169,7 +170,7 @@ RSpec.describe Registrations::BaseJourneyWizard do
       let(:current_step) { :institution }
 
       it "also permits the institution search field" do
-        expect(wizard.permitted_params).to eq(%i[step_answer institution_search])
+        expect(wizard.permitted_params).to eq(%i[step_answer no_js_institution_search])
       end
     end
 

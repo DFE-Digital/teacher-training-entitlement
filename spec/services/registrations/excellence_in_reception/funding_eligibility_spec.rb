@@ -67,5 +67,13 @@ RSpec.describe Registrations::ExcellenceInReception::FundingEligibility do
         expect(state_store.read).not_to have_key("funding_eligibility_result_text")
       end
     end
+
+    context "when the institution is eligible but outside England" do
+      let(:institution) { create(:school, institution: build(:institution, :not_in_england)).institution }
+
+      it "stores the not in England result" do
+        expect(state_store["funding_eligibility_result"]).to eq(Registrations::FundingEligibilityConstants::NOT_IN_ENGLAND)
+      end
+    end
   end
 end

@@ -5,9 +5,11 @@ class RegistrationsController < PublicPagesController
   before_action :redirect_to_start_if_signed_out
   before_action :redirect_to_closed_if_no_course_cohort, only: :show
   before_action :check_allowed_to_apply
+  before_action :redirect_to_first_incomplete_step, only: %i[show update]
+  before_action :handle_choose_institution_search, only: :update
 
   def show
-    if params[:step_slug].blank?
+    if route_step_slug.blank?
       wizard.prepare_for_entry!
       redirect_to step_registration_path(params[:journey_slug], current_step.step_id.to_s.dasherize) and return
     end
@@ -16,23 +18,6 @@ class RegistrationsController < PublicPagesController
   end
 
   def update
-    searching_for_institution = current_step.is_a?(Registrations::Steps::Shared::ChooseInstitution) &&
-      current_step.institution_search.present? && current_step.step_answer.blank?
-    choosing_another_institution = current_step.is_a?(Registrations::Steps::Shared::ChooseInstitution) &&
-      current_step.step_answer == "other"
-
-    if searching_for_institution || choosing_another_institution
-      if current_step.institution_search.present? && current_step.institution_options.blank?
-        current_step.errors.add(
-          :institution_search,
-          "No schools with the name #{current_step.institution_search} were found, please try again",
-        )
-      end
-
-      current_step.step_answer = nil if current_step.step_answer == "other"
-      render :show, status: :unprocessable_entity and return
-    end
-
     unless wizard.save_current_step
       render :show and return
     end
@@ -57,6 +42,17 @@ class RegistrationsController < PublicPagesController
   end
 
 private
+
+  # A no-JavaScript institution search submits an intermediate query before the
+  # applicant can choose one of the matching institutions.
+  # Let the step work out whether we need to re-render the form
+  # in order to display that secondary step.
+  def handle_choose_institution_search
+    return unless current_step.is_a?(Registrations::Steps::Shared::ChooseInstitution)
+    return unless current_step.should_re_render_form?
+
+    render :show
+  end
 
   def redirect_to_start_if_signed_out
     return if current_user.present? || !wizard.step_requires_authentication?
@@ -91,18 +87,19 @@ private
     redirect_to application_path(application.ecf_id)
   end
 
+  def redirect_to_first_incomplete_step
+    return if route_step_slug.blank? || wizard.first_incomplete_step.nil?
+
+    redirect_to step_registration_path(journey_slug, wizard.first_incomplete_step)
+  end
+
   def wizard
     @wizard ||= begin
-      route_step_slug = params[:step_slug]
-      step_slug = route_step_slug&.underscore&.to_sym
-      step_params = {}
-      if step_slug
-        step_params[step_slug] = params[route_step_slug]&.to_unsafe_h || {}
-      end
+      step_params = route_step_slug ? params.slice(params[:step_slug]).transform_keys { route_step_slug } : {}
 
       wizard_options = {
         session:,
-        current_step: step_slug,
+        current_step: route_step_slug,
         current_step_params: step_params,
         current_user:,
       }
@@ -135,6 +132,10 @@ private
 
   def course_based_journey?
     @course_based_journey ||= course.present?
+  end
+
+  def route_step_slug
+    @route_step_slug ||= params[:step_slug]&.underscore&.to_sym
   end
 
   WIZARD_COURSE_MAP = if Rails.env.review? || Rails.env.development? || Rails.env.test?

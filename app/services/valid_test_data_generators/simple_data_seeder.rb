@@ -111,7 +111,7 @@ module ValidTestDataGenerators
         record.update!(
           name: "NPD excellence in reception teaching",
           short_code: "NPDEIRT",
-          course_group: "reception",
+          course_group: "npd",
         )
         record
       end

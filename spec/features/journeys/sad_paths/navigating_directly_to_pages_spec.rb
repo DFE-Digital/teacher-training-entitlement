@@ -31,10 +31,16 @@ RSpec.feature "Direct navigation within the reception journey", type: :feature d
   ]
 
   reception_steps.each do |step|
-    scenario "Navigating directly to the #{step} page does not raise an error" do
+    scenario "Navigating directly to the #{step} page follows the current journey state" do
       visit "/registrations/reception/#{step}"
 
-      expect(page).to have_current_path("/registrations/reception/#{step}")
+      expected_step = if step.in?(%w[teacher-catchment ineligible-for-funding funding-your-course share-provider check-answers])
+                        "choose-your-provider"
+                      else
+                        step
+                      end
+
+      expect(page).to have_current_path("/registrations/reception/#{expected_step}")
     end
   end
 end

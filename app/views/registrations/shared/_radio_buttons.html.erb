@@ -1,4 +1,4 @@
-<%= form.govuk_radio_buttons_fieldset(:step_answer, legend: nil) do %>
+<%= form.govuk_radio_buttons_fieldset(:step_answer, legend: { text: step.title, classes: "govuk-visually-hidden" }) do %>
   <% answer_groups = step.answer_groups.presence || [{ answers: Array(step.answers) }] %>
   <% answer_groups.each do |group| %>
     <% group = group.with_indifferent_access %>
