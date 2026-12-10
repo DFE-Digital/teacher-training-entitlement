@@ -18,6 +18,7 @@ module Statements
         outstanding:,
         value:,
         expected_value: value_of(expected, value),
+        received_uplift_value: declarations_uplift_value(value),
         received_value: declarations_value(value),
       }
     end
@@ -98,6 +99,12 @@ module Statements
       return unless value
 
       received.sum(:value)
+    end
+
+    def declarations_uplift_value(value)
+      return unless value
+
+      received.sum(:uplift_value)
     end
 
     def value_of(scope, value)

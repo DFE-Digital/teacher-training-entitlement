@@ -185,8 +185,9 @@ RSpec.describe Statements::MilestoneCourseCohortCalculator do
           ]
         end
 
-        it "adds up the stored value of each received declaration" do
+        it "adds up the stored value and uplift value of each received declaration" do
           expect(scopes[:received]).to match_array(declarations)
+          expect(scopes[:received_uplift_value]).to eq(BigDecimal(40))
           expect(scopes[:received_value]).to eq(BigDecimal(840))
         end
       end
@@ -207,6 +208,7 @@ RSpec.describe Statements::MilestoneCourseCohortCalculator do
           expect(scopes[:outstanding]).to eq(Application.none)
           expect(scopes[:value]).to be_nil
           expect(scopes[:expected_value]).to be_nil
+          expect(scopes[:received_uplift_value]).to be_nil
           expect(scopes[:received_value]).to be_nil
 
           expect(scopes[:received]).to eq(Declaration.none)
@@ -228,6 +230,7 @@ RSpec.describe Statements::MilestoneCourseCohortCalculator do
           expect(scopes[:outstanding]).to eq(Application.none)
           expect(scopes[:value]).to be_nil
           expect(scopes[:expected_value]).to be_nil
+          expect(scopes[:received_uplift_value]).to be_nil
           expect(scopes[:received_value]).to be_nil
 
           expect(scopes[:received]).to eq(Declaration.where(id: declaration.id))

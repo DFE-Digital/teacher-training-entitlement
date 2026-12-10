@@ -10,6 +10,7 @@
           row.with_cell(text: t(".payment_type"))
           row.with_cell(text: t(".participants"), numeric: true)
           row.with_cell(text: t(".payment_per_participant"), numeric: true)
+          row.with_cell(text: t(".uplift"), numeric: true)
           row.with_cell(text: t(".total"), numeric: true)
         end
       end
@@ -24,6 +25,7 @@
                 received_admin_finance_statement_path(calculator.statement, funded: "yes"))
               end
               row.with_cell(text: item[:value] ? number_to_currency(item[:value]) : "", numeric: true)
+              row.with_cell(text: number_to_currency(item[:received_uplift_value]), numeric: true)
               row.with_cell(text: number_to_currency(item[:received_value]), numeric: true)
             end
           end

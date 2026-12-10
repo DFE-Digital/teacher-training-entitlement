@@ -50,6 +50,7 @@ module Statements
         received: rows.sum { |row| row[:received].size },
         outstanding: rows.sum { |row| row[:outstanding].size },
         expected_value: rows.sum { |row| row[:expected_value] || 0 },
+        received_uplift_value: rows.sum { |row| row[:received_uplift_value] || 0 },
         received_value: rows.sum { |row| row[:received_value] || 0 },
       }
     end

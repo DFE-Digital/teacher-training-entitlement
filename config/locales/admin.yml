@@ -107,6 +107,7 @@ en:
           total_declarations: Total declarations
           total_not_eligible_for_funding: Total not eligible for funding
           total: Total
+          uplift: Uplift
         payment_authorisations:
           new:
             button: Authorise for payment
