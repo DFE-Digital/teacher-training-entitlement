@@ -394,14 +394,14 @@ RSpec.describe "Application endpoints", type: :request do
 
   describe "PUT /api/v1/applications/:ecf_id/change-schedule" do
     let(:resource) { create(:application, :accepted, course_cohort:, lead_provider: current_lead_provider) }
-    let(:course_cohort) { create(:course_cohort, course:, cohort:, lead_provider: current_lead_provider) }
+    let(:course_cohort) { create(:course_cohort, course:, registration_period: cohort, lead_provider: current_lead_provider) }
     let(:course) { create(:course) }
     let(:cohort) { create(:cohort, :current) }
 
     let(:target_course_cohort) do
       create(:course_cohort,
              course: target_course,
-             cohort: target_cohort,
+             registration_period: target_cohort,
              lead_provider: current_lead_provider)
     end
 
@@ -527,10 +527,10 @@ RSpec.describe "Application endpoints", type: :request do
     let(:started_milestone) { course_milestone(course_cohort.course, :started) }
     let(:has_passed) { true }
     let(:delivery_partner_id) do
-      create(:delivery_partner, lead_providers: { course_cohort.cohort => current_lead_provider }).ecf_id
+      create(:delivery_partner, lead_providers: { course_cohort.registration_period => current_lead_provider }).ecf_id
     end
     let(:secondary_delivery_partner_id) do
-      create(:delivery_partner, lead_providers: { course_cohort.cohort => current_lead_provider }).ecf_id
+      create(:delivery_partner, lead_providers: { course_cohort.registration_period => current_lead_provider }).ecf_id
     end
 
     let(:resource_id) { resource.ecf_id }
@@ -583,10 +583,10 @@ RSpec.describe "Application endpoints", type: :request do
     let(:completed_milestone) { course_milestone(course_cohort.course, :completed) }
     let(:has_passed) { true }
     let(:delivery_partner_id) do
-      create(:delivery_partner, lead_providers: { course_cohort.cohort => current_lead_provider }).ecf_id
+      create(:delivery_partner, lead_providers: { course_cohort.registration_period => current_lead_provider }).ecf_id
     end
     let(:secondary_delivery_partner_id) do
-      create(:delivery_partner, lead_providers: { course_cohort.cohort => current_lead_provider }).ecf_id
+      create(:delivery_partner, lead_providers: { course_cohort.registration_period => current_lead_provider }).ecf_id
     end
 
     let(:resource_id) { resource.ecf_id }
@@ -644,10 +644,10 @@ RSpec.describe "Application endpoints", type: :request do
     let(:started_milestone) { course_milestone(course_cohort.course, :started) }
     let(:has_passed) { true }
     let(:delivery_partner_id) do
-      create(:delivery_partner, lead_providers: { course_cohort.cohort => current_lead_provider }).ecf_id
+      create(:delivery_partner, lead_providers: { course_cohort.registration_period => current_lead_provider }).ecf_id
     end
     let(:secondary_delivery_partner_id) do
-      create(:delivery_partner, lead_providers: { course_cohort.cohort => current_lead_provider }).ecf_id
+      create(:delivery_partner, lead_providers: { course_cohort.registration_period => current_lead_provider }).ecf_id
     end
 
     let(:resource_id) { resource.ecf_id }
@@ -702,10 +702,10 @@ RSpec.describe "Application endpoints", type: :request do
     let(:course_cohort) { create(:course_cohort) }
     let(:started_milestone) { course_milestone(course_cohort.course, :started) }
     let(:delivery_partner_id) do
-      create(:delivery_partner, lead_providers: { course_cohort.cohort => current_lead_provider }).ecf_id
+      create(:delivery_partner, lead_providers: { course_cohort.registration_period => current_lead_provider }).ecf_id
     end
     let(:secondary_delivery_partner_id) do
-      create(:delivery_partner, lead_providers: { course_cohort.cohort => current_lead_provider }).ecf_id
+      create(:delivery_partner, lead_providers: { course_cohort.registration_period => current_lead_provider }).ecf_id
     end
 
     let(:resource_id) { resource.ecf_id }

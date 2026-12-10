@@ -7,7 +7,7 @@ RSpec.describe Admin::LeadProviderShowQuery do
   let(:other_lead_provider) { create(:lead_provider) }
   let(:cohort) { create(:cohort, registration_starts_at: Date.new(2024, 9, 1)) }
   let(:course) { create(:course) }
-  let(:course_cohort) { create(:course_cohort, course:, cohort:) }
+  let(:course_cohort) { create(:course_cohort, course:, registration_period: cohort) }
   let!(:delivery_partner) { create(:delivery_partner, lead_providers: { course => lead_provider }) }
   let(:other_delivery_partner) { create(:delivery_partner, lead_providers: { course => other_lead_provider }) }
 
@@ -27,7 +27,7 @@ RSpec.describe Admin::LeadProviderShowQuery do
       subject(:service) { described_class.new(lead_provider:, academic_year: cohort.start_year) }
 
       before do
-        create(:course_cohort, course:, cohort: create(:cohort, registration_starts_at: Date.new(2024, 10, 1)))
+        create(:course_cohort, course:, registration_period: create(:cohort, registration_starts_at: Date.new(2024, 10, 1)))
         service.call
       end
 

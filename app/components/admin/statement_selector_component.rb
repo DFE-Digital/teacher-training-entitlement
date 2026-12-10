@@ -40,7 +40,7 @@ module Admin
       scope = Statement.all.order(start_date: :desc)
 
       scope = scope.where(academic_year:) if academic_year
-      scope = scope.includes(:course_cohorts).where(course_cohorts: { cohort: }).distinct if cohort
+      scope = scope.includes(:course_cohorts).where(course_cohorts: { registration_period: cohort }).distinct if cohort
       scope = scope.where(lead_provider_id:) if lead_provider_id.present?
 
       options = [["All", ""]] + scope.map { [statement_name(_1), statement_options_value(_1)] }

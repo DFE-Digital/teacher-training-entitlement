@@ -36,7 +36,7 @@ module Applications
         full_name: application.teacher.full_name,
         provider_name: application.lead_provider.name,
         course_name: application.course.name,
-        cohort_date: application.cohort.name,
+        cohort_date: application.registration_period.name,
         sign_in_link: Rails.configuration.sign_in_link,
         ecf_id: application.ecf_id,
       ).provider_rejected.deliver_later

@@ -33,10 +33,10 @@ RSpec.describe Declarations::Create, type: :model do
   let(:completed_milestone) { course_milestone(course_cohort.course, :completed) }
   let(:has_passed) { true }
   let(:delivery_partner_id) do
-    create(:delivery_partner, lead_providers: { course_cohort.cohort => lead_provider }).ecf_id
+    create(:delivery_partner, lead_providers: { course_cohort.registration_period => lead_provider }).ecf_id
   end
   let(:secondary_delivery_partner_id) do
-    create(:delivery_partner, lead_providers: { course_cohort.cohort => lead_provider }).ecf_id
+    create(:delivery_partner, lead_providers: { course_cohort.registration_period => lead_provider }).ecf_id
   end
   let!(:statement) { create(:statement, lead_provider:) }
 
@@ -229,19 +229,19 @@ RSpec.describe Declarations::Create, type: :model do
 
       context "when the application has resumed in a different cohort" do
         let(:resume_cohort) { create(:cohort, :next) }
-        let(:course_cohort) { create(:course_cohort, cohort: resume_cohort, training_starts_at: 2.months.ago.to_date) }
+        let(:course_cohort) { create(:course_cohort, registration_period: resume_cohort, training_starts_at: 2.months.ago.to_date) }
         let(:started_declaration) { application.declarations.started_declaration_type.first }
 
         let(:delivery_partner_id) do
           create(:delivery_partner,
                  lead_providers: {
-                   course_cohort.cohort => lead_provider,
+                   course_cohort.registration_period => lead_provider,
                  }).ecf_id
         end
         let(:secondary_delivery_partner_id) do
           create(:delivery_partner,
                  lead_providers: {
-                   course_cohort.cohort => lead_provider,
+                   course_cohort.registration_period => lead_provider,
                  }).ecf_id
         end
 

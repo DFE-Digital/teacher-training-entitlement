@@ -12,7 +12,7 @@ module Admin
 
         service = ::Applications::ChangeCohort.new(
           application:,
-          new_cohort: @form.course_cohort.cohort,
+          new_cohort: @form.course_cohort.registration_period,
           override_declarations_check: @form.override_declarations_check,
         )
 

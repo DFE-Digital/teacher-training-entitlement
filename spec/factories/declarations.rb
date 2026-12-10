@@ -110,7 +110,7 @@ FactoryBot.define do
 
     trait :with_sometimes_nil_delivery_partner do
       delivery_partner do
-        if application.cohort.start_year.between?(2021, 2023)
+        if application.registration_period.start_year.between?(2021, 2023)
           [nil, create(:delivery_partner, lead_providers: { application.course_cohort => lead_provider })].sample
         else
           create(:delivery_partner, lead_providers: { application.course_cohort => lead_provider })

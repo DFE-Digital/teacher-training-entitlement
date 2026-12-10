@@ -12,11 +12,11 @@ module Admin
 
       def course_cohort_options
         CourseCohort
-          .joins(:cohort)
-          .includes(:cohort)
+          .joins(:registration_period)
+          .includes(:registration_period)
           .where(course: application.course)
           .where.not(id: application.course_cohort_id)
-          .order(cohort: { start_year: :asc })
+          .order(registration_periods: { start_year: :asc })
       end
 
       def disabled_cohort_ids

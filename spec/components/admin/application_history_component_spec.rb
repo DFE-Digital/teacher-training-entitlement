@@ -26,7 +26,7 @@ RSpec.describe Admin::ApplicationHistoryComponent, :versioning, type: :component
     let(:new_lead_provider) { create(:lead_provider) }
     let(:original_ecf_id) { SecureRandom.uuid }
     let(:course) { create(:course) }
-    let(:course_cohort) { create(:course_cohort, cohort:, course:) }
+    let(:course_cohort) { create(:course_cohort, registration_period: cohort, course:) }
     let(:application) do
       create(
         :application,
@@ -39,7 +39,7 @@ RSpec.describe Admin::ApplicationHistoryComponent, :versioning, type: :component
     let(:whodunnit) { "some user" }
 
     before do
-      create(:course_cohort, cohort: older_cohort, course:)
+      create(:course_cohort, registration_period: older_cohort, course:)
       travel_to time_2
       Applications::ChangeCohort.new(application:, new_cohort: older_cohort).call
     end

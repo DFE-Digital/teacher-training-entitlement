@@ -39,7 +39,7 @@ module Admin
           :lead_provider,
           :current_application_lead_provider,
           application_lead_providers: %i[lead_provider],
-          course_cohort: %i[course cohort],
+          course_cohort: %i[course registration_period],
         )
         .where(teacher_id: teachers_query.unscope(:order).select(:id))
         .merge(application_filter_scope)

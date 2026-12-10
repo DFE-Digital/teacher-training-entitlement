@@ -4,14 +4,14 @@ RSpec.describe Applications::Resume, type: :model do
   subject(:service) { described_class.new(application:, course_cohort: target_course_cohort) }
 
   let(:application) { create(:application, :deferred, :with_declaration, course_cohort:) }
-  let(:course_cohort) { create(:course_cohort, course:, cohort:, training_starts_at: 2.months.ago.to_date) }
+  let(:course_cohort) { create(:course_cohort, course:, registration_period: cohort, training_starts_at: 2.months.ago.to_date) }
   let(:course) { create(:course) }
   let(:cohort) { create(:cohort, :previous) }
 
   let(:target_course_cohort) do
     create(:course_cohort,
            course: target_course,
-           cohort: target_cohort,
+           registration_period: target_cohort,
            training_starts_at: 1.day.ago.to_date)
   end
 
@@ -51,7 +51,7 @@ RSpec.describe Applications::Resume, type: :model do
     end
 
     context "when course cohort has a cohort not currently in training" do
-      let(:target_course_cohort) { create(:course_cohort, course: target_course, cohort: target_cohort, training_starts_at: 1.day.from_now.to_date) }
+      let(:target_course_cohort) { create(:course_cohort, course: target_course, registration_period: target_cohort, training_starts_at: 1.day.from_now.to_date) }
 
       it { expect { service.call }.not_to change(application, :status) }
     end

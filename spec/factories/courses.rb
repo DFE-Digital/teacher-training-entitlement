@@ -32,7 +32,7 @@ FactoryBot.define do
         course.milestones << create(:milestone, :completed, course: course, payment_percentage: 0.4, acceptance_window_start_offset: 0, acceptance_window_end_offset: 1)
       end
       cohort = evaluator.cohort || create(:cohort, :current)
-      course.course_cohorts << create(:course_cohort, course:, cohort:, lead_provider: evaluator.lead_provider)
+      course.course_cohorts << create(:course_cohort, course:, registration_period: cohort, lead_provider: evaluator.lead_provider)
     end
   end
 end

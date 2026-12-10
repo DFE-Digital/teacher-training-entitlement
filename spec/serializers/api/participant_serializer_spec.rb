@@ -5,7 +5,7 @@ RSpec.describe API::ParticipantSerializer, type: :serializer do
   let(:course) { application.course }
   let(:school) { application.school }
   let(:participant_id_change) { application.participant_id_changes.last }
-  let(:cohort) { application.cohort }
+  let(:cohort) { application.registration_period }
   let(:application) { create(:application, :accepted, :with_state_change, :eligible_for_funded_place, :with_participant_id_change, lead_provider:, funded_place: true) }
   let(:participant) { application.teacher }
 

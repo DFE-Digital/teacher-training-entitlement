@@ -23,7 +23,7 @@ RSpec.describe "Delivery Partner endpoints", type: :request do
       let(:course) { create(:course) }
       let(:resource) { create(:delivery_partner, lead_providers: { course => current_lead_provider }) }
 
-      before { create(:course_cohort, cohort: cohort_2024, course:, lead_provider: current_lead_provider) }
+      before { create(:course_cohort, registration_period: cohort_2024, course:, lead_provider: current_lead_provider) }
 
       it "returns the partner with the derived cohort" do
         api_get(path(resource_id))
@@ -81,8 +81,8 @@ RSpec.describe "Delivery Partner endpoints", type: :request do
     context "when filtering by cohort" do
       let(:cohort_2023) { create(:cohort, registration_starts_at: Date.new(2023, 9, 1)) }
       let(:cohort_2024) { create(:cohort, registration_starts_at: Date.new(2024, 9, 1)) }
-      let(:course_cohort_2023) { create(:course_cohort, cohort: cohort_2023, course: create(:course), lead_provider: current_lead_provider) }
-      let(:course_cohort_2024) { create(:course_cohort, cohort: cohort_2024, course: create(:course), lead_provider: current_lead_provider) }
+      let(:course_cohort_2023) { create(:course_cohort, registration_period: cohort_2023, course: create(:course), lead_provider: current_lead_provider) }
+      let(:course_cohort_2024) { create(:course_cohort, registration_period: cohort_2024, course: create(:course), lead_provider: current_lead_provider) }
       let!(:delivery_partner_2023) { create(:delivery_partner, lead_providers: { course_cohort_2023 => current_lead_provider }) }
 
       before { create(:delivery_partner, lead_providers: { course_cohort_2024 => current_lead_provider }) }
@@ -120,9 +120,9 @@ RSpec.describe "Delivery Partner endpoints", type: :request do
 
       before do
         create(:delivery_partner, lead_providers: { course => create(:lead_provider) })
-        create(:course_cohort, cohort: cohort_2024, course:, lead_provider: current_lead_provider)
-        create(:course_cohort, cohort: cohort_2025, course:, lead_provider: current_lead_provider)
-        create(:course_cohort, cohort: cohort_2024, course: other_course, lead_provider: current_lead_provider)
+        create(:course_cohort, registration_period: cohort_2024, course:, lead_provider: current_lead_provider)
+        create(:course_cohort, registration_period: cohort_2025, course:, lead_provider: current_lead_provider)
+        create(:course_cohort, registration_period: cohort_2024, course: other_course, lead_provider: current_lead_provider)
       end
 
       it "returns only the calling lead provider's partners on the specified course" do
@@ -175,10 +175,10 @@ RSpec.describe "Delivery Partner endpoints", type: :request do
       let!(:delivery_partner) { create(:delivery_partner, lead_providers: { course => current_lead_provider, other_course => current_lead_provider }) }
 
       before do
-        create(:course_cohort, cohort: cohort_2025, course:, lead_provider: current_lead_provider)
-        create(:course_cohort, cohort: cohort_2023, course:, lead_provider: current_lead_provider)
-        create(:course_cohort, cohort: cohort_2024, course: other_course, lead_provider: current_lead_provider)
-        create(:course_cohort, cohort: cohort_2023, course: other_course, lead_provider: current_lead_provider)
+        create(:course_cohort, registration_period: cohort_2025, course:, lead_provider: current_lead_provider)
+        create(:course_cohort, registration_period: cohort_2023, course:, lead_provider: current_lead_provider)
+        create(:course_cohort, registration_period: cohort_2024, course: other_course, lead_provider: current_lead_provider)
+        create(:course_cohort, registration_period: cohort_2023, course: other_course, lead_provider: current_lead_provider)
       end
 
       it "returns the unique, sorted union of the lead provider's cohorts across the partner's courses" do
@@ -207,7 +207,7 @@ RSpec.describe "Delivery Partner endpoints", type: :request do
         let!(:uncontracted_partner) { create(:delivery_partner, lead_providers: { uncontracted_course => current_lead_provider }) }
 
         before do
-          create(:course_cohort, cohort: cohort_2024, course: uncontracted_course, lead_provider: other_lead_provider)
+          create(:course_cohort, registration_period: cohort_2024, course: uncontracted_course, lead_provider: other_lead_provider)
         end
 
         it "includes the partner with an empty cohort in the unfiltered list" do

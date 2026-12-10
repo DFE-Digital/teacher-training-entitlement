@@ -66,7 +66,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
   scenario "filtering applications by year of application" do
     cohort = create(:cohort, registration_starts_at: Date.new(2022, 4, 1))
-    course_cohort = create(:course_cohort, cohort:)
+    course_cohort = create(:course_cohort, registration_period: cohort)
     application = applications_in_order.last
     application.update!(course_cohort:)
 
@@ -129,7 +129,7 @@ RSpec.feature "Listing and viewing applications", type: :feature do
       expect(summary_list).to have_summary_item("Uplift incentive", "No")
       expect(summary_list).to have_summary_item("Funded place", "Yes")
       expect(summary_list).to have_summary_item("Status code", application.funding_eligibility.titleize)
-      expect(summary_list).to have_summary_item("Schedule cohort", application.cohort.name)
+      expect(summary_list).to have_summary_item("Schedule cohort", application.registration_period.name)
       expect(summary_list).to have_summary_item("Schedule identifier", "-")
       expect(summary_list).to have_summary_item("Notes", "No notes")
     end
@@ -305,9 +305,9 @@ RSpec.feature "Listing and viewing applications", type: :feature do
 
   scenario "changing schedule cohort" do
     future_cohort = create(:cohort, registration_starts_at: 3.years.from_now.to_date.beginning_of_month)
-    other_course_cohort = create(:course_cohort, cohort: create(:cohort, registration_starts_at: 2.years.from_now.to_date.beginning_of_month))
-    create(:course_cohort, cohort: future_cohort)
-    application = create(:application, course_cohort: create(:course_cohort, cohort: RegistrationPeriod.first))
+    other_course_cohort = create(:course_cohort, registration_period: create(:cohort, registration_starts_at: 2.years.from_now.to_date.beginning_of_month))
+    create(:course_cohort, registration_period: future_cohort)
+    application = create(:application, course_cohort: create(:course_cohort, registration_period: RegistrationPeriod.first))
     create(:application, teacher: application.teacher, course_cohort: other_course_cohort)
 
     visit admin_application_path(application)

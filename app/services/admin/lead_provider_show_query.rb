@@ -3,7 +3,7 @@ module Admin
     def initialize(lead_provider:, cohort: nil, academic_year: nil)
       @lead_provider = lead_provider
       @search_scope = if cohort
-                        { cohort: }
+                        { registration_period: cohort }
                       elsif academic_year
                         { academic_year: }
                       end
@@ -15,8 +15,8 @@ module Admin
       applications = @lead_provider.applications
                        .includes(
                          :current_application_lead_provider,
-                         :lead_provider, :teacher, :course, :cohort,
-                         course_cohort: %i[course cohort]
+                         :lead_provider, :teacher, :course, :registration_period,
+                         course_cohort: %i[course registration_period]
                        )
                        .order(created_at: :desc)
 
@@ -28,7 +28,7 @@ module Admin
 
       statements = @lead_provider.statements.order(start_date: :desc)
 
-      if @search_scope&.fetch(:cohort, nil)
+      if @search_scope&.fetch(:registration_period, nil)
         statements.merge!(
           Statement.joins(:course_cohorts).where(course_cohorts: @search_scope),
         )

@@ -9,7 +9,7 @@ module CourseCohorts
     def initialize(lead_provider:, academic_years: :ignore, course_identifier: :ignore, sort: nil)
       @scope = lead_provider
                  .course_cohorts
-                 .includes(:course, :cohort)
+                 .includes(:course, :registration_period)
 
       @sort = sort
 

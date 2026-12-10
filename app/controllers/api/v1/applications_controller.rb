@@ -88,7 +88,7 @@ module API
             .includes(
               application: [:teacher,
                             :institution,
-                            { course_cohort: %i[course cohort] }],
+                            { course_cohort: %i[course registration_period] }],
             )
             .where(application: { ecf_id: })
             .order(current: :desc, updated_at: :desc, id: :desc)

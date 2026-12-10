@@ -32,7 +32,7 @@ RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_schoo
     expect_page_to_have(path: "/registration/course-start-date", submit_form: true) do
       expect(page).to have_text("When do you want to start a course?")
 
-      page.choose(course_cohort.cohort.name, visible: :all)
+      page.choose(course_cohort.registration_period.name, visible: :all)
     end
 
     expect_page_to_have(path: "/registration/choose-your-provider", submit_form: true) do
@@ -63,7 +63,7 @@ RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_schoo
     expect_page_to_have(path: "/registration/check-answers", submit_button_text: "Submit", submit_form: true) do
       expect_check_answers_page_to_have_answers(
         {
-          "Course start" => course_cohort.cohort.name,
+          "Course start" => course_cohort.registration_period.name,
           "Course" => course_cohort.course.name,
           "Provider" => lead_provider.name,
           "Workplace" => "open manchester school – street 1, manchester",

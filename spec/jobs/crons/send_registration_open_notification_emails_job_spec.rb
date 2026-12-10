@@ -9,7 +9,7 @@ RSpec.describe Crons::SendRegistrationOpenNotificationEmailsJob, type: :job do
         registration_starts_at: Time.zone.yesterday.prev_year,
       )
     end
-    let(:course_cohort) { create(:course_cohort, course: Course.last, cohort: application_cohort) }
+    let(:course_cohort) { create(:course_cohort, course: Course.last, registration_period: application_cohort) }
     let(:application) do
       create(
         :application,
@@ -18,7 +18,7 @@ RSpec.describe Crons::SendRegistrationOpenNotificationEmailsJob, type: :job do
       )
     end
 
-    before { create(:course_cohort, cohort:, course: application.course) }
+    before { create(:course_cohort, registration_period: cohort, course: application.course) }
 
     it "enqueues email for deferred applications when registration opened yesterday" do
       expect { described_class.perform_now }

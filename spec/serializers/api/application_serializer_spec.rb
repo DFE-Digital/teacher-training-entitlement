@@ -4,7 +4,7 @@ RSpec.describe API::ApplicationSerializer, type: :serializer do
   let(:teacher) { application.teacher }
   let(:course) { create(:course, :npd_eirt) }
   let(:cohort) { create(:cohort, :current) }
-  let(:course_cohort) { create(:course_cohort, course:, cohort:) }
+  let(:course_cohort) { create(:course_cohort, course:, registration_period: cohort) }
   let(:institution) { create(:institution, :for_school) }
   let(:application) { create(:application, course_cohort:, institution:) }
   let(:unassigned) { build(:application_lead_provider, :unassigned) }

@@ -14,13 +14,13 @@ module Applications
                  .includes(
                    application: [:teacher,
                                  :course,
-                                 :cohort,
+                                 :registration_period,
                                  :institution,
                                  :rejected_event,
                                  :lead_provider,
                                  :started_declaration,
                                  :current_application_lead_provider,
-                                 { course_cohort: %i[course cohort] },
+                                 { course_cohort: %i[course registration_period] },
                                  { declarations: %i[milestone course_cohort] }],
                  )
                  .preload(application: { institution: :institutionable })
@@ -53,7 +53,7 @@ module Applications
     def where_cohort_start_year_in(cohort_start_years)
       return if ignore?(filter: cohort_start_years)
 
-      scope.merge!(Application.joins(course_cohort: :cohort).where(registration_periods: { start_year: extract_conditions(cohort_start_years) }))
+      scope.merge!(Application.joins(course_cohort: :registration_period).where(registration_periods: { start_year: extract_conditions(cohort_start_years) }))
     end
 
     def where_updated_since(updated_since)

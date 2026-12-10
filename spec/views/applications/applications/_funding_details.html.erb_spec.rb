@@ -61,7 +61,7 @@ RSpec.describe "applications/applications/_funding_details.html.erb", type: :vie
              status: Application::COMPLETED,
              course_cohort: create(:course_cohort,
                                    course: create(:course),
-                                   cohort: application.course_cohort.cohort))
+                                   registration_period: application.course_cohort.registration_period))
     end
 
     it "shows the course funding row with ineligible_setting text" do

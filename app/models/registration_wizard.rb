@@ -88,7 +88,7 @@ class RegistrationWizard
   def answers
     array = []
 
-    array << Answer.new("Course start", course_cohort.cohort.name, :course_start_date)
+    array << Answer.new("Course start", course_cohort.registration_period.name, :course_start_date)
     array << Answer.new("Course", course.name)
     array << Answer.new("Provider", lead_provider&.name, :choose_your_provider)
     array << Answer.new("Workplace in England", inside_catchment? ? "Yes" : "No", :teacher_catchment)

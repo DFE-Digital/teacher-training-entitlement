@@ -7,13 +7,13 @@ RSpec.describe Applications::ChangeCohort, type: :service do
   let(:error_message_path) { "activemodel.errors.models.applications/change_cohort.attributes.base" }
   let(:current_cohort) { create(:cohort, registration_starts_at: Date.new(2025, 4, 1)) }
   let(:new_cohort) { current_cohort }
-  let(:course_cohort) { create(:course_cohort, cohort: current_cohort) }
+  let(:course_cohort) { create(:course_cohort, registration_period: current_cohort) }
   let(:application) { create(:application, course_cohort:) }
 
   subject(:service) { described_class.new(application:, new_cohort:, override_declarations_check:) }
 
   before do
-    create(:course_cohort, course: application.course, cohort: new_cohort)
+    create(:course_cohort, course: application.course, registration_period: new_cohort)
   end
 
   describe "validation" do
@@ -67,7 +67,7 @@ RSpec.describe Applications::ChangeCohort, type: :service do
         before { subject.call }
 
         it do
-          expect(application.reload.course_cohort.cohort).to eq(new_cohort)
+          expect(application.reload.course_cohort.registration_period).to eq(new_cohort)
         end
       end
     end

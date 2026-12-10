@@ -13,7 +13,7 @@ RSpec.describe "Declaration endpoints", type: :request do
     end
 
     if attrs[:cohort] && !attrs[:course_cohort]
-      attrs[:course_cohort] = create(:course_cohort, course: create(:course), cohort: attrs[:cohort])
+      attrs[:course_cohort] = create(:course_cohort, course: create(:course), registration_period: attrs[:cohort])
     end
     attrs.delete(:cohort)
 
@@ -95,7 +95,7 @@ RSpec.describe "Declaration endpoints", type: :request do
     let(:cohort) { create(:cohort, :current) }
     let(:delivery_partner) { create(:delivery_partner, lead_providers: { cohort => current_lead_provider }) }
     let(:statement) { create(:statement, :next_output_fee, lead_provider: current_lead_provider) }
-    let(:course_cohort) { create(:course_cohort, cohort:) }
+    let(:course_cohort) { create(:course_cohort, registration_period: cohort) }
     let(:application) { create(:application, status: Application::STARTED, course_cohort:, lead_provider: current_lead_provider) }
     let!(:declaration) do
       create(:declaration, :paid, application:, course_cohort:, statement:, lead_provider: current_lead_provider, delivery_partner:)

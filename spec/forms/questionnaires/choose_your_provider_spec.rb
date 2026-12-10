@@ -4,7 +4,7 @@ RSpec.describe Questionnaires::ChooseYourProvider, type: :model do
   let!(:lead_provider) { create(:lead_provider) }
   let!(:course) { create(:course, :npd_eirt, lead_provider:) }
   let(:course_cohort) { course.course_cohorts.first }
-  let(:cohort) { course_cohort.cohort }
+  let(:cohort) { course_cohort.registration_period }
 
   describe "validations" do
     let(:current_step) { "choose_your_provider" }

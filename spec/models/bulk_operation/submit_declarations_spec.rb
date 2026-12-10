@@ -9,7 +9,7 @@ RSpec.describe BulkOperation::SubmitDeclarations do
   let(:milestone) { course_milestone(course_cohort.course, :started) }
   let(:declaration_date) { milestone.acceptance_window_start_date_for(training_starts_at: application.training_starts_at) + 1.day }
   let(:delivery_partner) do
-    create(:delivery_partner, lead_providers: { course_cohort.cohort => lead_provider })
+    create(:delivery_partner, lead_providers: { course_cohort.registration_period => lead_provider })
   end
   let(:csv_headers) { described_class::FILE_HEADERS.join(",") }
   let(:csv_row) do

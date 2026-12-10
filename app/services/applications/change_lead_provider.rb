@@ -30,7 +30,7 @@ module Applications
           full_name: @application.teacher.full_name,
           provider_name: @new_provider.name,
           course_name: @application.course.name,
-          cohort_date: @application.cohort.name,
+          cohort_date: @application.registration_period.name,
           ecf_id: @application.ecf_id,
           sign_in_link: Rails.configuration.sign_in_link,
           feedback_link: Rails.configuration.feedback_link,

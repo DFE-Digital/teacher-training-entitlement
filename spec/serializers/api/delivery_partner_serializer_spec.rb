@@ -3,9 +3,9 @@ require "rails_helper"
 RSpec.describe API::DeliveryPartnerSerializer, type: :serializer do
   let(:current_lead_provider) { create(:lead_provider) }
   let(:other_lead_provider) { create(:lead_provider) }
-  let(:course_cohort_21) { create(:course_cohort, cohort: cohort_21, course: create(:course), lead_provider: current_lead_provider) }
-  let(:course_cohort_22) { create(:course_cohort, cohort: cohort_22, course: create(:course), lead_provider: current_lead_provider) }
-  let(:course_cohort_23) { create(:course_cohort, cohort: cohort_23, course: create(:course), lead_provider: other_lead_provider) }
+  let(:course_cohort_21) { create(:course_cohort, registration_period: cohort_21, course: create(:course), lead_provider: current_lead_provider) }
+  let(:course_cohort_22) { create(:course_cohort, registration_period: cohort_22, course: create(:course), lead_provider: current_lead_provider) }
+  let(:course_cohort_23) { create(:course_cohort, registration_period: cohort_23, course: create(:course), lead_provider: other_lead_provider) }
   let(:delivery_partner) do
     create(:delivery_partner,
            lead_providers: {
@@ -59,7 +59,7 @@ RSpec.describe API::DeliveryPartnerSerializer, type: :serializer do
       end
 
       context "when the partner is on several courses sharing a cohort" do
-        let(:other_course_cohort_21) { create(:course_cohort, cohort: cohort_21, course: create(:course), lead_provider: current_lead_provider) }
+        let(:other_course_cohort_21) { create(:course_cohort, registration_period: cohort_21, course: create(:course), lead_provider: current_lead_provider) }
 
         before do
           create(:delivery_partnership, delivery_partner:, course: other_course_cohort_21.course, lead_provider: current_lead_provider)
@@ -71,8 +71,8 @@ RSpec.describe API::DeliveryPartnerSerializer, type: :serializer do
       end
 
       context "when the lead provider has no course cohort provider for the partner's courses" do
-        let(:course_cohort_21) { create(:course_cohort, cohort: cohort_21, course: create(:course), lead_provider: other_lead_provider) }
-        let(:course_cohort_22) { create(:course_cohort, cohort: cohort_22, course: create(:course), lead_provider: other_lead_provider) }
+        let(:course_cohort_21) { create(:course_cohort, registration_period: cohort_21, course: create(:course), lead_provider: other_lead_provider) }
+        let(:course_cohort_22) { create(:course_cohort, registration_period: cohort_22, course: create(:course), lead_provider: other_lead_provider) }
 
         it "serializes an empty cohort" do
           expect(attributes["cohort"]).to eq([])

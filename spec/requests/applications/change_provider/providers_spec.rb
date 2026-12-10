@@ -13,7 +13,7 @@ RSpec.describe "Applications::ChangeProvider::Providers", type: :request do
 
     create(:course_cohort, lead_provider: another_provider,
                            course: application.course,
-                           cohort: application.cohort)
+                           registration_period: application.registration_period)
   end
 
   describe "GET /applications/:application_id/change-provider/providers" do

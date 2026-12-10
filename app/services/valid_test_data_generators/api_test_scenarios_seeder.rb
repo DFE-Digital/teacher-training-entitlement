@@ -283,7 +283,7 @@ module ValidTestDataGenerators
     end
 
     def upsert_course_cohort(cohort:, registration_starts_at:, academic_year:, training_starts_now:)
-      course_cohort = CourseCohort.find_or_initialize_by(course:, cohort:)
+      course_cohort = CourseCohort.find_or_initialize_by(course:, registration_period: cohort)
       course_cohort.update!(
         academic_year:,
         term_identifier: CourseCohort.school_term(nominal_training_start_date(registration_starts_at)),

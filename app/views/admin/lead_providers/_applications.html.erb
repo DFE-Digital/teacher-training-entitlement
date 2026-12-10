@@ -26,7 +26,7 @@
                 end
               end
               row.with_cell do
-                if application.cohort&.funding_cap?
+                if application.registration_period&.funding_cap?
                   if application.funded_place
                     tag.strong("Funded", class: "govuk-tag govuk-tag--blue")
                   elsif application.funded_place == false

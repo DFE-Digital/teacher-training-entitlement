@@ -69,7 +69,7 @@ module Participants
           applications: %i[
             course
             institution
-            cohort
+            registration_period
             lead_provider
             application_events
             application_lead_providers

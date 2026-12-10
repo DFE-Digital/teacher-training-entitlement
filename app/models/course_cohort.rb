@@ -8,7 +8,7 @@ class CourseCohort < ApplicationRecord
   before_validation :set_dates, on: :create
 
   belongs_to :course
-  belongs_to :cohort, class_name: "RegistrationPeriod", inverse_of: :course_cohorts
+  belongs_to :registration_period, foreign_key: :cohort_id, inverse_of: :course_cohorts
 
   has_many :course_cohort_providers, dependent: :destroy
   has_many :lead_providers, through: :course_cohort_providers
@@ -32,12 +32,12 @@ class CourseCohort < ApplicationRecord
   validate :academic_year_matches_registration_start_date
 
   scope :registerable, lambda {
-    includes(:cohort)
-      .where(cohort: { registration_starts_at: ..Date.current, registration_ends_at: Date.current.. })
-      .or(where(cohort: { registration_starts_at: ..Date.current, registration_ends_at: nil }))
+    includes(:registration_period)
+      .where(registration_periods: { registration_starts_at: ..Date.current, registration_ends_at: Date.current.. })
+      .or(where(registration_periods: { registration_starts_at: ..Date.current, registration_ends_at: nil }))
   }
 
-  delegate :registration_starts_at, :registration_ends_at, to: :cohort, prefix: true
+  delegate :registration_starts_at, :registration_ends_at, to: :registration_period, prefix: :cohort
 
   def self.school_term(date)
     return unless date
@@ -53,7 +53,7 @@ class CourseCohort < ApplicationRecord
   end
 
   def name
-    cohort.name
+    registration_period.name
   end
 
   def schedule_identifier
@@ -89,21 +89,21 @@ class CourseCohort < ApplicationRecord
 private
 
   def set_dates
-    return if cohort.blank? || cohort_registration_starts_at.blank?
+    return if registration_period.blank? || cohort_registration_starts_at.blank?
 
-    self.academic_year ||= cohort.start_year
+    self.academic_year ||= registration_period.start_year
     self.term_identifier ||= self.class.school_term(cohort_registration_starts_at)
   end
 
   def academic_year_matches_registration_start_date
     return if academic_year.blank?
-    return if cohort.blank? || cohort_registration_starts_at.blank?
+    return if registration_period.blank? || cohort_registration_starts_at.blank?
     return if academic_year == expected_academic_year
 
     errors.add(:academic_year, "must be #{expected_academic_year} for the cohort registration start date")
   end
 
   def expected_academic_year
-    cohort.start_year
+    registration_period.start_year
   end
 end

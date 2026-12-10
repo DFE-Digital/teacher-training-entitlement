@@ -37,7 +37,7 @@ module Questionnaires
       closest_option = course_cohorts[0..0].map do |course_cohort|
         build_option_struct(
           value: course_cohort.ecf_id,
-          label: course_cohort.cohort.name,
+          label: course_cohort.registration_period.name,
           link_errors: true,
         )
       end
@@ -45,7 +45,7 @@ module Questionnaires
       future_options = course_cohorts[1..].map do |course_cohort|
         build_option_struct(
           value: course_cohort.ecf_id,
-          label: course_cohort.cohort.name,
+          label: course_cohort.registration_period.name,
         )
       end
       later_date_option = [build_option_struct(value: "later", label: "I want to start at a later date")]

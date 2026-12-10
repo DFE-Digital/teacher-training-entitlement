@@ -1,12 +1,12 @@
 FactoryBot.define do
   factory :course_cohort do
     association :course, factory: :"tte-early-years"
-    cohort
-    academic_year { cohort.start_year }
+    association :registration_period, factory: :cohort
+    academic_year { registration_period.start_year }
     term_identifier { :autumn }
     training_starts_at { 3.months.ago.to_date }
     initialize_with do
-      CourseCohort.find_or_initialize_by(course:, cohort:)
+      CourseCohort.find_or_initialize_by(course:, registration_period:)
     end
 
     transient do

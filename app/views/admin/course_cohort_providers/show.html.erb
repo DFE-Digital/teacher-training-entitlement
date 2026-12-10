@@ -1,4 +1,4 @@
-<%= govuk_back_link href: cohort_admin_course_cohort_path(@course_cohort.course, @course_cohort.cohort) %>
+<%= govuk_back_link href: cohort_admin_course_cohort_path(@course_cohort.course, @course_cohort.registration_period) %>
 
 <h1 class="govuk-heading-l">Add or remove providers</h1>
 
@@ -27,6 +27,6 @@ end
 
   <div class="govuk-button-group">
     <%= f.govuk_submit "Save providers" %>
-    <%= govuk_link_to("Cancel", cohort_admin_course_cohort_path(@course_cohort.course, @course_cohort.cohort), class: "govuk-link--no-visited-state") %>
+    <%= govuk_link_to("Cancel", cohort_admin_course_cohort_path(@course_cohort.course, @course_cohort.registration_period), class: "govuk-link--no-visited-state") %>
   </div>
 <% end %>

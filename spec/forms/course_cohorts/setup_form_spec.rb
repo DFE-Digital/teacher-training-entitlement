@@ -55,7 +55,7 @@ RSpec.describe CourseCohorts::SetupForm, type: :model do
     let!(:newer_cohort) { create(:cohort, registration_starts_at: Date.new(2028, 1, 1)) }
 
     before do
-      create(:course_cohort, course:, cohort: existing_cohort)
+      create(:course_cohort, course:, registration_period: existing_cohort)
     end
 
     it "returns cohorts not already assigned to the course, newest first" do

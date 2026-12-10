@@ -9,7 +9,7 @@ RSpec.describe Admin::Applications::APITests::StartedDeclarationsController, typ
 
   let(:lead_provider) { create(:lead_provider) }
   let(:application) { create(:application, :accepted, lead_provider:) }
-  let!(:delivery_partner) { create(:delivery_partner, lead_providers: { application.cohort => lead_provider }) }
+  let!(:delivery_partner) { create(:delivery_partner, lead_providers: { application.registration_period => lead_provider }) }
 
   before { sign_in_as_admin(super_admin: true) }
 

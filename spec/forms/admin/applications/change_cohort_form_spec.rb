@@ -6,10 +6,10 @@ RSpec.describe Admin::Applications::ChangeCohortForm, type: :model do
   subject(:service) { described_class.new(application:, course_cohort_id:) }
 
   let(:application) { create(:application, course_cohort:) }
-  let(:course_cohort) { create(:course_cohort, cohort: create(:cohort, registration_starts_at: Date.new(2021, 4, 1))) }
+  let(:course_cohort) { create(:course_cohort, registration_period: create(:cohort, registration_starts_at: Date.new(2021, 4, 1))) }
   let(:course) { course_cohort.course }
   let(:new_cohort) { create(:cohort, registration_starts_at: Date.new(2025, 4, 1)) }
-  let(:new_course_cohort) { create(:course_cohort, course:, cohort: new_cohort) }
+  let(:new_course_cohort) { create(:course_cohort, course:, registration_period: new_cohort) }
   let(:course_cohort_id) { new_course_cohort.id }
 
   describe "validation" do
@@ -22,8 +22,8 @@ RSpec.describe Admin::Applications::ChangeCohortForm, type: :model do
     let(:cohort_2024) { create(:cohort, registration_starts_at: Date.new(2024, 4, 1)) }
 
     before do
-      create(:course_cohort, course:, cohort: cohort_2022)
-      create(:course_cohort, course:, cohort: cohort_2023)
+      create(:course_cohort, course:, registration_period: cohort_2022)
+      create(:course_cohort, course:, registration_period: cohort_2023)
     end
 
     it "includes all cohorts except the application's current cohort" do

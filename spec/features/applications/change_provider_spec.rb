@@ -8,7 +8,7 @@ RSpec.feature "Change provider", type: :feature do
     page.set_rack_session("teacher_id" => application.teacher.id)
     create(:course_cohort, lead_provider: another_provider,
                            course: application.course,
-                           cohort: application.cohort)
+                           registration_period: application.registration_period)
   end
 
   RSpec.shared_examples "changing provider successfully" do
