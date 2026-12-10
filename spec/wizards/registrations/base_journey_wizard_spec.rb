@@ -30,17 +30,29 @@ module BaseJourneyWizardSpecSupport
                    services: [{ class_name: ->(_wizard) { RecordServiceCall }, execute_point: :after_update }]
 
     configure_step :institution, answer_key: :institution_id
+    configure_step :some_other_things,
+                   answer_key: :some_other_things,
+                   requires_answer: true,
+                   answers: [{ name: "Aaa", value: "aaa" }, { name: "Bbb", value: "bbb" }]
+    configure_step :clear_answer,
+                   answer_key: :clear_answer,
+                   clear_answer_before_show: true,
+                   answers: [{ name: "Agree", value: "1" }]
 
     def steps_processor
       @steps_processor ||= DfE::Wizard::StepsProcessor::Graph.draw(self, predicate_caller: state_store) do |graph|
         graph.add_node :start, Registrations::Steps::Shared::RadioButtons
+        graph.add_node :some_other_things, Registrations::Steps::Shared::CheckBoxes
         graph.add_node :static, BaseJourneyWizardSpecSupport::StaticStep
         graph.add_node :institution, Registrations::Steps::Shared::ChooseInstitution
         graph.add_node :unconfigured, Registrations::Steps::Shared::Plain
+        graph.add_node :clear_answer, Registrations::Steps::Shared::CheckBoxes
         graph.root :start
         graph.add_edge from: :start, to: :static
         graph.add_edge from: :static, to: :institution
         graph.add_edge from: :institution, to: :unconfigured
+        graph.add_edge from: :unconfigured, to: :some_other_things
+        graph.add_edge from: :some_other_things, to: :clear_answer
       end
     end
 
@@ -115,6 +127,20 @@ RSpec.describe Registrations::BaseJourneyWizard do
     end
   end
 
+  describe "#before_show!" do
+    let(:current_step) { :clear_answer }
+    let(:session) { { registrations: { "clear_answer" => "1", "unrelated_answer" => "keep" } } }
+
+    it "clears the configured answer from the state store and current step" do
+      expect(wizard.current_step.step_answer).to eq("1")
+
+      wizard.before_show!
+
+      expect(wizard.state_store.read).to eq("unrelated_answer" => "keep")
+      expect(wizard.current_step.step_answer).to be_nil
+    end
+  end
+
   describe "#save_current_step" do
     let(:session) do
       { registrations: { "start_answer" => "yes", "dependent_answer" => "old", "unrelated_answer" => "keep" } }
@@ -145,6 +171,18 @@ RSpec.describe Registrations::BaseJourneyWizard do
         expect(wizard.save_current_step).to be false
 
         expect(wizard.state_store.read).to include("dependent_answer" => "old")
+      end
+    end
+
+    context "when the current step is a checkbox step" do
+      let(:current_step) { :some_other_things }
+      let(:current_step_params) do
+        ActionController::Parameters.new(some_other_things: { step_answer: ["", "aaa", "bbb"] })
+      end
+
+      it "saves all selected answers in the state store" do
+        expect(wizard.save_current_step).to be true
+        expect(wizard.state_store.read).to include("some_other_things" => %w[aaa bbb])
       end
     end
   end

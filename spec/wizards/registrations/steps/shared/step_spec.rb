@@ -26,6 +26,20 @@ RSpec.describe Registrations::Steps::Shared::Step do
     end
   end
 
+  describe "#clear_answer_before_show" do
+    it "defaults to false" do
+      expect(step.clear_answer_before_show).to be false
+    end
+
+    context "when enabled" do
+      let(:attributes) { { clear_answer_before_show: true } }
+
+      it "returns the configured value" do
+        expect(step.clear_answer_before_show).to be true
+      end
+    end
+  end
+
   describe "validation" do
     context "when an answer is required" do
       let(:attributes) { { requires_answer: true } }

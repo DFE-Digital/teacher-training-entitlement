@@ -22,6 +22,8 @@ module Registrations
         attribute :required_answer_message, :string
         # Whether the checkbox partial accepts more than one selected answer.
         attribute :multiple_answers, :boolean
+        # Whether to discard this step's saved answer before displaying it.
+        attribute :clear_answer_before_show, :boolean, default: false
         # Whether this answer is included in the check-answers summary.
         attribute :display_on_check_answers, :boolean
         # Whether an applicant must be signed in to view or submit this step.

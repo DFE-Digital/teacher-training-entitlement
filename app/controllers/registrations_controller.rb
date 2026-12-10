@@ -1,12 +1,14 @@
 class RegistrationsController < PublicPagesController
-  helper_method :current_step, :wizard
-
   before_action :registration_closed
+  before_action :run_wizard_before_show, only: :show
   before_action :redirect_to_start_if_signed_out
   before_action :redirect_to_closed_if_no_course_cohort, only: :show
   before_action :check_allowed_to_apply
   before_action :redirect_to_first_incomplete_step, only: %i[show update]
   before_action :handle_choose_institution_search, only: :update
+
+  delegate :current_step, :next_step, to: :wizard
+  helper_method :current_step, :wizard
 
   def show
     if route_step_slug.blank?
@@ -24,9 +26,13 @@ class RegistrationsController < PublicPagesController
 
     wizard.execute_services(execute_point: :after_update)
 
-    next_step = wizard.next_step
-    next_path = step_registration_path(params[:journey_slug], next_step.to_s.dasherize) if next_step
-    redirect_to current_step&.redirect_target || next_path || root_path
+    if wizard.next_step_redirect_target
+      redirect_to wizard.next_step_redirect_target
+    elsif next_step
+      redirect_to step_registration_path(params[:journey_slug], next_step.to_s.dasherize)
+    else
+      redirect_to root_path
+    end
   end
 
   def development_login
@@ -42,6 +48,10 @@ class RegistrationsController < PublicPagesController
   end
 
 private
+
+  def run_wizard_before_show
+    wizard.before_show!
+  end
 
   # A no-JavaScript institution search submits an intermediate query before the
   # applicant can choose one of the matching institutions.
@@ -108,10 +118,6 @@ private
 
       wizard_class.new(**wizard_options)
     end
-  end
-
-  def current_step
-    wizard.current_step
   end
 
   def wizard_class

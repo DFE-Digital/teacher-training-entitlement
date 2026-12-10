@@ -4,9 +4,25 @@ RSpec.describe Registrations::Steps::Shared::CheckBoxes do
   let(:answers) { [{ name: "Yes", value: "1" }, { name: "No", value: "2" }] }
 
   it "accepts selected answers configured for the step" do
-    step = described_class.new(answers:, multiple_answers: true, step_answer: %w[1 2])
+    step = described_class.new(answers:, step_answer: %w[1 2])
 
     expect(step).to be_valid
+  end
+
+  describe "#multiple_answers" do
+    it "allows multiple answers when the step has multiple configured options" do
+      expect(described_class.new(answers:).multiple_answers).to be true
+    end
+
+    it "does not allow multiple answers when the step has one configured option" do
+      expect(described_class.new(answers: [answers.first]).multiple_answers).to be false
+    end
+
+    it "respects an explicitly configured value" do
+      step = described_class.new(answers:, multiple_answers: false)
+
+      expect(step.multiple_answers).to be false
+    end
   end
 
   it "rejects a submitted answer that is not configured for the step" do
