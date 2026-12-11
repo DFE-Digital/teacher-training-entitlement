@@ -23,7 +23,7 @@ RSpec.describe Statements::MilestoneCourseCohortCalculator do
   let(:milestone) { course_cohort.course.milestones.detect(&:started_declaration_type?) }
   let(:funded_place) { [true] }
 
-  def create_declaration(application:, statement:, milestone:)
+  def create_declaration(application:, statement:, milestone:, **attributes)
     if milestone.started_declaration_type?
       application.update!(status: Application::STARTED)
     else
@@ -39,6 +39,7 @@ RSpec.describe Statements::MilestoneCourseCohortCalculator do
       statement:,
       milestone:,
       lead_provider: statement.lead_provider,
+      **attributes,
     )
   end
 
@@ -172,6 +173,24 @@ RSpec.describe Statements::MilestoneCourseCohortCalculator do
           expect(scopes[:received]).to match_array(declarations)
         end
       end
+
+      context "and with an uplifted funded declaration" do
+        let!(:applications) do
+          create_list(:application, 2, :accepted, :with_funded_place, course_cohort:, lead_provider:)
+        end
+        let!(:declarations) do
+          [
+            create_declaration(application: applications[0], statement:, milestone:, contract_value: 400, uplift_value: 40, value: 440),
+            create_declaration(application: applications[1], statement:, milestone:, contract_value: 400, uplift_value: 0, value: 400),
+          ]
+        end
+
+        it "adds up the stored value and uplift value of each received declaration" do
+          expect(scopes[:received]).to match_array(declarations)
+          expect(scopes[:received_uplift_value]).to eq(BigDecimal(40))
+          expect(scopes[:received_value]).to eq(BigDecimal(840))
+        end
+      end
     end
 
     context "with self-funded context" do
@@ -189,6 +208,7 @@ RSpec.describe Statements::MilestoneCourseCohortCalculator do
           expect(scopes[:outstanding]).to eq(Application.none)
           expect(scopes[:value]).to be_nil
           expect(scopes[:expected_value]).to be_nil
+          expect(scopes[:received_uplift_value]).to be_nil
           expect(scopes[:received_value]).to be_nil
 
           expect(scopes[:received]).to eq(Declaration.none)
@@ -210,6 +230,7 @@ RSpec.describe Statements::MilestoneCourseCohortCalculator do
           expect(scopes[:outstanding]).to eq(Application.none)
           expect(scopes[:value]).to be_nil
           expect(scopes[:expected_value]).to be_nil
+          expect(scopes[:received_uplift_value]).to be_nil
           expect(scopes[:received_value]).to be_nil
 
           expect(scopes[:received]).to eq(Declaration.where(id: declaration.id))
