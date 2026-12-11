@@ -92,15 +92,4 @@ Rails.application.routes.draw do
   end
 
   root "registration_wizard#show", step: "start"
-  # if Rails.env.review? || Rails.env.development?
-  #   root to: redirect(
-  #     [
-  #       "/registrations",
-  #       Registrations::Journeys::CourseSelectionWizard::JOURNEY_SLUG,
-  #       "start",
-  #     ].join("/"),
-  #   )
-  # else
-  #   root "registration_wizard#show", step: "start"
-  # end
 end

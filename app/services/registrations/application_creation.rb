@@ -11,6 +11,7 @@ module Registrations
       ActiveRecord::Base.transaction do
         application = @user.applications.create!(
           course_cohort:,
+          email: @user.email,
           application_lead_providers: [
             ApplicationLeadProvider.new(
               current: true,
@@ -19,6 +20,7 @@ module Registrations
             ),
           ],
           institution:,
+          uplift_eligible: course_cohort.course.uplift_institution?(institution),
           funding_eligibility: @store_data["funding_eligibility_result"],
           funding_choice: funded? ? nil : @store_data["funding"],
           registration_data:,
