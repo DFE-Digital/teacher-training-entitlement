@@ -71,7 +71,6 @@ private
   end
 
   def redirect_to_closed_if_no_course_cohort
-    # TODO: No longer needed?  return unless current_step.slug.to_s == "course-start-date"
     return if CourseCohort.registerable.exists?
 
     redirect_to registration_closed_path
@@ -85,7 +84,8 @@ private
 
   def check_allowed_to_apply
     return unless current_user
-    # TODO: No longer needed? return if current_step.slug.to_s.in?(%w[registration-submitted share-provider])
+    # Applicants must be able to see their confirmation after their application is created.
+    return if current_step.step_id == :registration_submitted
     return if current_user.allowed_to_apply?
 
     application = current_user.applications.last

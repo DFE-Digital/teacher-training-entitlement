@@ -67,6 +67,12 @@ module Helpers
 
     def submit_check_answers
       expect_page_to_have(path: registration_step_path("check-answers"), submit_form: true)
+
+      expect_page_to_have(path: registration_step_path("registration-submitted")) do
+        expect(page).to have_css(".govuk-panel__title", text: "Registration submitted")
+        expect(page).to have_text("We have sent you a confirmation email.")
+        expect(page).to have_link("View your registration details")
+      end
     end
 
   private

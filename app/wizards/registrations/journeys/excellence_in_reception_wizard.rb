@@ -23,6 +23,7 @@ module Registrations
           graph.add_node :funding_your_course, Steps::Shared::RadioButtons
           graph.add_node :share_provider, Steps::Shared::CheckBoxes
           graph.add_node :check_answers, Steps::Shared::CheckAnswers
+          graph.add_node :registration_submitted, Steps::Shared::HtmlPartial
 
           graph.root :start
           graph.add_edge from: :start, to: :course_start_date
@@ -67,6 +68,7 @@ module Registrations
           graph.add_edge from: :ineligible_for_funding, to: :funding_your_course
           graph.add_edge from: :funding_your_course, to: :share_provider
           graph.add_edge from: :share_provider, to: :check_answers
+          graph.add_edge from: :check_answers, to: :registration_submitted
         end
       end
 
@@ -287,10 +289,12 @@ module Registrations
 
       configure_step :check_answers,
                      title: I18n.t("registrations.journeys.excellence_in_reception.steps.check_answers.title"),
-                     redirect_path: "/applications/:application_ecf_id",
                      services: [
                        { class_name: Registrations::ApplicationCreation, execute_point: :after_update },
                      ]
+
+      configure_step :registration_submitted,
+                     partial_path: "/registrations/excellence_in_reception/registration_submitted"
     end
   end
 end

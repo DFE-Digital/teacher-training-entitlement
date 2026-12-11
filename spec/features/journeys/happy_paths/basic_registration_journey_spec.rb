@@ -46,7 +46,11 @@ RSpec.feature "Happy journeys", :with_default_lead_provider, :with_default_schoo
     end
 
     page.click_button("Continue")
-    expect(page).to have_current_path(application_path(Application.sole.ecf_id))
+    application = Application.sole
+    expect(page).to have_current_path("/registrations/reception/registration-submitted")
+    expect(page).to have_css(".govuk-panel__title", text: "Registration submitted")
+    expect(page).to have_text("We have sent you a confirmation email.")
+    expect(page).to have_link("View your registration details", href: application_path(application.ecf_id))
 
     Teacher.last.tap do |expected_teacher|
       expect(expected_teacher.email).to eql("user@example.com")
