@@ -47,7 +47,7 @@ module Applications
 
       application.transition_status!(Application::ACCEPTED, **opts)
 
-      RequestTrnJob.perform_later(teacher) if teacher.trn.blank?
+      RequestTrnJob.perform_later(teacher.trn_request) if teacher.trn.blank? && teacher.trn_request&.pending?
     end
 
     def eligible_for_funded_place

@@ -167,31 +167,115 @@ RSpec.describe Teachers::FindOrCreateFromTeacherAuth do
     let(:refresh_token) { "test_refresh_token" }
 
     context "when a teacher exists with the same provider and One Login ID" do
-      let(:existing_teacher) { create(:teacher, :with_one_login_id, one_login_id: uid) }
+      let(:existing_teacher) { create(:teacher, :with_one_login_id, one_login_id: uid, trn: nil) }
 
       before { existing_teacher }
 
-      it "stores refresh_token and refresh_token_updated_at" do
+      it "creates a TrnRequest with refresh_token and refresh_token_updated_at" do
         freeze_time do
           make_request
-          expect(existing_teacher.reload).to have_attributes(
+          expect(existing_teacher.reload.trn_request).to have_attributes(
+            one_login_subject: uid,
             refresh_token: "test_refresh_token",
             refresh_token_updated_at: Time.current,
+            completed_at: nil,
           )
+          expect(existing_teacher.refresh_token).to be_nil
+        end
+      end
+
+      context "when a TrnRequest already exists" do
+        let!(:trn_request) do
+          create(:trn_request, teacher: existing_teacher, one_login_subject: uid, refresh_token: "old_token", refresh_token_updated_at: 2.days.ago)
+        end
+
+        it "refreshes the token on the existing TrnRequest" do
+          freeze_time do
+            expect { make_request }.not_to change(TrnRequest, :count)
+            expect(trn_request.reload).to have_attributes(
+              refresh_token: "test_refresh_token",
+              refresh_token_updated_at: Time.current,
+              completed_at: nil,
+            )
+          end
+        end
+      end
+
+      context "when the existing teacher already has a TRN" do
+        let(:existing_teacher) { create(:teacher, :with_one_login_id, one_login_id: uid, trn: "7654321") }
+
+        it "keeps the existing TRN and does not create a TrnRequest" do
+          expect { make_request }.not_to change(TrnRequest, :count)
+          expect(existing_teacher.reload.trn).to eq("7654321")
         end
       end
     end
 
+    context "when an archived teacher still has an orphaned TrnRequest for the One Login ID" do
+      let(:archived_teacher) { create(:teacher, :archived, trn: nil) }
+      let!(:orphaned_request) { create(:trn_request, teacher: archived_teacher, one_login_subject: uid) }
+
+      it "replaces the orphaned TrnRequest and signs in cleanly" do
+        created_teacher = make_request
+
+        expect(TrnRequest.find_by(id: orphaned_request.id)).to be_nil
+        expect(created_teacher.trn_request).to have_attributes(
+          one_login_subject: uid,
+          refresh_token: "test_refresh_token",
+        )
+      end
+    end
+
     context "when no teacher exists with the same provider and One Login ID" do
-      it "creates a new teacher with refresh_token and refresh_token_updated_at" do
+      it "creates a new teacher and a TrnRequest with refresh_token and refresh_token_updated_at" do
         freeze_time do
           make_request
-          expect(Teacher.find_by(provider: "teacher_auth", one_login_id: uid)).to have_attributes(
+          created_teacher = Teacher.find_by(provider: "teacher_auth", one_login_id: uid)
+          expect(created_teacher).to have_attributes(
             trn: nil,
+            refresh_token: nil,
+            refresh_token_updated_at: nil,
+          )
+          expect(created_teacher.trn_request).to have_attributes(
+            one_login_subject: uid,
             refresh_token: "test_refresh_token",
             refresh_token_updated_at: Time.current,
+            completed_at: nil,
           )
         end
+      end
+    end
+  end
+
+  context "when returning with a TRN while an open TrnRequest exists" do
+    let(:existing_teacher) { create(:teacher, :with_one_login_id, one_login_id: uid, trn: nil) }
+    let!(:trn_request) do
+      create(:trn_request, teacher: existing_teacher, one_login_subject: uid, refresh_token: "old_token", refresh_token_updated_at: 1.day.ago)
+    end
+
+    it "records the TRN on the teacher, completes the TrnRequest, and clears its token" do
+      freeze_time do
+        make_request
+        expect(existing_teacher.reload.trn).to eq(trn)
+        expect(trn_request.reload).to have_attributes(
+          completed_at: Time.current,
+          refresh_token: nil,
+          refresh_token_updated_at: nil,
+        )
+      end
+    end
+
+    context "when the TrnRequest was already completed" do
+      let(:completed_at) { 2.hours.ago.change(usec: 0) }
+
+      before do
+        existing_teacher.update!(trn:)
+        trn_request.update!(completed_at:, refresh_token: nil, refresh_token_updated_at: nil)
+      end
+
+      it "leaves the completed TrnRequest unchanged" do
+        make_request
+        expect(trn_request.reload.completed_at).to eq(completed_at)
       end
     end
   end

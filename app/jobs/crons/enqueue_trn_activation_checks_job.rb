@@ -6,8 +6,8 @@ class Crons::EnqueueTrnActivationChecksJob < CronJob
   sentry_monitor_check_ins slug: "enqueue-trn-activation-checks"
 
   def perform
-    Teacher.needing_trn_activation_check.find_each do |teacher|
-      RequestTrnJob.perform_later(teacher)
+    TrnRequest.needing_activation_check.find_each do |trn_request|
+      RequestTrnJob.perform_later(trn_request)
     end
   end
 end

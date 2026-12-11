@@ -25,6 +25,7 @@ class Teacher < ApplicationRecord
   has_many :participant_id_changes, -> { order("created_at desc") }
   has_many :declarations, through: :applications
   has_many :outcomes, through: :declarations
+  has_one :trn_request, dependent: :destroy
 
   validates :full_name, presence: true
 
@@ -39,13 +40,6 @@ class Teacher < ApplicationRecord
   after_commit :touch_significantly_updated_at
 
   scope :admins, -> { where(admin: true) }
-  scope :without_trn, -> { where(trn: nil).where.not(refresh_token: nil) }
-  scope :requiring_token_refresh, lambda {
-    without_trn
-      .where("refresh_token_updated_at < ?", 1.day.ago)
-      .where(trn_requested_at: nil)
-  }
-  scope :needing_trn_activation_check, -> { without_trn.where.not(trn_requested_at: nil) }
 
   attr_accessor :version_note, :skip_touch_significantly_updated_at
 
@@ -80,18 +74,6 @@ class Teacher < ApplicationRecord
     return unless significant_change?
 
     self.updated_from_tra_at = Time.zone.now
-  end
-
-  def requires_token_refresh?
-    trn.blank? && refresh_token.present? && trn_requested_at.blank?
-  end
-
-  def can_request_trn?
-    trn.blank? && refresh_token.present?
-  end
-
-  def clear_auth_tokens!
-    update!(refresh_token: nil, refresh_token_updated_at: nil)
   end
 
   def allowed_to_apply?

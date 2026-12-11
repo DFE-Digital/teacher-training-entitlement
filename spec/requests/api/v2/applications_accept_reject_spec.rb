@@ -232,15 +232,18 @@ RSpec.describe "API V2 application accept and reject endpoints", type: :request 
     end
 
     context "with refresh tokens" do
-      before { application.teacher.update!(trn:, refresh_token: "token", refresh_token_updated_at: Time.current) }
+      let!(:trn_request) do
+        application.teacher.update!(trn:)
+        create(:trn_request, teacher: application.teacher, refresh_token: "token", refresh_token_updated_at: Time.current)
+      end
 
       context "when the teacher has no TRN and no other pending application keep token if the application is reverted to pending" do
         let(:trn) { nil }
 
-        it "clears the refresh token" do
+        it "keeps the refresh token" do
           reject
 
-          expect(application.teacher.reload.refresh_token).to eq("token")
+          expect(trn_request.reload.refresh_token).to eq("token")
         end
       end
 
@@ -250,7 +253,7 @@ RSpec.describe "API V2 application accept and reject endpoints", type: :request 
         it "keeps the refresh token" do
           reject
 
-          expect(application.teacher.reload.refresh_token).to eq("token")
+          expect(trn_request.reload.refresh_token).to eq("token")
         end
       end
 
@@ -262,7 +265,7 @@ RSpec.describe "API V2 application accept and reject endpoints", type: :request 
         it "keeps the refresh token" do
           reject
 
-          expect(application.teacher.reload.refresh_token).to eq("token")
+          expect(trn_request.reload.refresh_token).to eq("token")
         end
       end
     end
