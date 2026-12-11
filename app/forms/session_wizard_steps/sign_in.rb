@@ -2,7 +2,7 @@ module SessionWizardSteps
   class SignIn < Base
     attr_reader :email
 
-    validates :email, presence: true, email: true
+    validates :email, presence: true, notify_email: true
 
     def self.permitted_params
       [
