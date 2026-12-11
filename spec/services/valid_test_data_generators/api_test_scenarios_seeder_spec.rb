@@ -219,7 +219,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           seeder.call
 
           course = Course.find_by!(identifier: "tte-early-years")
-          course_cohorts = CourseCohort.joins(:cohort).where(course:, cohorts: { registration_starts_at: registration_start_dates })
+          course_cohorts = CourseCohort.joins(:cohort).where(course:, registration_periods: { registration_starts_at: registration_start_dates })
 
           expect(course_cohorts.map { |course_cohort| course_cohort.milestones.pluck(:declaration_type) })
             .to all(match_array(%w[started completed]))
@@ -252,7 +252,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           seeder.call
 
           course = Course.find_by!(identifier: "tte-early-years")
-          course_cohorts = CourseCohort.joins(:cohort).where(course:, cohorts: { registration_starts_at: registration_start_dates })
+          course_cohorts = CourseCohort.joins(:cohort).where(course:, registration_periods: { registration_starts_at: registration_start_dates })
 
           expect(course_cohorts).to all(
             have_attributes(

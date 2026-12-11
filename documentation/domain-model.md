@@ -90,7 +90,7 @@ erDiagram
     datetime updated_at
   }
   CourseCohort }o--|| Course : belongs_to
-  CourseCohort }o--|| Cohort : belongs_to
+  CourseCohort }o--|| RegistrationPeriod : belongs_to
   Course {
     integer id
     enum course_group
@@ -104,11 +104,10 @@ erDiagram
     string short_code
     datetime updated_at
   }
-  Cohort {
+  RegistrationPeriod {
     integer id
     datetime created_at
     string description
-    uuid ecf_id
     boolean funding_cap
     string identifier
     date registration_ends_at

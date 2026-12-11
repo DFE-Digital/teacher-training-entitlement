@@ -163,7 +163,7 @@ shared:
     - created_at
     - lead_provider_id
     - updated_at
-  :cohorts:
+  :registration_periods:
     - id
     - start_year
     - registration_starts_at
@@ -171,7 +171,6 @@ shared:
     - created_at
     - updated_at
     - funding_cap
-    - ecf_id
     - identifier
     - description
   :application_events:

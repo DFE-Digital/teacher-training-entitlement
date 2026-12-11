@@ -13,7 +13,7 @@ class Milestone < ApplicationRecord
   has_many :declarations, dependent: :restrict_with_exception
   belongs_to :course, optional: true
   has_many :course_cohorts, through: :course
-  has_many :cohorts, through: :course_cohorts
+  has_many :cohorts, through: :course_cohorts, class_name: "RegistrationPeriod"
 
   validates :acceptance_window_start_offset, presence: true
   validates :acceptance_window_start_offset, numericality: { only_integer: true }, allow_nil: true

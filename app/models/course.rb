@@ -14,7 +14,7 @@ class Course < ApplicationRecord
   has_many :delivery_partners, through: :active_delivery_partnerships
   has_many :course_cohorts, dependent: :destroy
   has_many :course_cohort_providers, through: :course_cohorts
-  has_many :cohorts, through: :course_cohorts
+  has_many :cohorts, through: :course_cohorts, class_name: "RegistrationPeriod"
   has_many :applications, through: :course_cohorts
   has_many :contract_years
   has_many :lead_provider_profiles, -> { where(academic_year: nil) }, class_name: "ContractYear"

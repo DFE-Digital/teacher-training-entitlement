@@ -8,7 +8,7 @@ class CourseCohort < ApplicationRecord
   before_validation :set_dates, on: :create
 
   belongs_to :course
-  belongs_to :cohort
+  belongs_to :cohort, class_name: "RegistrationPeriod", inverse_of: :course_cohorts
 
   has_many :course_cohort_providers, dependent: :destroy
   has_many :lead_providers, through: :course_cohort_providers

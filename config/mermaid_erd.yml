@@ -1,6 +1,6 @@
 only:
   - Course
-  - Cohort
+  - RegistrationPeriod
   - Schedule
   - CourseCohort
   - CourseCohortProvider
