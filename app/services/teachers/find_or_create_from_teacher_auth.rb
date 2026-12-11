@@ -3,12 +3,14 @@
 module Teachers
   class FindOrCreateFromTeacherAuth
     def initialize(provider_data:, feature_flag_id:)
+      raw_info = provider_data.extra.raw_info
+
       @one_login_id = provider_data.uid
-      @trn = provider_data.extra.raw_info.trn
+      @trn = raw_info[:trn]
       @email = provider_data.info.email
       @feature_flag_id = feature_flag_id
-      @full_name = provider_data.extra.raw_info.verified_name.join(" ")
-      @date_of_birth = Date.parse(provider_data.extra.raw_info.verified_date_of_birth, "%Y-%m-%d")
+      @full_name = raw_info[:verified_name].join(" ")
+      @date_of_birth = Date.parse(raw_info[:verified_date_of_birth], "%Y-%m-%d")
       @refresh_token = provider_data.credentials&.refresh_token
     end
 
