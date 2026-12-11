@@ -31,12 +31,12 @@ module Registrations
     include StepConfiguration
     include DfE::Wizard
 
-    attr_reader :course, :current_user
+    attr_reader :course, :current_teacher
 
-    # Set up DfE Wizard with registration session state, course, user and current request data.
-    def initialize(session:, course: nil, current_step: nil, current_step_params: {}, current_user: nil)
+    # Set up DfE Wizard with registration session state, course, teacher and current request data.
+    def initialize(session:, course: nil, current_step: nil, current_step_params: {}, current_teacher: nil)
       @course = course
-      @current_user = current_user
+      @current_teacher = current_teacher
       @shared_wizards = []
       repository = DfE::Wizard::Repository::Session.new(session:, key: :registrations)
       super(

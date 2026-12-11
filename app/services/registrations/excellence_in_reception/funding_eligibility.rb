@@ -45,11 +45,11 @@ module Registrations
       end
 
       def trn
-        wizard.current_user&.trn
+        wizard.current_teacher&.trn
       end
 
       def one_login_id
-        wizard.current_user&.one_login_id
+        wizard.current_teacher&.one_login_id
       end
     end
   end

@@ -14,7 +14,7 @@ RSpec.describe Registrations::ExcellenceInReception::FundingEligibility do
   let(:teacher_catchment) { Institution::ENGLAND_SUBDIVISION_CODE }
   let(:institution_id) { institution.id }
   let(:state_store) { double(read: store_data) }
-  let(:wizard) { double(state_store:, current_user: teacher) }
+  let(:wizard) { double(state_store:, current_teacher: teacher) }
 
   describe "#call" do
     before do

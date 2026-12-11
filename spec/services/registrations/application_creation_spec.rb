@@ -20,12 +20,12 @@ RSpec.describe Registrations::ApplicationCreation do
       "funding_eligibility_result" => "funded",
       "generated_confirmation_code" => "confirmation-code",
       "check_your_answers_and_submit" => "should not be saved",
-      "current_user_id" => teacher.id,
+      "current_teacher_id" => teacher.id,
       "answer" => "value",
     }
   end
   let(:state_store) { double(read: store_data, write: nil) }
-  let(:wizard) { double(current_user: teacher, state_store:, data: { steps: { start: store_data } }) }
+  let(:wizard) { double(current_teacher: teacher, state_store:, data: { steps: { start: store_data } }) }
 
   before do
     allow(state_store).to receive(:write)
@@ -51,8 +51,8 @@ RSpec.describe Registrations::ApplicationCreation do
     )
     expect(application.registration_data).not_to include(
       "generated_confirmation_code",
-      "current_user",
-      "current_user_id",
+      "current_teacher",
+      "current_teacher_id",
       "funding_eligibility_result",
       "check_your_answers_and_submit",
     )

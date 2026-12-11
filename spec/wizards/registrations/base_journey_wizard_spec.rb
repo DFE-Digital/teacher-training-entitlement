@@ -66,13 +66,13 @@ end
 
 RSpec.describe Registrations::BaseJourneyWizard do
   let(:course) { build(:course, identifier: "test-course", name: "Test course") }
-  let(:current_user) { build(:teacher) }
+  let(:current_teacher) { build(:teacher) }
   let(:session) { {} }
   let(:wizard) do
     BaseJourneyWizardSpecSupport::Wizard.new(
       session:,
       course:,
-      current_user:,
+      current_teacher:,
       current_step:,
       current_step_params:,
     )
@@ -81,8 +81,10 @@ RSpec.describe Registrations::BaseJourneyWizard do
   let(:current_step_params) { {} }
 
   describe "initialization and step configuration" do
-    it "keeps the course and current user and derives the journey slug from the course" do
-      expect([wizard.course, wizard.current_user, wizard.journey_slug]).to eq([course, current_user, "test-course"])
+    it "keeps the course and current teacher and derives the journey slug from the course" do
+      expect([wizard.course, wizard.current_teacher, wizard.journey_slug]).to eq(
+        [course, current_teacher, "test-course"],
+      )
     end
 
     it "evaluates configured values against the wizard when hydrating a shared step" do

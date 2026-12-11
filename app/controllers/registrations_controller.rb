@@ -40,9 +40,9 @@ class RegistrationsController < PublicPagesController
 
     session.delete(:registrations)
 
-    user = User.find_by!(email: params[:user_email])
-    session["user_id"] = user.id
-    sign_in(user)
+    teacher = Teacher.find_by!(email: params[:user_email])
+    session["teacher_id"] = teacher.id
+    sign_in(teacher)
 
     redirect_to step_registration_path(params[:journey_slug], params[:step])
   end
@@ -65,7 +65,7 @@ private
   end
 
   def redirect_to_start_if_signed_out
-    return if current_user.present? || !wizard.step_requires_authentication?
+    return if current_teacher.present? || !wizard.step_requires_authentication?
 
     redirect_to root_path
   end
@@ -77,18 +77,18 @@ private
   end
 
   def registration_closed
-    return unless Feature.registration_closed?(current_user)
+    return unless Feature.registration_closed?(current_teacher)
 
     redirect_to registration_closed_path
   end
 
   def check_allowed_to_apply
-    return unless current_user
+    return unless current_teacher
     # Applicants must be able to see their confirmation after their application is created.
     return if current_step.step_id == :registration_submitted
-    return if current_user.allowed_to_apply?
+    return if current_teacher.allowed_to_apply?
 
-    application = current_user.applications.last
+    application = current_teacher.applications.last
     flash[:alert] = {
       title: "Application already registered",
       message: "You have already made an application for #{application.course.name}",
@@ -111,7 +111,7 @@ private
         session:,
         current_step: route_step_slug,
         current_step_params: step_params,
-        current_user:,
+        current_teacher:,
       }
 
       wizard_options.merge!(course:) if course_based_journey?

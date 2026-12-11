@@ -2,16 +2,16 @@ module Registrations
   class ApplicationCreation
     def initialize(wizard:)
       @wizard = wizard
-      @user = wizard.current_user
+      @teacher = wizard.current_teacher
       wizard_data = wizard.data
       @store_data = wizard_data.fetch(:steps, {}).values.reduce({}, :merge).merge(wizard_data.except(:steps)).stringify_keys
     end
 
     def call
       ActiveRecord::Base.transaction do
-        application = @user.applications.create!(
+        application = @teacher.applications.create!(
           course_cohort:,
-          email: @user.email,
+          email: @teacher.email,
           application_lead_providers: [
             ApplicationLeadProvider.new(
               current: true,
@@ -35,8 +35,8 @@ module Registrations
   private
 
     def registration_data
-      @store_data.except("generated_confirmation_code", "current_user",
-                         "current_user_id", "funding_eligibility_result",
+      @store_data.except("generated_confirmation_code", "current_teacher",
+                         "current_teacher_id", "funding_eligibility_result",
                          "check_your_answers_and_submit",
                          "_display_values")
     end

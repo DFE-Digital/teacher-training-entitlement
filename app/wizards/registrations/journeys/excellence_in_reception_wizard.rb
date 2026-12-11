@@ -1,8 +1,8 @@
 module Registrations
   module Journeys
     class ExcellenceInReceptionWizard < BaseJourneyWizard
-      def initialize(session:, current_step: nil, current_step_params: {}, current_user: nil)
-        super(session:, current_step:, current_step_params:, current_user:, course: Course.reception)
+      def initialize(session:, current_step: nil, current_step_params: {}, current_teacher: nil)
+        super(session:, current_step:, current_step_params:, current_teacher:, course: Course.reception)
       end
 
       def journey_slug
