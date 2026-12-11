@@ -1033,4 +1033,91 @@ en:
         date_of_birth: What is your date of birth?
         can_share_choices_options:
           1: Yes, I agree to share my information
+  registrations:
+    journeys:
+      course_selection:
+        steps:
+          start:
+            title: Start
+          courses:
+            title: Select a course
+            answer_display_name: Course
+            required_answer_message: Select a course
+            answer_groups:
+              send: SEND and inclusion
+              early_years: Early years (up to age 5)
+      excellence_in_reception:
+        graph_labels:
+          start_later: Start later
+          works_in_england: Works in England
+          state_funded_setting: State-funded setting
+          eligible_for_funding: Eligible for funding
+        answers:
+          "yes": "Yes"
+          "no": "No"
+          other: Other
+        steps:
+          start:
+            title: Start
+          course_start_date:
+            title: Course start
+            answer_display_name: Course start
+            required_answer_message: Choose your course start date
+            answers:
+              later: I want to start at a later date
+          cannot_register_yet:
+            title: You cannot register yet
+          choose_your_provider:
+            title: Select your training provider
+            answer_display_name: Provider
+            required_answer_message: Choose a provider
+          teacher_catchment:
+            title: Do you work in England?
+            answer_display_name: Workplace in England
+            required_answer_message: Select 'Yes' if you work in England
+          work_setting:
+            title: Tell us where you work
+            required_answer_message: Select the setting that you work in
+            texts:
+              accuracy: Make sure the information you provide is correct, as your provider will check your details.
+              current_workplace: Register using your current workplace details, even if they will change soon.
+            answers:
+              state_funded: State-funded nursery, pre-school, school or academy trust
+              private: Private nursery, pre-school or school
+              other_divider: or
+          choose_school:
+            title: Select your workplace
+            answer_display_name: Workplace
+            required_answer_message: Enter a workplace name
+          funding_eligibility_result:
+            title: Funding eligibility result
+          funding_your_course:
+            title: How are you funding your course?
+            answer_display_name: Course funding
+            required_answer_message: Select an option
+            answers:
+              school: My workplace is covering the cost
+              trust: My trust is paying
+              self: I am paying
+              another: My course is being paid for in another way
+            answer_hints:
+              another: For example, I am sharing the costs with my workplace
+          share_provider:
+            title: Sharing your NPD information
+            required_answer_message: You must agree to share data with providers to continue
+            answers:
+              agree: Yes, I agree to share my information
+            texts:
+              information_sharing: All the information you enter for your NPD registration will be shared with external organisations including auditors, evaluators, relevant bodies and training providers — this allows your provider to register you onto their course.
+              privacy_notice: 'For more information about who we share your data with read our <a href="https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers#register-NPQ">privacy notice</a>.'
+              agreement_required: If you do not agree to share your information you will not be able to progress with your NPD course.
+          check_answers:
+            title: Check your answers and submit
+      send_inclusive_practice:
+        steps:
+          check_course:
+            title: You are checking funding eligibility for the %{course_name} NPD course
+            text: 'If you want to check for a different course you can <a href="%{courses_url}">change your course</a>'
+          check_answers:
+            title: Check your answers
   not_found: Not found

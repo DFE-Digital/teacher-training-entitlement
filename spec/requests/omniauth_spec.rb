@@ -63,6 +63,17 @@ RSpec.describe "Omniauth callbacks", type: :request do
           expect(response).to redirect_to(registration_wizard_show_path("course-start-date"))
         end
 
+        context "when the sign-in request asks to sign up for email updates" do
+          before do
+            post "/users/auth/teacher_auth", params: { request_email_updates: "true" }
+          end
+
+          it "redirects to the email updates form after signing in" do
+            make_request
+            expect(response).to redirect_to(new_email_update_path)
+          end
+        end
+
         context "when registration is not open for any course cohort" do
           before do
             create(:"tte-early-years")

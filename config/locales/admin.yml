@@ -57,6 +57,9 @@ en:
           api_v2_enabled_html: '<p class="govuk-body">When this feature is turned
             on, lead providers can use API V2. When it is off, API V2 endpoints return
             404 and API V1 is unaffected.</p>'
+          new_reception_registration_journey_html: |
+            <p class="govuk-body">When this feature is turned on, users who visit the old registration journey are redirected to the new reception registration journey at <code>/registrations/reception</code>, which opens its start step.</p>
+            <p class="govuk-body">Turn this feature off to return to the old registration journey if the new journey needs to be rolled back.</p>
       course_payment_overview_component:
       funded: Funded
       self_funded: Self-funded
