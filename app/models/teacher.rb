@@ -3,7 +3,7 @@ class Teacher < ApplicationRecord
   encrypts :refresh_token
 
   # TO DO: remove after succesful deploy
-  self.ignored_columns += %w[get_an_identity_id_synced_to_ecf trn_verified trn_auto_verified email_updates_status email_updates_unsubscribe_key]
+  self.ignored_columns += %w[get_an_identity_id_synced_to_ecf trn_verified trn_auto_verified]
 
   INSIGNIFICANT_ATTRIBUTES = %w[
     raw_tra_provider_data
