@@ -18,8 +18,8 @@ module Statements
         outstanding:,
         value:,
         expected_value: value_of(expected, value),
-        received_uplift_value: declarations_uplift_value(value),
-        received_value: declarations_value(value),
+        received_uplift_value: declarations_uplift_value,
+        received_value: declarations_value,
       }
     end
 
@@ -95,14 +95,14 @@ module Statements
 
     # Each declaration stores its own value (contract value + uplift value), so
     # uplifted declarations are worth more than the milestone value.
-    def declarations_value(value)
-      return unless value
+    def declarations_value
+      return unless payable_declaration?
 
       received.sum(:value)
     end
 
-    def declarations_uplift_value(value)
-      return unless value
+    def declarations_uplift_value
+      return unless payable_declaration?
 
       received.sum(:uplift_value)
     end
@@ -118,9 +118,12 @@ module Statements
       funded_place.all?
     end
 
+    def payable_declaration?
+      funded? && milestone.payment_percentage.present?
+    end
+
     def value_for_milestone
-      return unless funded?
-      return if milestone.payment_percentage.blank?
+      return unless payable_declaration?
 
       contract.teacher_funding * milestone.payment_percentage
     end
