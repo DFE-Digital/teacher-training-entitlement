@@ -19,11 +19,11 @@ RSpec.describe Teachers::FindOrCreateFromTeacherAuth do
         email:,
       }),
       extra: OpenStruct.new({
-        raw_info: OpenStruct.new({
+        raw_info: {
           trn:,
           verified_name:,
           verified_date_of_birth: "1990-01-01",
-        }),
+        }.with_indifferent_access,
       }),
       credentials: OpenStruct.new({
         refresh_token:,
