@@ -42,7 +42,7 @@ RSpec.feature "Teacher administration", type: :feature do
       teacher.update!(date_of_birth: nil)
       visit admin_teacher_path(teacher)
 
-      expect(page).to have_content("Date of birth")
+      expect(page).to have_text("Date of birth")
     end
 
     scenario "shows a message if the teacher has no applications" do
