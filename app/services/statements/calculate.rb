@@ -31,6 +31,7 @@ module Statements
                            .to_a
 
           applications = applications.select { _1.teacher.full_name =~ re } if filters[:teacher_name]
+          applications = applications.select { _1.uplift_eligible == filters[:uplift_eligible] } unless filters[:uplift_eligible].nil?
 
           grouping[declaration_type] = Array(grouping[declaration_type]) + applications
         end

@@ -24,6 +24,13 @@ class Admin::Finance::Statements::ReceivedController < AdminController
       )
     end
 
+    unless uplift_eligible_filter.nil?
+      scope.merge!(
+        Declaration.joins(:application)
+          .where(application: { uplift_eligible: uplift_eligible_filter }),
+      )
+    end
+
     if state_filter
       scope.merge!(Declaration.where(state: state_filter))
     end
@@ -60,6 +67,13 @@ private
       else
         [nil, false]
       end
+  end
+
+  def uplift_eligible_filter
+    case params[:uplift_eligible].to_s.downcase
+    when "yes" then true
+    when "no" then false
+    end
   end
 
   def state_filter

@@ -95,6 +95,44 @@ RSpec.describe Statements::Calculate do
           expect(names).to contain_exactly("Julian Moore", "Ian Carter", "Blake Tian", "Blake Tian")
         end
       end
+
+      context "with uplift eligible filter" do
+        let(:uplift_application) do
+          create(:application, :accepted, :with_funded_place, uplift_eligible: true, teacher: create(:teacher, full_name: "Uplift Person"), course_cohort:, lead_provider:)
+        end
+
+        let(:names) { applications_by_declaration_type.values.flatten.map { _1.teacher.full_name } }
+
+        before { uplift_application }
+
+        context "with expected scope filtered to yes" do
+          let(:scope) { :expected }
+          let(:filters) { { uplift_eligible: true } }
+
+          it "returns only uplift eligible applications" do
+            expect(names).to contain_exactly("Uplift Person")
+          end
+        end
+
+        context "with expected scope filtered to no" do
+          let(:scope) { :expected }
+          let(:filters) { { uplift_eligible: false } }
+
+          it "excludes uplift eligible applications" do
+            expect(names).not_to include("Uplift Person")
+            expect(names).not_to be_empty
+          end
+        end
+
+        context "with outstanding scope filtered to yes" do
+          let(:scope) { :outstanding }
+          let(:filters) { { uplift_eligible: true } }
+
+          it "returns only uplift eligible applications" do
+            expect(names).to contain_exactly("Uplift Person")
+          end
+        end
+      end
     end
   end
 
