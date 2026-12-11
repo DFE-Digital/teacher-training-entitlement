@@ -19,8 +19,10 @@ GOVUKFrontend.initAll();
 HMRCFrontend.initAll();
 
 if (document.querySelector('[data-picker="school"]')) {
+  const schoolPicker = document.querySelector('[data-picker="school"]')
+  schoolPicker.disabled = false
   institutionPicker.enhanceSelectElement({
-    selectElement: document.querySelector('[data-picker="school"]'),
+    selectElement: schoolPicker,
     lookupPath: 'institutions',
   })
 }
