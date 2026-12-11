@@ -171,7 +171,6 @@ shared:
     - created_at
     - updated_at
     - funding_cap
-    - identifier
     - description
   :application_events:
     - id

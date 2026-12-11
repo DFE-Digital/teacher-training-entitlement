@@ -1,5 +1,4 @@
 class RegistrationPeriod < ApplicationRecord
-  before_validation :set_identifier
   before_validation :set_description, on: :create
 
   has_many :course_cohorts, foreign_key: :cohort_id, inverse_of: :registration_period, dependent: :destroy
@@ -18,8 +17,7 @@ class RegistrationPeriod < ApplicationRecord
             length: { within: 5..50 }
 
   validates :registration_starts_at, presence: true
-  validates :identifier, presence: true
-  validate :identifier_is_unique
+  validate :registration_month_is_unique
   validates :funding_cap, inclusion: { in: [true, false] }
 
   scope :order_by_latest, -> { order(registration_starts_at: :desc) }
@@ -31,10 +29,6 @@ class RegistrationPeriod < ApplicationRecord
 
   def self.current(timestamp = Time.zone.today)
     order(registration_starts_at: :desc).where(registration_starts_at: ..timestamp).first!
-  end
-
-  def self.identifier_for(start_year:, registration_starts_at:)
-    [start_year, registration_starts_at.strftime("%B")].join("-").downcase
   end
 
   def registration_open?
@@ -59,24 +53,22 @@ class RegistrationPeriod < ApplicationRecord
 
 private
 
-  def set_identifier
-    return if registration_starts_at.blank?
-
-    self.identifier = self.class.identifier_for(start_year:, registration_starts_at:)
-  end
-
   def set_description
     return if description.present? || registration_starts_at.blank?
 
     self.description = [registration_starts_at.strftime("%B"), start_year].join(" ")
   end
 
-  def identifier_is_unique
-    return if identifier.blank?
+  def registration_month_is_unique
+    return if start_year.blank? || registration_starts_at.blank?
 
-    duplicate = self.class.where.not(id:).where("LOWER(identifier) = ?", identifier.downcase).exists?
+    duplicate = self.class
+                  .where.not(id:)
+                  .where(start_year:)
+                  .where("EXTRACT(MONTH FROM registration_starts_at) = ?", registration_starts_at.month)
+                  .exists?
     return unless duplicate
 
-    errors.add(:identifier, :taken, cohort_start: registration_starts_at.strftime("%b %Y"))
+    errors.add(:registration_starts_at, :taken, cohort_start: registration_starts_at.strftime("%b %Y"))
   end
 end

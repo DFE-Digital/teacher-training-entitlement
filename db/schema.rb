@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -428,13 +428,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_140000) do
     t.datetime "created_at", null: false
     t.string "description", limit: 50, null: false
     t.boolean "funding_cap", default: false, null: false
-    t.string "identifier", null: false
     t.date "registration_ends_at"
     t.date "registration_starts_at"
     t.integer "start_year", null: false
     t.datetime "updated_at", null: false
+    t.index "start_year, EXTRACT(month FROM registration_starts_at)", name: "index_registration_periods_on_start_year_and_month", unique: true
     t.index ["description"], name: "index_registration_periods_on_description", unique: true
-    t.index ["identifier"], name: "index_registration_periods_on_identifier", unique: true
     t.index ["start_year"], name: "index_registration_periods_on_start_year"
   end
 
@@ -555,9 +554,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_140000) do
   add_foreign_key "course_cohort_providers", "course_cohorts"
   add_foreign_key "course_cohort_providers", "lead_providers"
   add_foreign_key "course_cohorts", "courses"
+  add_foreign_key "course_cohorts", "registration_periods", column: "cohort_id"
   add_foreign_key "course_uplift_institutions", "courses"
   add_foreign_key "course_uplift_institutions", "institutions"
-  add_foreign_key "course_cohorts", "registration_periods", column: "cohort_id"
   add_foreign_key "declarations", "applications"
   add_foreign_key "declarations", "declarations", column: "superseded_by_id"
   add_foreign_key "declarations", "delivery_partners"

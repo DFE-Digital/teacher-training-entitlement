@@ -278,8 +278,9 @@ module ValidTestDataGenerators
     end
 
     def find_or_create_cohort(registration_starts_at:, academic_year:)
-      identifier = RegistrationPeriod.identifier_for(start_year: academic_year, registration_starts_at:)
-      RegistrationPeriod.find_by(identifier:) || RegistrationPeriod.create!(registration_starts_at:, funding_cap: true, start_year: academic_year)
+      RegistrationPeriod.where(start_year: academic_year)
+                        .find_by("EXTRACT(MONTH FROM registration_starts_at) = ?", registration_starts_at.month) ||
+        RegistrationPeriod.create!(registration_starts_at:, funding_cap: true, start_year: academic_year)
     end
 
     def upsert_course_cohort(cohort:, registration_starts_at:, academic_year:, training_starts_now:)

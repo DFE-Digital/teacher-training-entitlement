@@ -7,8 +7,7 @@ RSpec.feature "Managing cohorts", :ecf_api_disabled, type: :feature do
   let(:admin) { create :admin }
   let(:cohort_registration_starts_at) { Date.new(2026, 4, 1) }
   let!(:cohort) do
-    RegistrationPeriod.find_by(identifier: RegistrationPeriod.identifier_for(start_year: 2026, registration_starts_at: cohort_registration_starts_at)) ||
-      create(:cohort, registration_starts_at: cohort_registration_starts_at)
+    create(:cohort, registration_starts_at: cohort_registration_starts_at)
   end
 
   let(:new_button_text)    { "New registration period" }
@@ -74,7 +73,7 @@ RSpec.feature "Managing cohorts", :ecf_api_disabled, type: :feature do
       end
 
       cohort = RegistrationPeriod.order(created_at: :desc, id: :desc).first
-      expect(cohort.identifier).to eq("2029-march")
+      expect(cohort.registration_starts_at).to eq(Date.new(2029, 3, 2))
       expect(cohort.name).to eq("2029 to 2030")
       expect(cohort.description).to eq("2029 to 2030")
       expect(cohort.start_year).to be(2029)
@@ -102,7 +101,7 @@ RSpec.feature "Managing cohorts", :ecf_api_disabled, type: :feature do
 
       cohort.reload
 
-      expect(cohort.identifier).to eq("2025-may")
+      expect(cohort.registration_starts_at).to eq(Date.new(2025, 5, 6))
       expect(cohort.name).to eq(new_description)
       expect(cohort.description).to eq(new_description)
       expect(cohort.start_year).to be(2025)

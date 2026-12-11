@@ -7,8 +7,7 @@ RSpec.describe RegistrationPeriod, type: :model do
     (2024..2026).to_a.shuffle.flat_map do |start_year|
       [5, 8].shuffle.map do |month|
         registration_starts_at = Date.new(start_year, month, 10)
-        exist = described_class.find_by(identifier: described_class.identifier_for(start_year:, registration_starts_at:))
-        exist || create(:cohort, registration_starts_at:)
+        create(:cohort, registration_starts_at:)
       end
     end
   end
@@ -21,7 +20,7 @@ RSpec.describe RegistrationPeriod, type: :model do
     it { is_expected.to allow_value(%w[true false]).for(:funding_cap).with_message("Choose true or false for funding cap") }
     it { is_expected.not_to allow_value(nil).for(:funding_cap).with_message("Choose true or false for funding cap") }
 
-    it "shows the conflicting cohort start month when the identifier already exists" do
+    it "shows the conflicting cohort start month when the registration month already exists for the start year" do
       create(:cohort, registration_starts_at: Date.new(2026, 1, 3))
       duplicate = described_class.new(
         registration_starts_at: Date.new(2026, 1, 20),
@@ -30,7 +29,7 @@ RSpec.describe RegistrationPeriod, type: :model do
         funding_cap: true,
       )
 
-      expect(duplicate).to have_error(:identifier, :taken, "Cohort starting 'Jan 2026' exists already")
+      expect(duplicate).to have_error(:registration_starts_at, :taken, "Cohort starting 'Jan 2026' exists already")
     end
 
     describe "#description" do
@@ -61,42 +60,28 @@ RSpec.describe RegistrationPeriod, type: :model do
     end
   end
 
-  describe ".identifier_for" do
-    it "builds the identifier from the start year and registration month" do
-      expect(
-        described_class.identifier_for(start_year: 2026, registration_starts_at: Date.new(2026, 1, 20)),
-      ).to eq("2026-january")
-    end
-
-    it "downcases the month name" do
-      expect(
-        described_class.identifier_for(start_year: 2026, registration_starts_at: Date.new(2026, 4, 1)),
-      ).to eq("2026-april")
-    end
-  end
-
   describe ".order_by_latest" do
-    subject { described_class.where(id: cohorts.map(&:id)).order_by_latest.pluck(:identifier) }
+    subject { described_class.where(id: cohorts.map(&:id)).order_by_latest.map { |c| [c.start_year, c.registration_starts_at.month] } }
 
     before { cohorts }
 
-    it { is_expected.to eq %w[2026-august 2026-may 2025-august 2025-may 2024-august 2024-may] }
+    it { is_expected.to eq [[2026, 8], [2026, 5], [2025, 8], [2025, 5], [2024, 8], [2024, 5]] }
   end
 
   describe ".order_by_oldest" do
-    subject { described_class.where(id: cohorts.map(&:id)).order_by_oldest.pluck(:identifier) }
+    subject { described_class.where(id: cohorts.map(&:id)).order_by_oldest.map { |c| [c.start_year, c.registration_starts_at.month] } }
 
     before { cohorts }
 
-    it { is_expected.to eq %w[2024-may 2024-august 2025-may 2025-august 2026-may 2026-august] }
+    it { is_expected.to eq [[2024, 5], [2024, 8], [2025, 5], [2025, 8], [2026, 5], [2026, 8]] }
   end
 
   describe ".prior_to" do
-    subject { described_class.where(id: cohorts.map(&:id)).prior_to(cohort_2025).pluck(:identifier) }
+    subject { described_class.where(id: cohorts.map(&:id)).prior_to(cohort_2025).map { |c| [c.start_year, c.registration_starts_at.month] } }
 
-    let(:cohort_2025) { cohorts && described_class.find_by!(identifier: "2025-august") }
+    let(:cohort_2025) { cohorts && described_class.find_by!(start_year: 2025, registration_starts_at: Date.new(2025, 8, 10)) }
 
-    it { is_expected.to match_array %w[2025-may 2024-may 2024-august] }
+    it { is_expected.to contain_exactly([2025, 5], [2024, 5], [2024, 8]) }
   end
 
   describe ".current" do

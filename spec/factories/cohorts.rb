@@ -4,13 +4,11 @@ FactoryBot.define do
     registration_ends_at { registration_starts_at.advance(months: 2) }
     funding_cap { true }
     description { registration_starts_at.strftime("%B %Y") }
-    identifier { RegistrationPeriod.identifier_for(start_year:, registration_starts_at:) }
     start_year { registration_starts_at.year }
 
     initialize_with do
-      RegistrationPeriod.find_or_initialize_by(identifier:) do |cohort|
-        cohort.assign_attributes(attributes)
-      end
+      period = RegistrationPeriod.where(start_year:).find_by("EXTRACT(MONTH FROM registration_starts_at) = ?", registration_starts_at.month)
+      (period || RegistrationPeriod.new).tap { |record| record.assign_attributes(attributes) }
     end
 
     trait :current do

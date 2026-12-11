@@ -24,7 +24,6 @@ erDiagram
     datetime created_at
     string description
     boolean funding_cap
-    string identifier
     date registration_ends_at
     date registration_starts_at
     integer start_year

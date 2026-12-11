@@ -235,9 +235,6 @@ en:
               taken: Description is used by another cohort already
             start_year:
               blank: Enter the start year for the cohort
-            identifier:
-              blank: Enter a registration start date to generate the cohort identifier
-              taken: Cohort starting '%{cohort_start}' exists already
             funding_cap:
               inclusion: Choose true or false for funding cap
             ecf_id:
@@ -245,6 +242,7 @@ en:
               taken: ECF ID must be unique
             registration_starts_at:
               blank: Enter the start date for the cohorts registration period
+              taken: Cohort starting '%{cohort_start}' exists already
         contract_template:
           attributes:
             base:
