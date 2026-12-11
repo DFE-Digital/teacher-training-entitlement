@@ -16,6 +16,7 @@ module Teachers
       teacher.one_login_id = nil
       teacher.provider = nil
       teacher.save!
+      teacher.copy_email_to_applications!
     end
 
     def set_one_login_id_to_nil!

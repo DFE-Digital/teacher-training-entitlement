@@ -34,7 +34,7 @@ module Applications
       @application.transition_status!(Application::DEFERRED, reason: @reason)
 
       GenericMailer.with(
-        to: @application.teacher.email,
+        to: @application.email,
         full_name: @application.teacher.full_name,
         provider_name: @application.lead_provider.name,
         course_name: @application.course.name,

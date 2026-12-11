@@ -22,6 +22,14 @@ RSpec.describe Teachers::Archiver do
       expect(teacher).to be_archived
     end
 
+    it "gives the teacher's applications the archived email" do
+      application = create(:application, teacher:)
+
+      subject.archive!
+
+      expect(application.reload.email).to eq("archived-test1@example.com")
+    end
+
     context "when already archived" do
       let(:teacher) { create(:teacher, :archived) }
 

@@ -186,6 +186,7 @@ erDiagram
     date training_starts_at
     jsonb registration_data
     boolean uplift_eligible
+    string email
   }
   Application }o--|| Teacher : belongs_to
   Application }o--|| CourseCohort : belongs_to
@@ -219,8 +220,6 @@ erDiagram
     date date_of_birth
     uuid ecf_id
     string email
-    enum email_updates_status
-    string email_updates_unsubscribe_key
     string feature_flag_id
     text full_name
     text national_insurance_number

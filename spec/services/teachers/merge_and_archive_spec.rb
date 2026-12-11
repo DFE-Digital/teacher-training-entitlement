@@ -36,6 +36,11 @@ RSpec.describe Teachers::MergeAndArchive do
                                                                      teacher_to_merge_accepted_application)
       end
 
+      it "gives the moved applications the email of the teacher to keep" do
+        subject
+        expect(teacher_to_merge_pending_application.reload.email).to eq(teacher_to_keep.email)
+      end
+
       it "archives the teacher to merge" do
         subject
         expect(teacher_to_merge.reload).to be_archived
