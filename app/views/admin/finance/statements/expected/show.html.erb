@@ -44,6 +44,7 @@
         row.with_cell(text: "Contract")
         row.with_cell(text: "Teacher")
         row.with_cell(text: "Milestone")
+        row.with_cell(text: "Uplift eligible")
       end
     end
 
@@ -64,6 +65,7 @@
               )
             end
             row.with_cell(text: milestone)
+            row.with_cell(text: application.funding_uplift_eligible? ? "Yes" : "No")
           end
         end
       end
