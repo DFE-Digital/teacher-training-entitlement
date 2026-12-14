@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_114002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_131822) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "citext"
@@ -516,8 +516,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_114002) do
     t.date "date_of_birth"
     t.uuid "ecf_id", default: -> { "gen_random_uuid()" }, null: false
     t.string "email", default: "", null: false
-    t.enum "email_updates_status", enum_type: "email_updates_statuses"
-    t.string "email_updates_unsubscribe_key"
     t.string "feature_flag_id"
     t.text "full_name"
     t.text "national_insurance_number"

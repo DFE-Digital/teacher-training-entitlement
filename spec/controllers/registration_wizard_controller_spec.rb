@@ -42,6 +42,18 @@ RSpec.describe RegistrationWizardController do
 
     it_behaves_like "it redirects on missing mandatory institution"
 
+    context "when the new reception registration journey is enabled" do
+      before do
+        allow(Feature).to receive(:new_reception_registration_journey?).and_return(true)
+      end
+
+      it "redirects old journey URLs to the new journey start step" do
+        make_request
+
+        expect(response).to redirect_to("/registrations/reception/start")
+      end
+    end
+
     it { is_expected.to have_http_status :success }
     it { expect(page_response.headers).to include "cache-control" => "no-store" }
 

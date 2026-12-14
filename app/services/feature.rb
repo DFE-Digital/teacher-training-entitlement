@@ -8,6 +8,7 @@ class Feature
   MAINTENANCE_BANNER = "Maintenance banner".freeze
   LP_TRANSFERRED_DECLARATIONS_VISIBILITY = "Lead provider transferred declarations visibility".freeze
   API_V2_ENABLED = "API V2 enabled".freeze
+  NEW_RECEPTION_REGISTRATION_JOURNEY = "New reception registration journey".freeze
 
   # This constant 'registers' all the feature flags we are using. We must not use a feature flag that is
   # not included in this array. This approach will make tracking feature flags much easier.
@@ -18,6 +19,7 @@ class Feature
     DFE_ANALYTICS_ENABLED,
     LP_TRANSFERRED_DECLARATIONS_VISIBILITY,
     API_V2_ENABLED,
+    NEW_RECEPTION_REGISTRATION_JOURNEY,
   ].freeze
 
   class << self
@@ -39,6 +41,10 @@ class Feature
 
     def registration_enabled?
       !Flipper.enabled?(REGISTRATION_DISABLED)
+    end
+
+    def new_reception_registration_journey?
+      Flipper.enabled?(NEW_RECEPTION_REGISTRATION_JOURNEY)
     end
 
     def disable_registration!

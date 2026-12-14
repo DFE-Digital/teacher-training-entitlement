@@ -38,7 +38,9 @@ RSpec.describe Declarations::Create, type: :model do
   let(:secondary_delivery_partner_id) do
     create(:delivery_partner, lead_providers: { course_cohort.cohort => lead_provider }).ecf_id
   end
-  let!(:statement) { create(:statement, lead_provider:) }
+  let!(:statement) do
+    create(:statement, lead_provider:, course_group: course_cohort.course.course_group)
+  end
 
   RSpec.shared_examples "does not update the application" do
     it do

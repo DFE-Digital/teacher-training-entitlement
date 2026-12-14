@@ -81,7 +81,14 @@ private
       return new_email_update_path
     end
 
-    start_questionnaire_path(teacher)
+    if Rails.env.review? || Rails.env.development?
+      step_registration_path(Registrations::Journeys::CourseSelectionWizard::JOURNEY_SLUG,
+                             Registrations::Journeys::CourseSelectionWizard::COURSES_STEP)
+    elsif Feature.new_reception_registration_journey?
+      step_registration_path("reception", "course-start-date")
+    else
+      start_questionnaire_path(teacher)
+    end
   end
 
   def start_questionnaire_path(teacher)

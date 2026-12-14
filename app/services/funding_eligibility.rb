@@ -14,7 +14,7 @@ class FundingEligibility
 
   attr_reader :institution, :course, :query_store
 
-  delegate :work_setting, to: :query_store
+  delegate :work_setting, :inside_catchment?, to: :query_store
 
   def initialize(institution:, course:, query_store:)
     @institution = institution
@@ -32,6 +32,7 @@ class FundingEligibility
 
   def funding_eligibility
     @funding_eligibility ||= begin
+      return NOT_IN_ENGLAND unless inside_catchment?
       return NOT_IN_ENGLAND if @institution && !@institution.in_england?
       return PREVIOUSLY_FUNDED if previously_funded?
 
