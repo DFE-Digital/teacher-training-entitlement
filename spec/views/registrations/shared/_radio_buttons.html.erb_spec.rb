@@ -15,7 +15,7 @@ RSpec.describe "registrations/shared/_radio_buttons.html.erb", type: :view do
   let(:form) { GOVUKDesignSystemFormBuilder::FormBuilder.new("registration", step, template, {}) }
 
   subject(:rendered_partial) do
-    Capybara.string(render partial: "registrations/shared/radio_buttons", locals: { form:, step: })
+    Capybara.string(render(partial: "registrations/shared/radio_buttons", locals: { form:, step: }))
   end
 
   it "renders enabled answers as selectable radio buttons" do
