@@ -29,7 +29,7 @@ module Helpers
 
       if js
         expect_page_to_have(path: registration_step_path("choose-school"), submit_form: true) do
-          page.find("input[name='choose-school[step_answer]']", visible: :all).set(institution.id.to_s)
+          page.find_field(name: "choose-school[step_answer]", visible: :all).set(institution.id.to_s)
         end
         return
       end

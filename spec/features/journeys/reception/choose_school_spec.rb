@@ -22,13 +22,13 @@ RSpec.feature "Reception journey workplace search", :no_js, :with_default_lead_p
       fill_in "choose-school[no_js_institution_search]", with: school.name
     end
 
-    expect(page).to have_content(school.name)
-    expect(page).to have_content("1 Example Street, London")
+    expect(page).to have_text(school.name)
+    expect(page).to have_text("1 Example Street, London")
 
     expect_page_to_have(path: choose_school_path, submit_form: true) do
       choose school.name
     end
 
-    expect(page).not_to have_current_path(choose_school_path)
+    expect(page).to have_no_current_path(choose_school_path)
   end
 end

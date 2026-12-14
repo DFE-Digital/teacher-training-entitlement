@@ -41,7 +41,7 @@ RSpec.feature "Administering feature flags", type: :feature do
     fill_in "Confirm the feature flag name to change the state", with: Feature::NEW_RECEPTION_REGISTRATION_JOURNEY
     page.click_button "Change state"
 
-    expect(page).to have_content("You have turned the #{Feature::NEW_RECEPTION_REGISTRATION_JOURNEY} feature flag on.")
+    expect(page).to have_text("You have turned the #{Feature::NEW_RECEPTION_REGISTRATION_JOURNEY} feature flag on.")
     expect(Flipper.enabled?(Feature::NEW_RECEPTION_REGISTRATION_JOURNEY)).to be(true)
   end
 
