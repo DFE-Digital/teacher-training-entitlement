@@ -374,9 +374,10 @@ module ValidTestDataGenerators
 
     def institutions_eligible
       @eligible_institutions ||= random_institutions(
-        Institution.open_school_or_non_school.where.not(id: uplift_institution.id),
+        Institution.open_school_or_non_school.where.not(id: course.uplift_institutions.select(:id)),
       )
-      @eligible_institutions.sample
+      @eligible_institutions.sample ||
+        raise(ArgumentError, "API test scenarios require an eligible institution that is not configured for uplift")
     end
 
     def institutions_ineligible

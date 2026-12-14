@@ -27,6 +27,29 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
     registration_periods.map(&:first)
   end
 
+  describe "#institutions_eligible" do
+    let(:course) { Course.find_by!(identifier: "tte-early-years") }
+    let(:environment) { "sandbox" }
+
+    it "raises when the only eligible institution is configured for uplift" do
+      institution = Institution.open_school_or_non_school.order(:id).first!
+      course.course_uplift_institutions.create!(institution:)
+      allow(Institution).to receive(:open_school_or_non_school).and_return(Institution.where(id: institution.id))
+
+      expect { seeder.send(:institutions_eligible) }
+        .to raise_error(ArgumentError, "API test scenarios require an eligible institution that is not configured for uplift")
+    end
+
+    it "excludes all existing uplift institutions from the eligible pool" do
+      institutions = Institution.open_school_or_non_school.order(:id).limit(2).to_a
+      institutions.each { |institution| course.course_uplift_institutions.create!(institution:) }
+      allow(Institution).to receive(:open_school_or_non_school).and_return(Institution.where(id: institutions.map(&:id)))
+
+      expect { seeder.send(:institutions_eligible) }
+        .to raise_error(ArgumentError, "API test scenarios require an eligible institution that is not configured for uplift")
+    end
+  end
+
   describe "#custom_data" do
     subject(:custom_data) { seeder.custom_data(nb_cohort: 1, nb_app_per_state: 2) }
 
