@@ -1071,6 +1071,7 @@ en:
             title: Select your training provider
             answer_display_name: Provider
             required_answer_message: Choose a provider
+            disabled_provider_hint: This provider is not delivering the course start date you've selected - please go back if you wish to train with this provider
           teacher_catchment:
             title: Do you work in England?
             answer_display_name: Workplace in England

@@ -10,7 +10,7 @@
       <% if answer["divider"].present? %>
         <%= answer["divider"] == true ? form.govuk_radio_divider : form.govuk_radio_divider(answer["divider"]) %>
       <% end %>
-      <%= form.govuk_radio_button(:step_answer, answer["value"], label: { text: answer["name"] }, hint: { text: answer["hint"] }) %>
+      <%= form.govuk_radio_button(:step_answer, answer["value"], label: { text: answer["name"] }, hint: { text: answer["hint"] }, disabled: answer["disabled"]) %>
     <% end %>
   <% end %>
 <% end %>
