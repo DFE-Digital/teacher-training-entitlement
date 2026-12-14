@@ -31,7 +31,7 @@ RSpec.feature "SEND registration journeys", :no_js, :with_default_lead_provider,
 
       expect(page).to have_current_path("/registrations/#{course.identifier}/check-answers", ignore_query: true)
       expect(page).to have_text(course.name)
-      expect(page).not_to have_text("Self-funding")
+      expect(page).to have_no_text("Self-funding")
 
       continue_to_register_guidance
     end
