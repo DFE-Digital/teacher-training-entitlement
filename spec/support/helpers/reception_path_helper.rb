@@ -29,7 +29,12 @@ module Helpers
 
       if js
         expect_page_to_have(path: registration_step_path("choose-school"), submit_form: true) do
-          page.find_field(name: "choose-school[step_answer]", visible: :all).set(institution.id.to_s)
+          page.fill_in("choose-school-step-answer-field", with: name)
+          page.find(
+            "#choose-school-step-answer-field__listbox [role='option']",
+            text: institution.name,
+            wait: 5,
+          ).click
         end
         return
       end
