@@ -17,7 +17,7 @@ module Participants
     def change_trn
       return false if invalid?
 
-ApplicationRecord.transaction do
+      ApplicationRecord.transaction do
         teacher.trn_request&.lock!
         return false unless teacher.update(trn:, trn_lookup_status: nil)
 
