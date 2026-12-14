@@ -91,5 +91,11 @@ Rails.application.routes.draw do
     end
   end
 
-  root "registration_wizard#show", step: "start"
+  if Rails.env.review? || Rails.env.development?
+    root "registrations#show",
+         journey_slug: Registrations::Journeys::CourseSelectionWizard::JOURNEY_SLUG,
+         step_slug: "start"
+  else
+    root "registration_wizard#show", step: "start"
+  end
 end
