@@ -5,6 +5,7 @@ require "rails_helper"
 # The fix put in was just a quick fix - making the back steps correct will also fix the issue, but it's a larger piece of work (see CPDNPQ-3053).
 RSpec.feature "Sad journey", :with_default_lead_provider, type: :feature do
   include Helpers::JourneyAssertionHelper
+  include Helpers::ReceptionPathHelper
   include ApplicationHelper
 
   include_context "Stub Teacher Auth Responses"
@@ -18,25 +19,11 @@ RSpec.feature "Sad journey", :with_default_lead_provider, type: :feature do
   end
 
   def run_scenario
-    seed_course_cohort_in_registration_store
-    course_cohort = CourseCohort.registerable.first
+    start_registration
+    choose_current_course_start_date
+    choose_provider(LeadProvider.first)
+    choose_teacher_catchment("No")
 
-    navigate_to_page(path: "/", submit_form: false) do
-      page.click_button("Start now")
-    end
-
-    expect_page_to_have(path: "/registration/course-start-date", submit_form: true) do
-      page.choose(course_cohort.cohort.name, visible: :all)
-    end
-
-    expect_page_to_have(path: "/registration/choose-your-provider", submit_form: true) do
-      page.choose(LeadProvider.first.name, visible: :all)
-    end
-
-    expect_page_to_have(path: "/registration/teacher-catchment", submit_form: true) do
-      page.choose("No", visible: :all)
-    end
-
-    expect_page_to_have(path: "/registration/ineligible-for-funding")
+    expect_page_to_have(path: "/registrations/reception/ineligible-for-funding")
   end
 end

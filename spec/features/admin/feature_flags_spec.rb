@@ -29,6 +29,22 @@ RSpec.feature "Administering feature flags", type: :feature do
     expect(Flipper.enabled?(Feature::REGISTRATION_OPEN)).to be(false)
   end
 
+  scenario "super admins can enable the new reception registration journey" do
+    Flipper.disable(Feature::NEW_RECEPTION_REGISTRATION_JOURNEY)
+    sign_in_as_super_admin
+    visit admin_settings_features_path
+
+    within("tr", text: Feature::NEW_RECEPTION_REGISTRATION_JOURNEY) do
+      page.click_link("View")
+    end
+
+    fill_in "Confirm the feature flag name to change the state", with: Feature::NEW_RECEPTION_REGISTRATION_JOURNEY
+    page.click_button "Change state"
+
+    expect(page).to have_content("You have turned the #{Feature::NEW_RECEPTION_REGISTRATION_JOURNEY} feature flag on.")
+    expect(Flipper.enabled?(Feature::NEW_RECEPTION_REGISTRATION_JOURNEY)).to be(true)
+  end
+
   scenario "check all feature flag pages are not missing translations" do
     sign_in_as_super_admin
 
