@@ -1,6 +1,6 @@
 <%= render "registrations/step_form", current_step: current_step do |form| %>
   <% if step.institution_options.present? %>
-    <%= form.govuk_radio_buttons_fieldset(:step_answer, legend: { text: step.title, classes: "govuk-visually-hidden" }) do %>
+    <%= form.govuk_radio_buttons_fieldset(:step_answer, legend: { text: step.title, class: "govuk-visually-hidden" }) do %>
       <% step.institution_options.each_with_index do |institution, index| %>
         <%= form.govuk_radio_button(
           :step_answer,
