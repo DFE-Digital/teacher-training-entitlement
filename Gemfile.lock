@@ -218,7 +218,6 @@ GEM
       base64 (~> 0.2)
       concurrent-ruby (~> 1.1)
       websocket-driver (~> 0.7)
-    ffi (1.17.4)
     ffi (1.17.4-arm64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
     flipper (1.5.1)
@@ -769,7 +768,6 @@ DEPENDENCIES
   dfe-analytics!
   dfe-wizard (~> 1.0.0)!
   dotenv-rails
-  email_validator
   factory_bot_rails
   faker
   flipper

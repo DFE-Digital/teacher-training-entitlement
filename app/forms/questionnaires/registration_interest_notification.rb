@@ -5,7 +5,7 @@ module Questionnaires
     attr_accessor :email
 
     validate :validate_unique_email
-    validates :email, presence: true, length: { maximum: 128 }, email: true
+    validates :email, presence: true, length: { maximum: 128 }, notify_email: true
 
     def validate_unique_email
       return if RegistrationInterest.find_by(email:).blank?
