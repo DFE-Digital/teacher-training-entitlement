@@ -15,6 +15,7 @@ module ValidTestDataGenerators
 
     RECRUITMENT_TARGETS = [50, 100, 150, 200].freeze
     TEACHER_FUNDING_AMOUNTS = [600, 700, 800].freeze
+    UPLIFT_PERCENTAGE = BigDecimal("0.1")
 
     STARTED_LIFECYCLE = [Application::ACCEPTED, :started_declaration, Application::STARTED].freeze
     COMPLETED_LIFECYCLE = (STARTED_LIFECYCLE + [:completed_declaration, Application::COMPLETED]).freeze
@@ -73,6 +74,7 @@ module ValidTestDataGenerators
 
       ActiveRecord::Base.transaction do
         test_scenarios_drop_data!
+        setup_uplift_incentive!
         test_scenarios_create_data!
       end
 
@@ -90,6 +92,8 @@ module ValidTestDataGenerators
     end
 
     def custom_data(nb_cohort:, nb_app_per_state:)
+      setup_uplift_incentive!
+
       registration_periods
         .take(nb_cohort)
         .each do |registration_starts_at, cohort_year|
@@ -210,6 +214,21 @@ module ValidTestDataGenerators
 
     def course
       @course ||= Course.find_by!(identifier: @course_identifier)
+    end
+
+    def uplift_institution
+      @uplift_institution ||= Institution.open_school_or_non_school.order(:id).first!
+    end
+
+    def setup_uplift_incentive!
+      course.course_uplift_institutions.find_or_create_by!(institution: uplift_institution)
+
+      generic_contract = ContractYear.find_or_initialize_by(lead_provider:, course:, academic_year: nil)
+      generic_contract.update!(
+        recruitment_target: generic_contract.recruitment_target || RECRUITMENT_TARGETS.first,
+        teacher_funding: generic_contract.teacher_funding || TEACHER_FUNDING_AMOUNTS.first,
+        uplift_percentage: UPLIFT_PERCENTAGE,
+      )
     end
 
     def create_random_teacher(with_trn: true)
@@ -354,7 +373,9 @@ module ValidTestDataGenerators
     end
 
     def institutions_eligible
-      @eligible_institutions ||= random_institutions(Institution.open_school_or_non_school)
+      @eligible_institutions ||= random_institutions(
+        Institution.open_school_or_non_school.where.not(id: uplift_institution.id),
+      )
       @eligible_institutions.sample
     end
 
@@ -369,25 +390,32 @@ module ValidTestDataGenerators
       scope.order("RANDOM()").limit(INSTITUTION_SAMPLE_SIZE).to_a
     end
 
-    def create_app(course_cohort:, status:, eligible_for_funding:, teacher:)
+    def create_app(course_cohort:, status:, eligible_for_funding:, teacher:, use_uplift_institution: false)
       application = lead_provider.updateable_applications.find_or_initialize_by(teacher:, course_cohort:)
       application.ecf_id ||= SecureRandom.uuid
       if application.application_lead_providers.current.none?
         application.application_lead_providers.build(lead_provider:, current: true, assigned_at: Time.zone.now)
       end
       application.update!(
-        **funding_attributes(status:, eligible_for_funding:),
+        **funding_attributes(status:, eligible_for_funding:, use_uplift_institution:),
         email: teacher.email,
         status:,
       )
       application
     end
 
-    def funding_attributes(status:, eligible_for_funding:)
+    def funding_attributes(status:, eligible_for_funding:, use_uplift_institution:)
+      institution = if eligible_for_funding
+                      use_uplift_institution ? uplift_institution : institutions_eligible
+                    else
+                      institutions_ineligible
+                    end
+
       {
         funded_place: (eligible_for_funding unless status == Application::PENDING),
         funding_eligibility: eligible_for_funding ? FundingEligibility::FUNDED_ELIGIBILITY_RESULT : FundingEligibility::INELIGIBLE_SETTING,
-        institution: eligible_for_funding ? institutions_eligible : institutions_ineligible,
+        institution:,
+        uplift_eligible: course.uplift_institution?(institution),
         funding_choice: eligible_for_funding ? "school" : (Application.funding_choices.values - %w[school]).sample,
       }
     end
@@ -471,11 +499,13 @@ module ValidTestDataGenerators
     end
 
     def create_random_app(course_cohort:, status:, index:, with_trn: [true, false].sample)
+      eligible_for_funding = index.even?
       create_app(
         course_cohort:,
         status:,
-        eligible_for_funding: index.even?,
+        eligible_for_funding:,
         teacher: create_random_teacher(with_trn:),
+        use_uplift_institution: eligible_for_funding && index.zero?,
       )
     end
 

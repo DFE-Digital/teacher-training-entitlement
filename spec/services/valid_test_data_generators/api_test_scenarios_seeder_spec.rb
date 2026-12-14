@@ -83,6 +83,20 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
 
       let(:academic_year) { Time.zone.now.year - 1 }
 
+      it "creates declarations with uplift for a deterministically selected institution" do
+        course = Course.find_by!(identifier: "tte-early-years")
+        uplift_institution = course.uplift_institutions.first!
+        generic_contract = ContractYear.find_by!(lead_provider:, course:, academic_year: nil)
+        uplift_applications = lead_provider.applications.where(uplift_eligible: true)
+        uplift_declarations = Declaration.where(application: uplift_applications)
+
+        expect(generic_contract.uplift_percentage).to eq(BigDecimal("0.1"))
+        expect(uplift_applications).to be_present
+        expect(uplift_applications.map(&:institution_id).uniq).to contain_exactly(uplift_institution.id)
+        expect(uplift_declarations).to be_present
+        expect(uplift_declarations.map(&:uplift_value)).to all(be_positive)
+      end
+
       it "covers all three withdrawal paths" do
         sequences = lead_provider.applications.where(status: Application::WITHDRAWN).map do |application|
           application.state_changes.order(:created_at, :id).pluck(:event)
