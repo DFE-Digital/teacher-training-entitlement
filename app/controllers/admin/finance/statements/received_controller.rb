@@ -1,5 +1,6 @@
 class Admin::Finance::Statements::ReceivedController < AdminController
-  before_action :set_statement
+  include Admin::Finance::Statements::Loadable
+  include Admin::Finance::Statements::UpliftEligibleFilterable
 
   def show
     scope = @statement.declarations.includes(:course_cohort, application: :teacher)
@@ -44,16 +45,6 @@ class Admin::Finance::Statements::ReceivedController < AdminController
 
 private
 
-  def set_statement
-    @statement = Statement
-                   .includes(
-                     :declarations,
-                     :milestones,
-                     course_cohorts: %i[course milestones],
-                   )
-                   .find(params[:id])
-  end
-
   def teacher_filter
     params[:q].presence
   end
@@ -67,13 +58,6 @@ private
       else
         [nil, false]
       end
-  end
-
-  def uplift_eligible_filter
-    case params[:uplift_eligible].to_s.downcase
-    when "yes" then true
-    when "no" then false
-    end
   end
 
   def state_filter
