@@ -333,15 +333,15 @@ en:
               inclusion: The entered '#/delivery_partner_id' is not from your
                 list of confirmed Delivery Partners for the Cohort
               blank: The property '#/delivery_partner_id' must be present
-              overseas: The property '#/delivery_partner_id' cannot be specified
-                for Applications from outside of England
+              requires_english_institution: The property '#/delivery_partner_id' can only
+                be specified for applications linked to an institution in England.
             secondary_delivery_partner_id:
               inclusion: The entered '#/secondary_delivery_partner_id' is not
                 from your list of confirmed Delivery Partners for the Cohort
               present: The property '#/secondary_delivery_partner_id' cannot
                 be specified without the property '#/delivery_partner_id'
-              overseas: The property '#/secondary_delivery_partner_id' cannot
-                be specified for Applications from outside of England
+              requires_english_institution: The property '#/secondary_delivery_partner_id' can
+                only be specified for applications linked to an institution in England.
               duplicate_delivery_partner: The property '#/secondary_delivery_partner_id'
                 cannot have the same value as the property '#/delivery_partner_id'
             value:

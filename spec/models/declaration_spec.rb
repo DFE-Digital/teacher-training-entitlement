@@ -212,8 +212,8 @@ RSpec.describe Declaration, type: :model do
 
           it { is_expected.not_to validate_presence_of(:delivery_partner) }
           it { is_expected.not_to validate_presence_of(:secondary_delivery_partner) }
-          it { is_expected.to validate_absence_of(:delivery_partner_id).with_message(/outside of England/) }
-          it { is_expected.to validate_absence_of(:secondary_delivery_partner_id).with_message(/outside of England/) }
+          it { is_expected.to validate_absence_of(:delivery_partner_id).with_message(/linked to an institution in England/) }
+          it { is_expected.to validate_absence_of(:secondary_delivery_partner_id).with_message(/linked to an institution in England/) }
         end
       end
 

@@ -307,7 +307,7 @@ RSpec.describe Declarations::Create, type: :model do
       context "when a delivery partner is provided" do
         it do
           expect(subject).to validate_param(:delivery_partner_id)
-            .with_message("The property '#/delivery_partner_id' cannot be specified for Applications from outside of England")
+            .with_message("The property '#/delivery_partner_id' can only be specified for applications linked to an institution in England.")
         end
       end
 
