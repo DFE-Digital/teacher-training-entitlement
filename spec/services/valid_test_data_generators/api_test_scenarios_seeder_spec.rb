@@ -27,6 +27,29 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
     registration_periods.map(&:first)
   end
 
+  describe "#institutions_eligible" do
+    let(:course) { Course.find_by!(identifier: "tte-early-years") }
+    let(:environment) { "sandbox" }
+
+    it "raises when the only eligible institution is configured for uplift" do
+      institution = Institution.open_school_or_non_school.order(:id).first!
+      course.course_uplift_institutions.create!(institution:)
+      allow(Institution).to receive(:open_school_or_non_school).and_return(Institution.where(id: institution.id))
+
+      expect { seeder.send(:institutions_eligible) }
+        .to raise_error(ArgumentError, "API test scenarios require an eligible institution that is not configured for uplift")
+    end
+
+    it "excludes all existing uplift institutions from the eligible pool" do
+      institutions = Institution.open_school_or_non_school.order(:id).limit(2).to_a
+      institutions.each { |institution| course.course_uplift_institutions.create!(institution:) }
+      allow(Institution).to receive(:open_school_or_non_school).and_return(Institution.where(id: institutions.map(&:id)))
+
+      expect { seeder.send(:institutions_eligible) }
+        .to raise_error(ArgumentError, "API test scenarios require an eligible institution that is not configured for uplift")
+    end
+  end
+
   describe "#custom_data" do
     subject(:custom_data) { seeder.custom_data(nb_cohort: 1, nb_app_per_state: 2) }
 
@@ -82,6 +105,20 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
       before { seeder.custom_data(nb_cohort: 1, nb_app_per_state: 3) }
 
       let(:academic_year) { Time.zone.now.year - 1 }
+
+      it "creates declarations with uplift for a deterministically selected institution" do
+        course = Course.find_by!(identifier: "tte-early-years")
+        uplift_institution = course.uplift_institutions.first!
+        generic_contract = ContractYear.find_by!(lead_provider:, course:, academic_year: nil)
+        uplift_applications = lead_provider.applications.where(uplift_eligible: true)
+        uplift_declarations = Declaration.where(application: uplift_applications)
+
+        expect(generic_contract.uplift_percentage).to eq(BigDecimal("0.1"))
+        expect(uplift_applications).to be_present
+        expect(uplift_applications.map(&:institution_id).uniq).to contain_exactly(uplift_institution.id)
+        expect(uplift_declarations).to be_present
+        expect(uplift_declarations.map(&:uplift_value)).to all(be_positive)
+      end
 
       it "covers all three withdrawal paths" do
         sequences = lead_provider.applications.where(status: Application::WITHDRAWN).map do |application|
@@ -155,16 +192,16 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
         it "returns success outcome" do
           expect(outcome.error).to be_nil
           expect(outcome.success).to be true
-          expect(outcome.applications_count).to eq(13)
+          expect(outcome.applications_count).to eq(14)
           expect(outcome.academic_year).to eq(academic_year)
         end
 
-        it "creates 12 applications" do
-          expect { outcome }.to change(Application, :count).by(13)
+        it "creates 14 applications" do
+          expect { outcome }.to change(Application, :count).by(14)
         end
 
-        it "creates 12 teachers" do
-          expect { outcome }.to change(Teacher, :count).by(13)
+        it "creates 14 teachers" do
+          expect { outcome }.to change(Teacher, :count).by(14)
         end
 
         it "creates applications with correct emails" do
@@ -193,7 +230,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
                                           .where.not(funding_eligibility: :funded)
                                           .count
 
-          expect(eligible_count).to eq(11) # All except APP-004
+          expect(eligible_count).to eq(12) # All except APP-004
           expect(not_eligible_count).to eq(1) # Only APP-004
         end
 
@@ -244,7 +281,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           primary_course_cohort = CourseCohort.find_by!(course:, cohort: primary_cohort)
           secondary_course_cohort = CourseCohort.find_by!(course:, cohort: secondary_cohort)
 
-          expect(lead_provider.updateable_applications.where(course_cohort: primary_course_cohort).count).to eq(11)
+          expect(lead_provider.updateable_applications.where(course_cohort: primary_course_cohort).count).to eq(12)
           expect(lead_provider.updateable_applications.where(course_cohort: secondary_course_cohort).count).to eq(1)
         end
 
@@ -275,7 +312,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           seeder.call
 
           applications = lead_provider.updateable_applications
-          expect(applications.count).to eq(12)
+          expect(applications.count).to eq(13)
           expect(applications.pluck(:lead_provider_id).uniq).to eq([lead_provider.id])
         end
       end
