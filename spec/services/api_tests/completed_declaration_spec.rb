@@ -1,13 +1,14 @@
 require "rails_helper"
 
 RSpec.describe APITests::CompletedDeclaration, type: :model do
-  subject(:service) { described_class.new(application:, has_passed:, delivery_partner:) }
+  subject(:service) { described_class.new(application:, has_passed:, delivery_partner:, no_delivery_partner:) }
 
   let!(:application) { create(:application, :started, lead_provider:, course_cohort:) }
   let(:course_cohort) { create(:course_cohort, training_starts_at: 1.day.ago.to_date, lead_provider:) }
   let(:lead_provider) { create(:lead_provider, delivery_partner: default_delivery_partner) }
   let(:default_delivery_partner) { create(:delivery_partner) }
   let(:delivery_partner) { create(:delivery_partner) }
+  let(:no_delivery_partner) { false }
   let(:has_passed) { "true" }
   let(:api_response) { instance_double(HTTParty::Response, code: 200, parsed_response: { "message" => "ok" }) }
   let(:completed_milestone) { course_milestone(application.course, :completed) }
@@ -88,6 +89,33 @@ RSpec.describe APITests::CompletedDeclaration, type: :model do
       end
 
       it "uses the lead provider's first delivery partner" do
+        service.call
+
+        expect(HTTParty).to have_received(:post).with(
+          expected_url,
+          body: expected_body,
+          headers: hash_including("Authorization" => "Bearer test-token"),
+        )
+      end
+    end
+
+    context "when no delivery partner is explicitly requested" do
+      let(:delivery_partner) { nil }
+      let(:no_delivery_partner) { true }
+
+      let(:expected_body) do
+        {
+          data: {
+            attributes: {
+              declaration_date: declaration_date.utc.iso8601,
+              delivery_partner_id: nil,
+              has_passed: true,
+            },
+          },
+        }.to_json
+      end
+
+      it "posts a completed declaration request without a delivery partner" do
         service.call
 
         expect(HTTParty).to have_received(:post).with(

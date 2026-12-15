@@ -11,7 +11,7 @@ module Declarations
     validates :declaration_type, inclusion: { in: ->(service) { service.allowed_declaration_types } }, if: -> { application && declaration_type }
     validates :declaration_date, presence: true
     validates :declaration_date, declaration_date: true
-    validates :delivery_partner_id, presence: true
+    validates :delivery_partner_id, presence: true, if: :application_with_institution_in_england?
     validate :application_is_declarable, if: -> { application }
     validate :validate_has_passed_field, if: :completed_declaration?
     validates :has_passed, absence: true, unless: :completed_declaration?
@@ -84,6 +84,10 @@ module Declarations
     end
 
   private
+
+    def application_with_institution_in_england?
+      application&.institution&.in_england?
+    end
 
     def application_completed!
       application.transition_status!(Application::COMPLETED)

@@ -3,9 +3,10 @@ module APITests
     include CallAPI
     include Rails.application.routes.url_helpers
 
-    def initialize(application: nil, delivery_partner: nil)
+    def initialize(application: nil, delivery_partner: nil, no_delivery_partner: false)
       @application = application
       @delivery_partner = delivery_partner
+      @no_delivery_partner = no_delivery_partner
     end
 
     def call
@@ -36,6 +37,8 @@ module APITests
     end
 
     def delivery_partner_id
+      return if @no_delivery_partner
+
       @delivery_partner&.ecf_id || available_delivery_partners.first.ecf_id
     end
 

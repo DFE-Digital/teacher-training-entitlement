@@ -297,6 +297,31 @@ RSpec.describe Declarations::Create, type: :model do
   describe "common error scenarios" do
     let(:declaration_type) { "started" }
 
+    context "with ineligible applications with no institution" do
+      let(:has_passed) { nil }
+      let(:secondary_delivery_partner_id) { nil }
+      let(:application) do
+        create(:application, :accepted, :without_funded_place, institution: nil, course_cohort:, lead_provider:)
+      end
+
+      context "when a delivery partner is provided" do
+        it do
+          expect(subject).to validate_param(:delivery_partner_id)
+            .with_message("The property '#/delivery_partner_id' can only be specified for applications linked to an institution in England.")
+        end
+      end
+
+      context "when a delivery partner is not provided" do
+        let(:delivery_partner_id) { nil }
+
+        it "creates the declaration without a delivery partner" do
+          expect { service.call }.to change(Declaration, :count).by(1)
+          expect(service.declaration.declaration_type).to eq(declaration_type)
+          expect(service.declaration.delivery_partner).to be_nil
+        end
+      end
+    end
+
     context "when application missing" do
       let(:application) { nil }
 

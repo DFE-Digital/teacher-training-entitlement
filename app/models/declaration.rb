@@ -102,7 +102,7 @@ class Declaration < ApplicationRecord
   validate :validate_declaration_date_not_in_the_future
   validates :ecf_id, uniqueness: { case_sensitive: false }
 
-  validates :delivery_partner_id, absence: { message: :overseas },
+  validates :delivery_partner_id, absence: { message: :requires_english_institution },
                                   unless: :application_in_england?
   validates :delivery_partner_id, inclusion: { in: :available_delivery_partner_ids },
                                   if: -> { delivery_partner && delivery_partner_changed? }
@@ -110,7 +110,7 @@ class Declaration < ApplicationRecord
   validates :secondary_delivery_partner_id, absence: true, unless: :delivery_partner
 
   validates :secondary_delivery_partner_id,
-            absence: { message: :overseas },
+            absence: { message: :requires_english_institution },
             if: -> { delivery_partner_id && !application_in_england? }
 
   validates :secondary_delivery_partner_id,

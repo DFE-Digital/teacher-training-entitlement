@@ -6,7 +6,7 @@
   <p class="govuk-heading-s">List of delivery partners for <%= @application.lead_provider.name %></p>
   <p>The Started Declarations endpoint requires a delivery partner to be chosen for.</p>
   <%= form_for :form, url: admin_applications_api_tests_started_declarations_path(@application) do |f| %>
-    <%= f.govuk_select :delivery_partner_id, options_for_select(@delivery_partners.map{|dp| [ dp.name, dp.id ]}), label: { text: "Delivery partner", size: "s" } %>
+    <%= f.govuk_select :delivery_partner_id, options_for_select(@delivery_partners.map { |dp| [dp.name, dp.id] } + [["No delivery partner", Admin::Applications::APITests::StartedDeclarationsController::NO_DELIVERY_PARTNER_OPTION]]), label: { text: "Delivery partner", size: "s" } %>
     <%= f.govuk_submit("Call Started Declarations API") %>
   <% end %>
 </div>

@@ -2,14 +2,20 @@ module Admin
   module Applications
     module APITests
       class RetainedDeclarationsController < APITestsController
+        NO_DELIVERY_PARTNER_OPTION = "no_delivery_partner".freeze
+
         before_action :set_delivery_partners
         before_action :set_declaration_type
 
         def create
+          no_delivery_partner = form_params[:delivery_partner_id] == NO_DELIVERY_PARTNER_OPTION
+          delivery_partner = DeliveryPartner.find(form_params[:delivery_partner_id]) unless no_delivery_partner
+
           @response = ::APITests::RetainedDeclaration.new(
             application: @application,
             declaration_type: @declaration_type,
-            delivery_partner: DeliveryPartner.find(form_params[:delivery_partner_id]),
+            delivery_partner:,
+            no_delivery_partner:,
           ).call
         end
 
