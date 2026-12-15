@@ -6,6 +6,7 @@ RSpec.describe APITests::RetainedDeclaration, type: :model do
       application:,
       declaration_type:,
       delivery_partner:,
+      no_delivery_partner:,
     )
   end
 
@@ -14,6 +15,7 @@ RSpec.describe APITests::RetainedDeclaration, type: :model do
   let(:lead_provider) { create(:lead_provider, delivery_partner: default_delivery_partner) }
   let(:default_delivery_partner) { create(:delivery_partner) }
   let(:delivery_partner) { create(:delivery_partner) }
+  let(:no_delivery_partner) { false }
   let(:api_response) { instance_double(HTTParty::Response, code: 200, parsed_response: { "message" => "ok" }) }
   let(:milestone) do
     create(
@@ -97,6 +99,36 @@ RSpec.describe APITests::RetainedDeclaration, type: :model do
         expected_url,
         body: expected_body,
         headers: hash_including("Authorization" => "Bearer test-token"),
+      )
+    end
+  end
+
+  context "when no delivery partner is explicitly requested" do
+    let(:declaration_type) { Milestone::RETAINED_1 }
+    let(:delivery_partner) { nil }
+    let(:no_delivery_partner) { true }
+    let(:expected_body) do
+      {
+        data: {
+          attributes: {
+            declaration_date: declaration_date.utc.iso8601,
+            delivery_partner_id: nil,
+          },
+        },
+      }.to_json
+    end
+
+    it "posts a retained declaration request without a delivery partner" do
+      service.call
+
+      expect(HTTParty).to have_received(:post).with(
+        expected_url,
+        body: expected_body,
+        headers: hash_including(
+          "Authorization" => "Bearer test-token",
+          "Content-Type" => "application/json",
+          "X-With-Server-Date" => declaration_date.utc.iso8601,
+        ),
       )
     end
   end
