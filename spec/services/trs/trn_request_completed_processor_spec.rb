@@ -119,15 +119,37 @@ RSpec.describe Trs::TrnRequestCompletedProcessor do
 
   context "when another active teacher already holds the TRN" do
     let!(:other_teacher) { create(:teacher, trn: "7654321") }
-    let!(:other_application) { create(:application, teacher: other_teacher) }
+    let!(:other_application) { create(:application, :accepted, teacher: other_teacher, course_cohort: create(:course_cohort, course: create(:course))) }
 
-    it_behaves_like "a failed message", "TRN already belongs to another teacher"
+    context "and there is no course and cohort overlap" do
+      let!(:waiting_application) { create(:application, :accepted, teacher:, course_cohort: create(:course_cohort, course: create(:course))) }
 
-    it "leaves the other teacher and their applications unchanged" do
-      process
+      before { allow(Sentry).to receive(:capture_message) }
 
-      expect(other_teacher.reload).not_to be_archived
-      expect(other_application.reload.teacher).to eq(other_teacher)
+      it "merges the waiting teacher into the existing teacher" do
+        process
+
+        expect(Teacher).not_to exist(teacher.id)
+        expect(TrnRequest).not_to exist(trn_request.id)
+        expect(other_teacher.applications.reload).to contain_exactly(other_application, waiting_application)
+      end
+
+      it "marks the message processed with a merge comment without alerting Sentry" do
+        process
+
+        expect(webhook_message.reload).to have_attributes(
+          status: "processed",
+          status_comment: "Merged teacher #{teacher.id} into teacher #{other_teacher.id}",
+          processed_at: be_present,
+        )
+        expect(Sentry).not_to have_received(:capture_message)
+      end
+    end
+
+    context "and both teachers applied for the same course and cohort" do
+      before { create(:application, :pending, teacher:, course_cohort: other_application.course_cohort) }
+
+      it_behaves_like "a failed message", "Both teachers have an application for the same course and cohort"
     end
   end
 
@@ -154,6 +176,25 @@ RSpec.describe Trs::TrnRequestCompletedProcessor do
     end
 
     it_behaves_like "a failed message", "No TRN request found with this One Login subject"
+
+    context "when an active teacher already holds the TRN" do
+      before do
+        create(:teacher, trn: "7654321")
+        allow(Sentry).to receive(:capture_message)
+      end
+
+      it "marks the message processed as a no-op without alerting Sentry" do
+        expect { process }.not_to(change { [teacher.reload.attributes, trn_request.reload.attributes] })
+        expect(webhook_message.reload).to have_attributes(status: "processed", status_comment: "TRN already recorded on a teacher")
+        expect(Sentry).not_to have_received(:capture_message)
+      end
+    end
+
+    context "when only an archived teacher holds the TRN" do
+      before { create(:teacher, :archived, trn: "7654321") }
+
+      it_behaves_like "a failed message", "No TRN request found with this One Login subject"
+    end
   end
 
   context "when the message has no TRN" do

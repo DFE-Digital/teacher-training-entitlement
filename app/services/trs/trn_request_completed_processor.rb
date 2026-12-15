@@ -7,34 +7,38 @@ module Trs
     def call
       return webhook_message.mark_failed!("Message has no trnRequest.oneLoginUserSubject") if one_login_subject.blank?
       return webhook_message.mark_failed!("Message has no trnRequest.trn") if trn.blank?
-      return webhook_message.mark_failed!("No TRN request found with this One Login subject") unless trn_request
 
       ApplicationRecord.transaction do
-        trn_request.lock!
+        trn_request = TrnRequest.lock.find_by(one_login_subject:)
+        unless trn_request
+          handle_missing_trn_request
+          return
+        end
 
         if trn_request.completed?
           webhook_message.mark_processed!("TRN request already completed")
           return
         end
 
-        if trn_request.teacher.archived?
+        teacher = trn_request.teacher
+
+        if teacher.archived?
           webhook_message.mark_failed!("TRN request teacher is archived")
           return
         end
 
-        if trn_request.teacher.trn.present? && trn_request.teacher.trn != trn
+        if teacher.trn.present? && teacher.trn != trn
           webhook_message.mark_failed!("Teacher already has a different TRN")
           return
         end
 
-        if other_teacher_holds_trn?
-          webhook_message.mark_failed!("TRN already belongs to another teacher")
-          return
-        end
+        result = Teachers::ResolveTrn.new(teacher:, trn:).call
 
-        trn_request.teacher.update!(trn:)
-        trn_request.complete!
-        webhook_message.mark_processed!
+        if result.resolved?
+          webhook_message.mark_processed!(result.message)
+        else
+          webhook_message.mark_failed!(result.message)
+        end
       end
     end
 
@@ -42,12 +46,12 @@ module Trs
 
     attr_reader :webhook_message
 
-    def trn_request
-      @trn_request ||= TrnRequest.find_by(one_login_subject:)
-    end
-
-    def other_teacher_holds_trn?
-      Teacher.where(trn:, archived_at: nil).where.not(id: trn_request.teacher_id).exists?
+    def handle_missing_trn_request
+      if Teacher.where(trn:, archived_at: nil).exists?
+        webhook_message.mark_processed!("TRN already recorded on a teacher")
+      else
+        webhook_message.mark_failed!("No TRN request found with this One Login subject")
+      end
     end
 
     def one_login_subject
