@@ -198,6 +198,7 @@ module ValidTestDataGenerators
           status: Application::PENDING,
           eligible_for_funding: app_data[:funding_eligible],
           teacher: create_teacher(app_data),
+          use_uplift_institution: app_data[:uplift_eligible] == true,
         ).tap do |application|
           if app_data[:change_provider]
             change_provider(application:)

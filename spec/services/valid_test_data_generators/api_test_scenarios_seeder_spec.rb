@@ -192,16 +192,16 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
         it "returns success outcome" do
           expect(outcome.error).to be_nil
           expect(outcome.success).to be true
-          expect(outcome.applications_count).to eq(13)
+          expect(outcome.applications_count).to eq(14)
           expect(outcome.academic_year).to eq(academic_year)
         end
 
-        it "creates 12 applications" do
-          expect { outcome }.to change(Application, :count).by(13)
+        it "creates 14 applications" do
+          expect { outcome }.to change(Application, :count).by(14)
         end
 
-        it "creates 12 teachers" do
-          expect { outcome }.to change(Teacher, :count).by(13)
+        it "creates 14 teachers" do
+          expect { outcome }.to change(Teacher, :count).by(14)
         end
 
         it "creates applications with correct emails" do
@@ -230,7 +230,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
                                           .where.not(funding_eligibility: :funded)
                                           .count
 
-          expect(eligible_count).to eq(11) # All except APP-004
+          expect(eligible_count).to eq(12) # All except APP-004
           expect(not_eligible_count).to eq(1) # Only APP-004
         end
 
@@ -281,7 +281,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           primary_course_cohort = CourseCohort.find_by!(course:, cohort: primary_cohort)
           secondary_course_cohort = CourseCohort.find_by!(course:, cohort: secondary_cohort)
 
-          expect(lead_provider.updateable_applications.where(course_cohort: primary_course_cohort).count).to eq(11)
+          expect(lead_provider.updateable_applications.where(course_cohort: primary_course_cohort).count).to eq(12)
           expect(lead_provider.updateable_applications.where(course_cohort: secondary_course_cohort).count).to eq(1)
         end
 
@@ -312,7 +312,7 @@ RSpec.describe ValidTestDataGenerators::APITestScenariosSeeder do
           seeder.call
 
           applications = lead_provider.updateable_applications
-          expect(applications.count).to eq(12)
+          expect(applications.count).to eq(13)
           expect(applications.pluck(:lead_provider_id).uniq).to eq([lead_provider.id])
         end
       end

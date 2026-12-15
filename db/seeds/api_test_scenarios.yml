@@ -114,3 +114,13 @@ applications:
     participant_id: 13
     change_provider: true
     purpose: "Provider read-only application"
+
+  - label: APP-014
+    email: test-accept-04@example.com
+    full_name: Test uplift eligible accepted
+    cohort_offset: 0
+    funding_eligible: true
+    uplift_eligible: true
+    participant_id: 14
+    purpose: Accept with uplift eligible place.
+
