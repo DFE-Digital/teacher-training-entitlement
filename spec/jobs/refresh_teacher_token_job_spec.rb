@@ -88,5 +88,20 @@ RSpec.describe RefreshTeacherTokenJob, type: :job do
         expect(trn_request.reload).to have_attributes(refresh_token: nil, refresh_token_updated_at: nil)
       end
     end
+
+    context "when the queued TrnRequest is destroyed before the job runs" do
+      let(:serialized_job) { described_class.new(trn_request).serialize }
+
+      before do
+        serialized_job
+        trn_request.destroy!
+        allow(Sentry).to receive(:capture_exception)
+      end
+
+      it "discards the job without reporting to Sentry" do
+        expect { ActiveJob::Base.execute(serialized_job) }.not_to raise_error
+        expect(Sentry).not_to have_received(:capture_exception)
+      end
+    end
   end
 end

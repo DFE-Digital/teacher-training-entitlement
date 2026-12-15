@@ -1,6 +1,7 @@
 class RequestTrnJob < ApplicationJob
   class RefreshTokenError < StandardError; end
 
+  discard_on ActiveJob::DeserializationError
   retry_on RefreshTokenError, wait: :polynomially_longer, attempts: 5
 
   def perform(record)
