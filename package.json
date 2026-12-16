@@ -17,7 +17,7 @@
     "hmrc-frontend": "^7.48.0",
     "mermaid": "^12.4.1",
     "rails-ujs": "^5.2.8",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "svg-pan-zoom": "^3.6.2",
     "swagger-ui-dist": "^5.36.0",
     "webpack": "^5.113.0",
