@@ -114,6 +114,7 @@ jobs:
         with:
           name: ${{ env.public-assets-artifact-name }}
           path: ./public/assets
+          include-hidden-files: true
           retention-days: 1
 
   rspec:
