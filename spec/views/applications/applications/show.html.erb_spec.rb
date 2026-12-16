@@ -16,13 +16,19 @@ RSpec.describe "applications/applications/show.html.erb", type: :view do
   context "when application is pending" do
     let(:application) { build_stubbed(:application, :pending) }
 
-    it { is_expected.to have_link "Register with a different provider", href: application_change_provider_start_index_path(application.ecf_id) }
+    it "links to the provider selection step, not the contact us page" do
+      expect(subject).to have_link "Register with a different provider", href: application_change_provider_start_index_path(application.ecf_id)
+      expect(subject).to have_no_link "Register with a different provider", href: application_change_provider_contact_us_path(application.ecf_id)
+    end
   end
 
   context "when application is accepted" do
     let(:application) { build_stubbed(:application, :accepted) }
 
-    it { is_expected.to have_link "Register with a different provider", href: application_change_provider_contact_us_path(application.ecf_id) }
+    it "links to the contact us page, not provider selection" do
+      expect(subject).to have_link "Register with a different provider", href: application_change_provider_contact_us_path(application.ecf_id)
+      expect(subject).to have_no_link "Register with a different provider", href: application_change_provider_start_index_path(application.ecf_id)
+    end
   end
 
   context "when application is started" do
