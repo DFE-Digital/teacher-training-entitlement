@@ -31,6 +31,15 @@ RSpec.describe "applications/applications/show.html.erb", type: :view do
     it { is_expected.to have_no_link "Register with a different provider" }
   end
 
+  describe "course start" do
+    let(:course_cohort) do
+      build_stubbed(:course_cohort, cohort: build_stubbed(:cohort, description: "December 2026"))
+    end
+    let(:application) { build_stubbed(:application, :pending, course_cohort:) }
+
+    it { is_expected.to have_summary_item "Course start", "December 2026" }
+  end
+
   describe "work details" do
     subject(:work_details) { Capybara.string(render).find(".govuk-summary-card", text: "Work details") }
 
