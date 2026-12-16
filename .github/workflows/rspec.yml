@@ -29,6 +29,7 @@ env:
   code-coverage-artifact-name: code_coverage_${{github.run_number}}
   unit-tests-artifact-name: unit_tests_${{github.run_number}}
   rubocop-artifact-name: rubocop_results_${{github.run_number}}
+  public-assets-artifact-name: public_assets_${{github.run_number}}
 
 jobs:
   ruby_linting:
