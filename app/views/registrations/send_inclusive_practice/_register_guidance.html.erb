@@ -35,6 +35,6 @@
   <li>your National Insurance number or Teacher Reference Number (TRN)</li>
 </ul>
 
-<%= render "step_form", current_step: current_step do |form| %>
-  <%= form.govuk_submit("Continue", class: "govuk-button--start") %>
+<% if Feature.registration_enabled? %>
+  <%= render 'shared/teacher_auth/redirect_button', button_text: "Continue", classes: "govuk-button--start" %>
 <% end %>

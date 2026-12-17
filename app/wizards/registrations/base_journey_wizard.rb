@@ -31,10 +31,11 @@ module Registrations
     include StepConfiguration
     include DfE::Wizard
 
-    attr_reader :course, :current_teacher
+    attr_reader :course, :current_teacher, :session
 
     # Set up DfE Wizard with registration session state, course, teacher and current request data.
     def initialize(session:, course: nil, current_step: nil, current_step_params: {}, current_teacher: nil)
+      @session = session
       @course = course
       @current_teacher = current_teacher
       @shared_wizards = []
@@ -157,7 +158,8 @@ module Registrations
       service_config.select { |c| c[:execute_point] == execute_point }&.each do |config|
         service_class = config[:class_name]
         service_class = service_class.call(self) if service_class.is_a?(Proc)
-        service_class.new(wizard: self).call
+        service_options = config.except(:class_name, :execute_point)
+        service_class.new(wizard: self, **service_options).call
       end
     end
 

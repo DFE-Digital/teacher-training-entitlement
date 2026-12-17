@@ -1,6 +1,7 @@
 <% hidden ||= false %>
 <% button_text ||= "Continue" %>
 <% secondary ||= false %>
+<% classes ||= [] %>
 
 <%# This POST is redirected to OmniAuth with a 307, so its token must not be scoped to /one-login. %>
 <span <%= "class=govuk-visually-hidden" if hidden %>>
@@ -9,7 +10,7 @@
       text: button_text,
       href: one_login_redirect_path,
       as_button: true,
-      classes: secondary ? %w[govuk-button--secondary] : [],
+      classes: secondary ? %w[govuk-button--secondary] + classes : classes,
       html_attributes: { authenticity_token: form_authenticity_token }
     )
   %>
