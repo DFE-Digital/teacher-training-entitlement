@@ -839,10 +839,6 @@ en:
       you will be able to download your certificate.
     unsuccessful: This means your chosen provider is not able to offer you a place.
       If you want to continue with your current registration you can register with a different provider.
-    eligible_for_funding: If your provider does not confirm you've started the course by %{date},
-      your registration will expire. You can register again for a future start date.
-    not_eligible_for_funding: If your provider does not confirm you’ve started the
-      course by %{date}, your registration will expire. You can register again for a future start date.
   statements:
     payment_authorisations:
       tag:
