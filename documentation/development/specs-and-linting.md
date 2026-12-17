@@ -148,9 +148,12 @@ tests or lint.
 flowchart LR
     P[Push, any branch] --> L1[Lint ruby]
     P --> L2[Lint SCSS]
-    P --> T[Run Rspec x6 shards]
+    P --> PA[Precompile assets]
+    P --> U[Run Rspec no assets x4 shards]
+    PA --> T[Run Rspec x6 shards]
     L1 --> A[All checks passed]
     L2 --> A
+    U --> A
     T --> A
     P -->|main only| B[Build main image]
     B --> S[Deploy staging]
@@ -162,12 +165,22 @@ flowchart LR
 |---------------------|-----------------------------------------------------------------|
 | `Lint ruby`         | `bundle exec rubocop`                                           |
 | `Lint SCSS`         | `bundle exec rake lint:scss`                                    |
-| `Run Rspec (6, N)`  | 6 Knapsack shards (N = 0-5) = one suite; Postgres, Ubuntu 24.04 |
+| `Precompile assets` | `assets:precompile` once (restored from cache when the key matches); uploads `public/assets` as an artifact |
+| `Run Rspec (no assets) (4, N)` | Asset-free specs, 4 Knapsack shards (N = 0-3); does not wait for precompile |
+| `Run Rspec (6, N)`  | Asset-dependent specs (`features`, `requests`, `accessibility`, `views`), 6 Knapsack shards (N = 0-5); downloads the precompiled assets |
 | `All checks passed` | Always runs; succeeds only if every needed job succeeded        |
 
 `All checks passed` uses `if: always()` and fails for failed, cancelled or skipped
 needs. It is the single check to require on pull requests. Coverage and test
 reports are uploaded per shard.
+
+Every spec file must match one of the two `KNAPSACK_TEST_FILE_PATTERN` values in
+`rspec.yml`. A file in neither fails the `Check every spec file runs in a CI job`
+step in the no-assets job. When adding a spec directory, add it to the no-assets
+pattern only if it doesn't render assets or use the asset pipeline; otherwise add
+it to the asset-dependent pattern. Both patterns are defined once in the top-level
+`env` of `rspec.yml`, and the guard evaluates them with the same `Dir.glob`
+Knapsack uses, so there is no second list to keep in sync.
 
 ### Main deployment (same workflow)
 
@@ -230,8 +243,8 @@ unchanged.
 
 ### Check names, forks and merge queue
 
-Display names `Lint ruby`, `Lint SCSS`, `Run Rspec (6, N)` and
-`All checks passed` are kept, but the exact contexts GitHub emits (and any
+Display names `Lint ruby`, `Lint SCSS`, `Precompile assets`,
+`Run Rspec (no assets) (4, N)`, `Run Rspec (6, N)` and `All checks passed` are kept, but the exact contexts GitHub emits (and any
 workflow prefix) are confirmed from a real run, not from YAML. Rulesets, branch
 protection and merge queue are unverified and managed by humans, see
 [CI single-run rollout](ci-single-run-rollout.md).

@@ -9,7 +9,7 @@ update Azure infrastructure, and deploys the application to Azure Kubernetes Ser
 ```mermaid
 flowchart LR
     subgraph CI["rspec.yml: CI and deploy (every branch push)"]
-        L[Lint ruby / Lint SCSS / Run Rspec x6] --> A[All checks passed]
+        L[Lint ruby / Lint SCSS / Run Rspec no assets x4 / Run Rspec x6] --> A[All checks passed]
     end
     subgraph MAIN["same run, main only"]
         B[Build main image] --> D[Deploy staging]
