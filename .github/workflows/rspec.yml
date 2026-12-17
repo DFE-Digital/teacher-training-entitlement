@@ -141,6 +141,12 @@ jobs:
           - 5432:5432
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
 
+    strategy:
+      fail-fast: false
+      matrix:
+        ci_node_total: [4]
+        ci_node_index: [0, 1, 2, 3]
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -158,14 +164,18 @@ jobs:
         run: bin/rails db:setup
 
       - name: Run tests
+        env:
+          CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
+          CI_NODE_INDEX: ${{ matrix.ci_node_index }}
+          KNAPSACK_TEST_FILE_PATTERN: spec/{{services,models,serializers,workflows,forms,jobs,lib,controllers,components,wizards,mailers,helpers,validators,routing}/**/*_spec.rb,factory_integrity_spec.rb,big_decimal_matcher_spec.rb}
         run: |-
-          bundle exec rspec spec/services spec/models spec/serializers spec/workflows spec/forms spec/jobs spec/lib spec/controllers spec/components spec/wizards spec/mailers spec/helpers spec/validators spec/routing spec/factory_integrity_spec.rb spec/big_decimal_matcher_spec.rb
+          bundle exec rake 'knapsack:rspec[--format progress]' spec
 
       - name:  Keep Code Coverage Report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.code-coverage-artifact-name }}_unit
+          name: ${{ env.code-coverage-artifact-name }}_unit_${{ matrix.ci_node_index }}
           path: ./coverage
           include-hidden-files: true
 
