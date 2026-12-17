@@ -25,6 +25,12 @@ Rails.application.configure do
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
 
+  # Skip SQL logging: every query is otherwise written to log/test.log.
+  config.active_record.logger = nil
+
+  # Keep debug logs out of log/test.log, which grows to gigabytes.
+  config.log_level = :info
+
   # Disable request forgery protection in test environment.
   config.action_controller.allow_forgery_protection = false
 

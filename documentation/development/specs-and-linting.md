@@ -45,6 +45,17 @@ Filter by tag (`:npq` and `:revisit` excluded by default):
 bundle exec rspec --tag ~npq
 ```
 
+### Profiling slow specs
+
+Show the slowest examples and files after a run:
+
+```bash
+bundle exec rspec --profile 30
+```
+
+SQL logging is off and the log level is `:info` in the test environment (`config/environments/test.rb`), so
+`log/test.log` no longer grows with every query or debug line.
+
 ### Parallel (local)
 
 ```bash
