@@ -8,7 +8,7 @@ module Helpers
         statement:,
         milestone:,
         lead_provider: statement.lead_provider,
-        value: 0.6
+        **::Declarations::Value.new(application:, milestone:).attributes
       )
     end
 
@@ -20,7 +20,7 @@ module Helpers
         statement:,
         milestone:,
         lead_provider: statement.lead_provider,
-        value: 0.4
+        **::Declarations::Value.new(application:, milestone:).attributes
       )
     end
 
