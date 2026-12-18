@@ -30,6 +30,8 @@ env:
   unit-tests-artifact-name: unit_tests_${{github.run_number}}
   rubocop-artifact-name: rubocop_results_${{github.run_number}}
   public-assets-artifact-name: public_assets_${{github.run_number}}
+  UNIT_SPEC_PATTERN: spec/{{services,models,serializers,workflows,forms,jobs,lib,controllers,components,wizards,mailers,helpers,validators,routing}/**/*_spec.rb,factory_integrity_spec.rb,big_decimal_matcher_spec.rb}
+  ASSET_SPEC_PATTERN: spec/{features,requests,accessibility,views}/**/*_spec.rb
 
 jobs:
   ruby_linting:
@@ -175,11 +177,21 @@ jobs:
       - name: Set up test database
         run: bin/rails db:setup
 
+      # Fails if a spec file is in neither this job's pattern nor the rspec job's, so it can't be silently skipped.
+      - name: Check every spec file runs in a CI job
+        run: |
+          uncovered=$(ruby -e 'covered = [ENV["UNIT_SPEC_PATTERN"], ENV["ASSET_SPEC_PATTERN"]].flat_map { |p| Dir.glob(p) }; puts (Dir.glob("spec/**/*_spec.rb") - covered).sort')
+          if [ -n "$uncovered" ]; then
+            echo "Spec files not run by any CI job:"
+            echo "$uncovered"
+            exit 1
+          fi
+
       - name: Run tests
         env:
           CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
           CI_NODE_INDEX: ${{ matrix.ci_node_index }}
-          KNAPSACK_TEST_FILE_PATTERN: spec/{{services,models,serializers,workflows,forms,jobs,lib,controllers,components,wizards,mailers,helpers,validators,routing}/**/*_spec.rb,factory_integrity_spec.rb,big_decimal_matcher_spec.rb}
+          KNAPSACK_TEST_FILE_PATTERN: ${{ env.UNIT_SPEC_PATTERN }}
         run: |-
           bundle exec rake 'knapsack:rspec[--format progress]' spec
 
@@ -252,7 +264,7 @@ jobs:
         env:
           CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
           CI_NODE_INDEX: ${{ matrix.ci_node_index }}
-          KNAPSACK_TEST_FILE_PATTERN: spec/{features,requests,accessibility,views}/**/*_spec.rb
+          KNAPSACK_TEST_FILE_PATTERN: ${{ env.ASSET_SPEC_PATTERN }}
         run: |-
           bundle exec rake 'knapsack:rspec[--format RspecSonarqubeFormatter --out ./test-report/test-report-${{ matrix.ci_node_index }}.xml --format progress]' spec
 
