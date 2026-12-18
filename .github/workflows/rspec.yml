@@ -117,6 +117,68 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
+  unit_specs:
+    name: Run Rspec (no assets)
+    # Specs that don't render layouts or assets, so they don't wait for precompile
+    runs-on: ubuntu-24.04
+
+    env:
+      RAILS_ENV: test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_HOSTNAME: 127.0.0.1
+      DB_PORT: 5432
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432
+      SECRET_KEY_BASE: abc123
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        ci_node_total: [4]
+        ci_node_index: [0, 1, 2, 3]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Rails environment
+        uses: ./.github/actions/setup-rails-env
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ env.RUBY_VERSION }}
+          bundler-cache: true
+
+      - name: Set up test database
+        run: bin/rails db:setup
+
+      - name: Run tests
+        env:
+          CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
+          CI_NODE_INDEX: ${{ matrix.ci_node_index }}
+          KNAPSACK_TEST_FILE_PATTERN: spec/{{services,models,serializers,workflows,forms,jobs,lib,controllers,components,wizards,mailers,helpers,validators,routing}/**/*_spec.rb,factory_integrity_spec.rb,big_decimal_matcher_spec.rb}
+        run: |-
+          bundle exec rake 'knapsack:rspec[--format progress]' spec
+
+      - name:  Keep Code Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.code-coverage-artifact-name }}_unit_${{ matrix.ci_node_index }}
+          path: ./coverage
+          include-hidden-files: true
+
   rspec:
     name: Run Rspec
 
@@ -178,6 +240,7 @@ jobs:
         env:
           CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
           CI_NODE_INDEX: ${{ matrix.ci_node_index }}
+          KNAPSACK_TEST_FILE_PATTERN: spec/{features,requests,accessibility,views}/**/*_spec.rb
         run: |-
           bundle exec rake 'knapsack:rspec[--format RspecSonarqubeFormatter --out ./test-report/test-report-${{ matrix.ci_node_index }}.xml --format progress]' spec
 
@@ -202,7 +265,7 @@ jobs:
     # Runs on every branch push, even when an upstream job failed or was cancelled,
     # and succeeds only when every needed job succeeded (skipped counts as failure).
     if: ${{ always() }}
-    needs: [ruby_linting, scss_linting, rspec]
+    needs: [ruby_linting, scss_linting, unit_specs, rspec]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every needed job to have succeeded
