@@ -29,6 +29,7 @@ env:
   code-coverage-artifact-name: code_coverage_${{github.run_number}}
   unit-tests-artifact-name: unit_tests_${{github.run_number}}
   rubocop-artifact-name: rubocop_results_${{github.run_number}}
+  public-assets-artifact-name: public_assets_${{github.run_number}}
 
 jobs:
   ruby_linting:
@@ -76,10 +77,51 @@ jobs:
         run: |-
           bundle exec rake lint:scss
 
+  precompile_assets:
+    name: Precompile assets
+    # Runs once per workflow run; the rspec nodes download its output instead of each precompiling
+    runs-on: ubuntu-24.04
+
+    env:
+      RAILS_ENV: test
+      SECRET_KEY_BASE: abc123
+      NODE_OPTIONS: --openssl-legacy-provider
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Rails environment
+        uses: ./.github/actions/setup-rails-env
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ env.RUBY_VERSION }}
+          bundler-cache: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+
+      - name: Precompile assets
+        run: bundle exec rake assets:precompile
+
+      - name: Keep precompiled assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.public-assets-artifact-name }}
+          path: ./public/assets
+          include-hidden-files: true
+          retention-days: 1
+
   rspec:
     name: Run Rspec
 
     runs-on: ubuntu-24.04
+    needs: [precompile_assets]
 
     env:
       RAILS_ENV: test
@@ -120,20 +162,17 @@ jobs:
           ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: yarn
-
       - name: Create screenshots directory
         run: mkdir -p tmp/capybara
 
       - name: Set up test database
         run: bin/rails db:setup
 
-      - name: Precompile assets
-        run: bundle exec rake assets:precompile
+      - name: Download precompiled assets
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.public-assets-artifact-name }}
+          path: ./public/assets
 
       - name: Run tests
         env:
