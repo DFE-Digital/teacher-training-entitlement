@@ -91,22 +91,34 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # Key covers every input that changes the precompiled output. Bump the v1 prefix to force a rebuild.
+      - name: Restore precompiled assets
+        id: assets-cache
+        uses: actions/cache@v6
+        with:
+          path: ./public/assets
+          key: precompiled-assets-v1-${{ env.RUBY_VERSION }}-${{ env.NODE_VERSION }}-${{ hashFiles('Gemfile.lock', 'package.json', 'yarn.lock', 'babel.config.js', 'postcss.config.js', 'webpack.config.js', 'config/**', 'lib/tasks/**', '.github/actions/setup-rails-env/action.yml', 'app/assets/**', 'app/javascript/**', 'app/components/**/*.{scss,css,js,svg,png}') }}
+
       - name: Setup Rails environment
+        if: steps.assets-cache.outputs.cache-hit != 'true'
         uses: ./.github/actions/setup-rails-env
 
       - name: Set up Ruby
+        if: steps.assets-cache.outputs.cache-hit != 'true'
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
       - name: Set up Node
+        if: steps.assets-cache.outputs.cache-hit != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: yarn
 
       - name: Precompile assets
+        if: steps.assets-cache.outputs.cache-hit != 'true'
         run: bundle exec rake assets:precompile
 
       - name: Keep precompiled assets
