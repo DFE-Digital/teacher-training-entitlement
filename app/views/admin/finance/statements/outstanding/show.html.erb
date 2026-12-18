@@ -28,6 +28,19 @@
         )
         %>
       </div>
+
+      <div class="govuk-grid-column-one-third">
+        <%=
+        f.govuk_collection_select(
+          :uplift_eligible,
+          %w[yes no],
+          :to_s,
+          :humanize,
+          options: { selected: params[:uplift_eligible], include_blank: "All" },
+          label: { text: "Uplift eligible", size: "s" },
+        )
+        %>
+      </div>
     </div>
 
     <%= f.govuk_submit "Search" %>
