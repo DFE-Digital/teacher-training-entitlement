@@ -89,7 +89,7 @@ requires Azure Privileged Identity Management (PIM) elevation.
 
 ## Container runtime
 
-The `Dockerfile` is multi-stage, based on `ruby:3.4.9-alpine3.23`:
+The `Dockerfile` is multi-stage, based on `ruby:3.4.13-alpine3.25`:
 
 - **Builder**: installs system deps (build-base, postgresql-dev, yarn), gems via
   Bundler 2.5.15, Node packages, precompiles Rails assets.
