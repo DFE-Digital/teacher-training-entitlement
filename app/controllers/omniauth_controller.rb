@@ -3,6 +3,7 @@ class OmniauthController < Devise::OmniauthCallbacksController
   skip_before_action :authenticate_teacher!
 
   def one_login
+    session.delete("after_one_login_redirect")
     StreamAnalyticsEventToBigQueryJob.send_event(type: :one_login_started, request:)
 
     redirect_to teacher_teacher_auth_omniauth_authorize_path, status: :temporary_redirect
@@ -81,9 +82,15 @@ private
       return new_email_update_path
     end
 
+    destination = request.env["omniauth.params"]&.with_indifferent_access&.[](:after_one_login_redirect)
+    if destination.is_a?(Hash)
+      return step_registration_path(destination["journey_slug"], destination["step_slug"])
+    end
+
     if Rails.env.review? || Rails.env.development?
       step_registration_path(Registrations::Journeys::CourseSelectionWizard::JOURNEY_SLUG,
                              Registrations::Journeys::CourseSelectionWizard::COURSES_STEP)
+
     elsif Feature.new_reception_registration_journey?
       step_registration_path("reception", "course-start-date")
     else

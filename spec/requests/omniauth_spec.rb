@@ -63,6 +63,20 @@ RSpec.describe "Omniauth callbacks", type: :request do
           expect(response).to redirect_to(registration_wizard_show_path("course-start-date"))
         end
 
+        it "returns the teacher to the journey step supplied with the sign-in request" do
+          journey_slug = "npd-send-eip"
+          post "/users/auth/teacher_auth", params: {
+            after_one_login_redirect: {
+              journey_slug:,
+              step_slug: "continue-to-register",
+            },
+          }
+
+          make_request
+
+          expect(response).to redirect_to(step_registration_path(journey_slug, "continue-to-register"))
+        end
+
         context "when the sign-in request asks to sign up for email updates" do
           before do
             post "/users/auth/teacher_auth", params: { request_email_updates: "true" }

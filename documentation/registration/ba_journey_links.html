@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registration journey links for a PR</title>
+    <style>
+      body {
+        color: #0b0c0c;
+        font-family: Arial, sans-serif;
+        line-height: 1.5;
+        margin: 2rem auto;
+        max-width: 42rem;
+        padding: 0 1rem;
+      }
+
+      label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      input {
+        box-sizing: border-box;
+        display: block;
+        font: inherit;
+        margin-bottom: 1rem;
+        max-width: 12rem;
+        padding: 0.5rem;
+        width: 100%;
+      }
+
+      button {
+        background: #00703c;
+        border: 0;
+        box-shadow: 0 2px #002d18;
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+        padding: 0.6rem 1rem;
+      }
+
+      button:focus,
+      input:focus,
+      a:focus {
+        outline: 3px solid #ffdd00;
+        outline-offset: 2px;
+      }
+
+      [hidden] {
+        display: none;
+      }
+
+      .error {
+        color: #d4351c;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Registration journey links</h1>
+      <p>Enter the pull request number to create links to its review app.</p>
+
+      <form id="pr-form">
+        <label for="pr-id">PR ID, eg: 1107</label>
+        <input id="pr-id" name="pr-id" type="text" inputmode="numeric" pattern="[0-9]+" required>
+        <button type="submit">Show journey links</button>
+      </form>
+
+      <p id="error-message" class="error" role="alert" hidden>Enter a numeric PR ID.</p>
+
+      <section id="sign-in-section" hidden>
+        <h2>Sign in</h2>
+        <p>This signs in as an existing test account in the review app. It does not use GOV.UK One Login.</p>
+        <form id="sign-in-form">
+          <label for="user-email">Test account email</label>
+          <input id="user-email" name="user-email" type="email" autocomplete="email" required>
+          <button type="submit">Sign in and open course selection</button>
+        </form>
+      </section>
+
+      <section id="journey-links" aria-live="polite" hidden>
+        <h2>Course journeys</h2>
+        <ul>
+          <li><a data-journey="registration/course-start-date" target="_blank" rel="noopener">Old/Original Reception registration</a></li>
+          <li><a data-journey="registrations/reception/course-start-date" target="_blank" rel="noopener">New Reception registration</a></li>
+          <li><a data-journey="registrations/course-selection" target="_blank" rel="noopener">New multi course registration (SEND)</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      const form = document.querySelector("#pr-form");
+      const input = document.querySelector("#pr-id");
+      const linksSection = document.querySelector("#journey-links");
+      const signInSection = document.querySelector("#sign-in-section");
+      const errorMessage = document.querySelector("#error-message");
+      let reviewAppUrl;
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const prId = input.value.trim();
+        if (!/^\d+$/.test(prId)) {
+          linksSection.hidden = true;
+          signInSection.hidden = true;
+          errorMessage.hidden = false;
+          input.focus();
+          return;
+        }
+
+        errorMessage.hidden = true;
+        reviewAppUrl = `https://teacher-training-entitlement-review-${prId}.test.teacherservices.cloud`;
+        signInSection.hidden = false;
+
+        document.querySelectorAll("[data-journey]").forEach((link) => {
+          link.href = `${reviewAppUrl}/${link.dataset.journey}`;
+        });
+        linksSection.hidden = false;
+      });
+
+      document.querySelector("#sign-in-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const email = document.querySelector("#user-email").value.trim();
+        const loginUrl = new URL(`${reviewAppUrl}/registrations/course-selection/development_login`);
+        loginUrl.searchParams.set("step", "start");
+        loginUrl.searchParams.set("user_email", email);
+        window.location.href = loginUrl;
+      });
+    </script>
+  </body>
+</html>

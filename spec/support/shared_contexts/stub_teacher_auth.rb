@@ -80,10 +80,10 @@ RSpec.shared_context("Stub Teacher Auth Responses") do
     }
   end
 
-  before do
+  before do |example|
     OmniAuth.config.test_mode = true
     OmniAuth.config.add_mock(:teacher_auth, stubbed_callback_response)
 
-    teacher_sign_in(teacher:)
+    teacher_sign_in(teacher:) unless example.metadata[:signed_out]
   end
 end
