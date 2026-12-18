@@ -4,7 +4,7 @@
     "yarn": "^1.22.0"
   },
   "dependencies": {
-    "@babel/core": "^7.29.17",
+    "@babel/core": "^7.29.19",
     "@babel/plugin-transform-class-properties": "^7.29.17",
     "@babel/plugin-transform-runtime": "^7.29.18",
     "@babel/preset-env": "^7.29.17",
@@ -14,10 +14,10 @@
     "file-loader": "^6.2.0",
     "govuk-country-and-territory-autocomplete": "^2.0.0",
     "govuk-frontend": "^6.6.0",
-    "hmrc-frontend": "^7.48.0",
+    "hmrc-frontend": "^7.50.0",
     "mermaid": "^12.4.1",
     "rails-ujs": "^5.2.8",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "svg-pan-zoom": "^3.6.2",
     "swagger-ui-dist": "^5.36.0",
     "webpack": "^5.113.0",
