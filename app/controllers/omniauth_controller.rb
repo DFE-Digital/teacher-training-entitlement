@@ -3,7 +3,6 @@ class OmniauthController < Devise::OmniauthCallbacksController
   skip_before_action :authenticate_teacher!
 
   def one_login
-    session.delete("after_one_login_redirect")
     StreamAnalyticsEventToBigQueryJob.send_event(type: :one_login_started, request:)
 
     redirect_to teacher_teacher_auth_omniauth_authorize_path, status: :temporary_redirect
