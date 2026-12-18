@@ -21,7 +21,7 @@ to a dedicated sub-page for deeper detail.
 | **Feature flags**   | Flipper (`flipper-active_record`)                                           |
 | **Testing**         | RSpec + FactoryBot + Faker + Capybara/Cuprite                               |
 | **Linting**         | RuboCop (via `rubocop-govuk`), SCSS-Lint                                    |
-| **CI parallel**     | Knapsack Pro — 6 parallel CI nodes                                          |
+| **CI parallel**     | Knapsack Pro — 4 nodes (asset-free) and 6 nodes (asset specs)               |
 | **Code coverage**   | SimpleCov                                                                   |
 
 ### Delayed Job queues
@@ -98,7 +98,7 @@ git commit -m "Add deferral reason to application form"   # imperative mood
 | **Title**      | `[#<N>] Short imperative description` — e.g. `[#142] Add deferral reason to application form` |
 | **Body**       | What, how to test, ticket link, follow-up tickets                                             |
 | **Template**   | `.github/PULL_REQUEST_TEMPLATE.md` — data/integration checklist                               |
-| **CI gates**   | RuboCop → SCSS-Lint → RSpec (6 parallel Knapsack nodes)                                       |
+| **CI gates**   | RuboCop → SCSS-Lint → RSpec (asset-free ×4 and asset specs ×6, Knapsack)                                       |
 | **Review app** | Add the `deploy` label for an ephemeral environment                                           |
 | **Merge**      | Via GitHub UI into `main`                                                                     |
 
@@ -177,7 +177,7 @@ The full CI/CD pipeline is defined in `.github/workflows/`:
 
 | Workflow            | Trigger                        | What it does                                   |
 |---------------------|--------------------------------|------------------------------------------------|
-| `rspec.yml`         | Every push                     | RuboCop → SCSS-Lint → RSpec (6 parallel nodes) |
+| `rspec.yml`         | Every push                     | RuboCop → SCSS-Lint → precompile → RSpec (asset-free ×4, asset specs ×6) |
 | `deploy.yml`        | Push `main`, PR `deploy` label | Build → staging → sandbox → production         |
 | `manual_deploy.yml` | Manual dispatch                | Deploy any image tag to any environment        |
 | `maintenance.yml`   | Manual toggle                  | Maintenance mode on/off                        |

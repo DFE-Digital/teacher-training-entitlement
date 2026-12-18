@@ -29,6 +29,9 @@ env:
   code-coverage-artifact-name: code_coverage_${{github.run_number}}
   unit-tests-artifact-name: unit_tests_${{github.run_number}}
   rubocop-artifact-name: rubocop_results_${{github.run_number}}
+  public-assets-artifact-name: public_assets_${{github.run_number}}
+  UNIT_SPEC_PATTERN: spec/{{services,models,serializers,workflows,forms,jobs,lib,controllers,components,wizards,mailers,helpers,validators,routing}/**/*_spec.rb,factory_integrity_spec.rb,big_decimal_matcher_spec.rb}
+  ASSET_SPEC_PATTERN: spec/{features,requests,accessibility,views}/**/*_spec.rb
 
 jobs:
   ruby_linting:
@@ -76,10 +79,132 @@ jobs:
         run: |-
           bundle exec rake lint:scss
 
+  precompile_assets:
+    name: Precompile assets
+    runs-on: ubuntu-24.04
+
+    env:
+      RAILS_ENV: test
+      SECRET_KEY_BASE: abc123
+      NODE_OPTIONS: --openssl-legacy-provider
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # Key covers every input that changes the precompiled output. Bump the v1 prefix to force a rebuild.
+      - name: Restore precompiled assets
+        id: assets-cache
+        uses: actions/cache@v6
+        with:
+          path: ./public/assets
+          key: precompiled-assets-v1-${{ env.RUBY_VERSION }}-${{ env.NODE_VERSION }}-${{ hashFiles('Gemfile.lock', 'package.json', 'yarn.lock', 'babel.config.js', 'postcss.config.js', 'webpack.config.js', 'config/**', 'lib/tasks/**', '.github/actions/setup-rails-env/action.yml', 'app/assets/**', 'app/javascript/**', 'app/components/**/*.{scss,css,js,svg,png}') }}
+
+      - name: Setup Rails environment
+        if: steps.assets-cache.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup-rails-env
+
+      - name: Set up Ruby
+        if: steps.assets-cache.outputs.cache-hit != 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ env.RUBY_VERSION }}
+          bundler-cache: true
+
+      - name: Set up Node
+        if: steps.assets-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+
+      - name: Precompile assets
+        if: steps.assets-cache.outputs.cache-hit != 'true'
+        run: bundle exec rake assets:precompile
+
+      - name: Keep precompiled assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.public-assets-artifact-name }}
+          path: ./public/assets
+          include-hidden-files: true
+          retention-days: 1
+
+  unit_specs:
+    name: Run Rspec (no assets)
+    runs-on: ubuntu-24.04
+
+    env:
+      RAILS_ENV: test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_HOSTNAME: 127.0.0.1
+      DB_PORT: 5432
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432
+      SECRET_KEY_BASE: abc123
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        ci_node_total: [4]
+        ci_node_index: [0, 1, 2, 3]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Rails environment
+        uses: ./.github/actions/setup-rails-env
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ env.RUBY_VERSION }}
+          bundler-cache: true
+
+      - name: Set up test database
+        run: bin/rails db:setup
+
+      - name: Check every spec file runs in a CI job
+        run: |
+          uncovered=$(ruby -e 'covered = [ENV["UNIT_SPEC_PATTERN"], ENV["ASSET_SPEC_PATTERN"]].flat_map { |p| Dir.glob(p) }; puts (Dir.glob("spec/**/*_spec.rb") - covered).sort')
+          if [ -n "$uncovered" ]; then
+            echo "Spec files not run by any CI job:"
+            echo "$uncovered"
+            exit 1
+          fi
+
+      - name: Run tests
+        env:
+          CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
+          CI_NODE_INDEX: ${{ matrix.ci_node_index }}
+          KNAPSACK_TEST_FILE_PATTERN: ${{ env.UNIT_SPEC_PATTERN }}
+        run: |-
+          bundle exec rake 'knapsack:rspec[--format progress]' spec
+
+      - name:  Keep Code Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.code-coverage-artifact-name }}_unit_${{ matrix.ci_node_index }}
+          path: ./coverage
+          include-hidden-files: true
+
   rspec:
     name: Run Rspec
 
     runs-on: ubuntu-24.04
+    needs: [precompile_assets]
 
     env:
       RAILS_ENV: test
@@ -120,25 +245,23 @@ jobs:
           ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: yarn
-
       - name: Create screenshots directory
         run: mkdir -p tmp/capybara
 
       - name: Set up test database
         run: bin/rails db:setup
 
-      - name: Precompile assets
-        run: bundle exec rake assets:precompile
+      - name: Download precompiled assets
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.public-assets-artifact-name }}
+          path: ./public/assets
 
       - name: Run tests
         env:
           CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
           CI_NODE_INDEX: ${{ matrix.ci_node_index }}
+          KNAPSACK_TEST_FILE_PATTERN: ${{ env.ASSET_SPEC_PATTERN }}
         run: |-
           bundle exec rake 'knapsack:rspec[--format RspecSonarqubeFormatter --out ./test-report/test-report-${{ matrix.ci_node_index }}.xml --format progress]' spec
 
@@ -163,7 +286,7 @@ jobs:
     # Runs on every branch push, even when an upstream job failed or was cancelled,
     # and succeeds only when every needed job succeeded (skipped counts as failure).
     if: ${{ always() }}
-    needs: [ruby_linting, scss_linting, rspec]
+    needs: [ruby_linting, scss_linting, unit_specs, rspec]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every needed job to have succeeded
