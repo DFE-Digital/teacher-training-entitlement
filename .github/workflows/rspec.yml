@@ -81,7 +81,6 @@ jobs:
 
   precompile_assets:
     name: Precompile assets
-    # Runs once per workflow run; the rspec nodes download its output instead of each precompiling
     runs-on: ubuntu-24.04
 
     env:
@@ -133,7 +132,6 @@ jobs:
 
   unit_specs:
     name: Run Rspec (no assets)
-    # Specs that don't render layouts or assets, so they don't wait for precompile
     runs-on: ubuntu-24.04
 
     env:
@@ -177,7 +175,6 @@ jobs:
       - name: Set up test database
         run: bin/rails db:setup
 
-      # Fails if a spec file is in neither this job's pattern nor the rspec job's, so it can't be silently skipped.
       - name: Check every spec file runs in a CI job
         run: |
           uncovered=$(ruby -e 'covered = [ENV["UNIT_SPEC_PATTERN"], ENV["ASSET_SPEC_PATTERN"]].flat_map { |p| Dir.glob(p) }; puts (Dir.glob("spec/**/*_spec.rb") - covered).sort')
