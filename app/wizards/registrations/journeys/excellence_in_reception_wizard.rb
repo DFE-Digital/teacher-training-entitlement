@@ -125,9 +125,23 @@ module Registrations
                      ),
                      answers: lambda { |wizard|
                        course_cohort = wizard.course.course_cohorts.find_by(ecf_id: wizard.state_store["course_cohort_ecf_id"])
-                       course_cohort&.lead_providers&.alphabetical&.map do |provider|
-                         { name: provider.name, value: provider.id.to_s }
-                       end || []
+                       enabled_providers = course_cohort&.lead_providers&.alphabetical.to_a || []
+                       disabled_providers = wizard.course.lead_providers.alphabetical.to_a - enabled_providers
+
+                       enabled_answers = enabled_providers.map do |provider|
+                         { name: provider.name, value: provider.id.to_s, hint: provider.hint }
+                       end
+
+                       disabled_answers = disabled_providers.map do |provider|
+                         {
+                           name: provider.name,
+                           value: provider.id.to_s,
+                           hint: I18n.t("registrations.journeys.excellence_in_reception.steps.choose_your_provider.disabled_provider_hint"),
+                           disabled: true,
+                         }
+                       end
+
+                       (enabled_answers + disabled_answers).sort_by { |answer| answer[:name] }
                      }
 
       configure_step :teacher_catchment,

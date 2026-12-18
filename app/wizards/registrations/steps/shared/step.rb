@@ -96,7 +96,10 @@ module Registrations
         # radio-button answer configuration.
         def configured_answer_values
           options = Array(answers) + Array(answer_groups).flat_map { |group| Array(group.with_indifferent_access[:answers]) }
-          options.filter_map { |answer| answer.with_indifferent_access[:value]&.to_s }
+          options.filter_map do |answer|
+            answer = answer.with_indifferent_access
+            answer[:value]&.to_s unless answer[:disabled]
+          end
         end
 
         # Rejects submitted values that are not present in this step's options.
