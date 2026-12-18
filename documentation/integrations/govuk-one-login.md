@@ -138,8 +138,9 @@ service activates a TRN via TRS.
 - **`RequestTrnJob`** (`app/jobs/request_trn_job.rb`): the orchestrator.
   1. Calls `TeacherAuth::RefreshToken` to get a fresh `access_token`.
   2. Calls `TeacherAuth::ActivateTrn` with it.
-  3. If TRN returned: stores it on `Teacher`, completes the `TrnRequest`, and
-     clears its `refresh_token`.
+  3. If TRN returned: resolves it via `Teachers::ResolveTrn`
+      - storing it on `Teacher`, completing the `TrnRequest` (clearing its `refresh_token`), or merging into an existing active teacher holding that TRN when there is no course + cohort clash.
+      - On a clash (or if multiple active teachers already hold the TRN), clears `refresh_token` to stop daily polling and reports to Sentry.
   4. If TRN not returned (TRS may activate asynchronously): updates
      `refresh_token` (rotated), sets `activation_requested_at`.
   5. On `RefreshTokenError`: retries up to 5× with polynomial backoff.
@@ -155,17 +156,23 @@ service activates a TRN via TRS.
   2. The message is stored as a `TrsWebhookMessage`, keyed on the CloudEvent
      `ce-id`, so TRS redeliveries are acknowledged but not processed twice.
   3. `ProcessTrsWebhookMessageJob` dispatches by `ce-type`.
-     `Trs::TrnRequestCompletedProcessor` finds the `TrnRequest` by
-     `trnRequest.oneLoginUserSubject` (`TrnRequest#one_login_subject`), locks
-     it, records `trnRequest.trn` on its teacher, and completes the request
-     (clearing its `refresh_token`). If sign-in has already completed the
-     request, the message is marked `processed` as a no-op. `ping` messages
-     (sent by TRS developers to test the endpoint) are marked processed. Other
-     types are marked ignored.
-  4. Failures (no matching `TrnRequest`, no TRN in the message, an archived
-     teacher, a teacher with a different TRN, or a TRN already held by another
-     active teacher) are marked `failed` with a `status_comment` and reported
-     to Sentry, leaving existing records unchanged.
+     - `Trs::TrnRequestCompletedProcessor` finds and locks the `TrnRequest` by
+     `trnRequest.oneLoginUserSubject` (`TrnRequest#one_login_subject`), and
+     delegates to `Teachers::ResolveTrn`
+     to record `trnRequest.trn` and complete the request (or merge the waiting
+     teacher into an existing active teacher holding that TRN when there is no
+     course + cohort clash.)
+     - If sign-in or `RequestTrnJob` has already completed
+     or merged the request (including when the `TrnRequest` was destroyed by a
+     merge and an active teacher already holds the TRN), the message is marked
+     `processed` as a no-op.
+     - `ping` messages are marked processed.
+     - Other types are marked ignored.
+  4. Failures (no matching `TrnRequest` and no active teacher holding the TRN,
+     no TRN in the message, an archived teacher, a teacher with a different
+     TRN, a course + cohort clash, or multiple active teachers already holding
+     the TRN) are marked `failed` with a `status_comment` and reported to
+     Sentry, leaving existing records unchanged.
 
   The endpoint must be registered with TRS at API version **20260515 or
   later**, the first version whose payload includes `oneLoginUserSubject`.
@@ -210,7 +217,8 @@ do not participate in OIDC logout).
 | `app/services/trs/webhook_signature.rb`                  | Verifies TRS webhook HTTP Message Signatures          |
 | `app/services/trs/webhook_signing_keys.rb`               | Fetches and caches TRS webhook signing keys (JWKS)    |
 | `app/jobs/process_trs_webhook_message_job.rb`            | Dispatches stored TRS webhook messages by type        |
-| `app/services/trs/trn_request_completed_processor.rb`    | Applies a `trn_request.completed` TRN to the teacher  |
+| `app/services/teachers/resolve_trn.rb`                   | Resolves a TRN onto a teacher or merges duplicate teachers |
+| `app/services/trs/trn_request_completed_processor.rb`    | Applies a `trn_request.completed` TRN via `ResolveTrn` |
 | `app/controllers/sessions_controller.rb`                 | Sign-out with OIDC `id_token_hint` logout             |
 | `config/initializers/teacher_auth.rb`                    | Reads env vars into `Rails.configuration.x`           |
 | `config/initializers/devise.rb`                          | OmniAuth strategy configuration                       |

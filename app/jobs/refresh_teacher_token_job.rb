@@ -1,4 +1,6 @@
 class RefreshTeacherTokenJob < ApplicationJob
+  discard_on ActiveJob::DeserializationError
+
   def perform(record)
     # TODO: Remove Teacher fallback after deploy once in-flight jobs have drained
     trn_request = record.is_a?(Teacher) ? record.trn_request : record

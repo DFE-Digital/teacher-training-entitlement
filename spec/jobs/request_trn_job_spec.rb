@@ -39,6 +39,91 @@ RSpec.describe RequestTrnJob, type: :job do
         expect(teacher.reload.trn).to eq("1234567")
         expect(trn_request.reload).to be_completed
       end
+
+      shared_examples "a failed TRN resolution" do |message|
+        before { allow(Sentry).to receive(:capture_message) }
+
+        it "leaves the teacher unchanged and clears the refresh token to stop polling" do
+          freeze_time do
+            described_class.perform_now(trn_request)
+
+            expect(trn_request.reload).to have_attributes(
+              completed_at: nil,
+              refresh_token: nil,
+              refresh_token_updated_at: nil,
+              activation_requested_at: Time.current,
+            )
+            expect(TrnRequest.needing_activation_check).not_to include(trn_request)
+          end
+        end
+
+        it "reports to Sentry" do
+          described_class.perform_now(trn_request)
+
+          expect(Sentry).to have_received(:capture_message).with(
+            "[RequestTrnJob] #{message}",
+            level: :error,
+            extra: { trn_request_id: trn_request.id, teacher_id: teacher.id },
+          )
+        end
+      end
+
+      context "when another active teacher already holds the TRN without a course and cohort clash" do
+        let!(:existing_teacher) { create(:teacher, trn: "1234567") }
+        let!(:waiting_application) { create(:application, teacher:) }
+
+        before { allow(Sentry).to receive(:capture_message) }
+
+        it "merges the waiting teacher into the existing teacher without alerting Sentry" do
+          described_class.perform_now(trn_request)
+
+          expect(Teacher).not_to exist(teacher.id)
+          expect(TrnRequest).not_to exist(trn_request.id)
+          expect(waiting_application.reload.teacher).to eq(existing_teacher)
+          expect(Sentry).not_to have_received(:capture_message)
+        end
+      end
+
+      context "when another active teacher holds the TRN with a course and cohort clash" do
+        let(:course_cohort) { create(:course_cohort) }
+        let!(:existing_teacher) { create(:teacher, trn: "1234567") }
+
+        before do
+          create(:application, :accepted, teacher: existing_teacher, course_cohort:)
+          create(:application, :pending, teacher:, course_cohort:)
+        end
+
+        it_behaves_like "a failed TRN resolution", "Both teachers have an application for the same course and cohort"
+      end
+
+      context "when the teacher gets a different TRN while activation is in flight" do
+        before do
+          allow(activate_service).to receive(:call) do
+            teacher.update!(trn: "9999999")
+            { trn: "1234567" }
+          end
+        end
+
+        it_behaves_like "a failed TRN resolution", "Teacher already has a different TRN"
+
+        it "does not overwrite the teacher's existing TRN" do
+          described_class.perform_now(trn_request)
+          expect(teacher.reload.trn).to eq("9999999")
+        end
+      end
+
+      context "when the TRN request is destroyed while activation is in flight" do
+        before do
+          allow(activate_service).to receive(:call) do
+            trn_request.destroy!
+            { trn: "1234567" }
+          end
+        end
+
+        it "exits cleanly without raising" do
+          expect { described_class.perform_now(trn_request) }.not_to raise_error
+        end
+      end
     end
 
     context "when TRN is pending" do
@@ -55,6 +140,19 @@ RSpec.describe RequestTrnJob, type: :job do
             activation_requested_at: Time.current,
             completed_at: nil,
           )
+        end
+      end
+
+      context "when the TRN request is destroyed while activation is in flight" do
+        before do
+          allow(activate_service).to receive(:call) do
+            trn_request.destroy!
+            nil
+          end
+        end
+
+        it "exits cleanly without raising" do
+          expect { described_class.perform_now(trn_request) }.not_to raise_error
         end
       end
     end
@@ -137,6 +235,21 @@ RSpec.describe RequestTrnJob, type: :job do
             completed_at: nil,
           )
         end
+      end
+    end
+
+    context "when the queued TrnRequest is destroyed before the job runs" do
+      let(:serialized_job) { described_class.new(trn_request).serialize }
+
+      before do
+        serialized_job
+        trn_request.destroy!
+        allow(Sentry).to receive(:capture_exception)
+      end
+
+      it "discards the job without reporting to Sentry" do
+        expect { ActiveJob::Base.execute(serialized_job) }.not_to raise_error
+        expect(Sentry).not_to have_received(:capture_exception)
       end
     end
   end
