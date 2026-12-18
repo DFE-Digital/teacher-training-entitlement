@@ -15,7 +15,10 @@ module Registrations
 
           graph.add_node :check_answers, Steps::Shared::CheckAnswers
           graph.add_node :register_guidance, Steps::Shared::HtmlPartial
+          graph.add_node :continue_to_register, Steps::Shared::Plain
+
           graph.add_edge from: :check_answers, to: :register_guidance
+          graph.add_edge from: :register_guidance, to: :continue_to_register
 
           graph.conditional_root(potential_root: %i[check_course]) do |state|
             state["self_funded"] == "true" ? :check_answers : :check_course
@@ -50,6 +53,15 @@ module Registrations
       configure_step :register_guidance,
                      requires_authentication: false,
                      partial_path: "/registrations/send_inclusive_practice/register_guidance"
+
+      configure_step :continue_to_register,
+                     title: I18n.t("registrations.journeys.send_inclusive_practice.steps.continue_to_register.title"),
+                     texts: (%w[eligibility_complete ready_to_register].map do |key|
+                       {
+                         text: [I18n.t("registrations.journeys.send_inclusive_practice.steps.continue_to_register.texts.#{key}")],
+                         text_class: "govuk-body",
+                       }
+                     end)
 
     protected
 

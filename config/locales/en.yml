@@ -1117,4 +1117,9 @@ en:
             text: 'If you want to check for a different course you can <a href="%{courses_url}">change your course</a>'
           check_answers:
             title: Check your answers
+          continue_to_register:
+            title: Start your course registration
+            texts:
+              eligibility_complete: You've completed the eligibility check.
+              ready_to_register: You can now register for your chosen course.
   not_found: Not found
